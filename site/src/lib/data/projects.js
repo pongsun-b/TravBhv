@@ -1,3 +1,5 @@
+import * as holidayTraffic from './holiday-traffic.js';
+
 export const featured = [
   {
     title: 'Walk access to urban rail',
@@ -13,6 +15,14 @@ export const featured = [
     summary:
       'A related lab project measuring demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts.',
     link: { label: 'Enquire about PTAI', href: '/contact/' },
+    image: null
+  },
+  {
+    title:
+      'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
+    summary:
+      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from detector counts by site, route and direction.',
+    link: { label: 'Open the project', href: '/projects/holiday-highway-traffic/' },
     image: null
   }
 ];
@@ -57,3 +67,22 @@ export const currentProjects = [
       'Spatiotemporal Service Quality Assessment of Category 1 Public Buses in Bangkok Using Historical GPS Trajectory Data'
   }
 ];
+
+/*
+ * Projects with a page of their own at /projects/<slug>/. Only what is safe to
+ * publish lives here; restricted records are never bundled into the static build.
+ */
+export const projectPages = [
+  {
+    slug: 'holiday-highway-traffic',
+    title:
+      'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
+    shortTitle: 'Holiday highway traffic forecasting',
+    summary:
+      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from Department of Highways detector counts.',
+    access: 'restricted',
+    content: holidayTraffic
+  }
+];
+
+export const projectBySlug = (slug) => projectPages.find((p) => p.slug === slug);
