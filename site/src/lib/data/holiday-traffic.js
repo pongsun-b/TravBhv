@@ -28,6 +28,20 @@ export const routes = [
   { no: 'M7', name: 'Bangkok–Chon Buri–Pattaya–Map Ta Phut motorway' }
 ];
 
+/* One colour per study highway, for map pins and route lines. */
+export const routeColors = {
+  '1': '#8e44ad',
+  '4': '#16a085',
+  '32': '#c0392b',
+  '34': '#e67e22',
+  '35': '#d35400',
+  '304': '#e0a800',
+  '305': '#2980b9',
+  '340': '#27ae60',
+  '347': '#b8860b',
+  M7: '#7f8c8d'
+};
+
 /* Reference PER station per route, with its online rate (slide 26). Motorway 7 has none listed. */
 export const stations = [
   { id: 'PER-5-001', lat: 14.2125, lon: 100.68, online: 91.14, route: '1' },
@@ -49,6 +63,17 @@ export const onlineBands = [
   { min: 10, label: '10–24%', color: '#ee7d2b' },
   { min: 0, label: '< 10%', color: '#e0443e' }
 ];
+
+/* DOH road classes by route number; `cls` in road-sections.geojson indexes this list from 1. */
+export const roadClasses = [
+  { label: 'National (1–99)', color: '#e0443e' },
+  { label: 'Primary (100–999)', color: '#ee7d2b' },
+  { label: 'Secondary (1000–3999)', color: '#e6b422' },
+  { label: 'Local (4000+)', color: '#5a9a3c' }
+];
+
+/* Years with station online rates in per-stations.geojson. */
+export const sectionYears = [2021, 2022, 2023, 2024, 2025];
 
 export const volumeBands = [
   { label: '< 5,000', color: '#6f9cf0' },

@@ -2,7 +2,8 @@
   import { resolve } from '$app/paths';
   import { site } from '$lib/data/site.js';
   import SectionHead from '$lib/components/SectionHead.svelte';
-  import HighwayMap from '$lib/components/HighwayMap.svelte';
+  import RoadNetworkMap from '$lib/components/RoadNetworkMap.svelte';
+  import TrafficDashboard from '$lib/components/TrafficDashboard.svelte';
   import ForecastTabs from '$lib/components/ForecastTabs.svelte';
   import AccuracyTree from '$lib/components/AccuracyTree.svelte';
 
@@ -41,11 +42,18 @@
   {/each}
 </section>
 
-<!-- 2. Map -->
+<!-- 2. Maps: the national network, then the forecast dashboard around Bangkok -->
 <section class="section section--flush">
   <div class="wrap">
-    <SectionHead title="Stations, roads and traffic" meta="Interactive map" />
-    <HighwayMap />
+    <SectionHead title="PER stations and road sections" meta="Interactive map" />
+    <RoadNetworkMap />
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <SectionHead title="Traffic dashboard" meta="Interactive map" />
+    <TrafficDashboard />
   </div>
 </section>
 
