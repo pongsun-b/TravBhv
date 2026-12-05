@@ -1,0 +1,68 @@
+name: Checks
+
+# Builds and checks every pull request, whichever branch it targets (main, or a branch that collects
+# a larger piece of work first), so a problem shows up in the pull request instead of on the
+# published site. Nothing here deploys; pages.yml does that after a merge into main.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Build and verify the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # verify.mjs runs in the Google Chrome that GitHub's Ubuntu runners already have.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Repository guard
+        run: npm run verify:repo
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build
+        # The default enquiry mode, so the form test below can submit to the local endpoint.
+        run: npm run build
+
+      - name: Accessibility, links, layout and interactions
+        run: |
+          npm run serve &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:4180/ > /dev/null && break
+            sleep 1
+          done
+          node scripts/verify.mjs
+
+      - name: Keep the verification report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-report
+          path: site/reports/verification.json
+          if-no-files-found: ignore

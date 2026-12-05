@@ -1,8 +1,12 @@
 /**
  * Site verification: interactions, accessibility, responsiveness, link integrity
- * and performance. Writes reports/verification.json and prints a summary.
+ * and performance. Writes reports/verification.json, prints a summary, and exits with code 1 when
+ * anything fails, so the pull-request check (.github/workflows/checks.yml) can stop on it.
  *
  *   node scripts/verify.mjs [baseUrl]
+ *
+ * Runs in Google Chrome when it is installed, as it is on GitHub's Ubuntu runners. Without Chrome it
+ * falls back to Playwright's own Chromium; download that once with: npx playwright install chromium
  */
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -54,7 +58,7 @@ const report = {
 
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 
 /* ---------------------------------------------- console + a11y + perf ---- */
 
@@ -324,3 +328,13 @@ console.log('\nInteractions:');
 console.log(JSON.stringify(report.interactions, null, 2));
 console.log('\nPerformance (transfer KB per route):');
 for (const p of report.performance) console.log('  ' + p.route.padEnd(16) + p.transferKB + ' KB, ' + p.requests + ' requests, load ' + p.loadMs + ' ms');
+
+// Performance is reported for reading, not judged. Everything else must be zero.
+const s = report.summary;
+const failed = s.a11yViolationNodes + s.consoleErrors + s.responsiveOverflow + s.brokenInternalLinks + s.interactionFailures;
+if (failed) {
+  console.log('\nVerification failed: see the sections above.');
+  process.exitCode = 1;
+} else {
+  console.log('\nVerification passed.');
+}
