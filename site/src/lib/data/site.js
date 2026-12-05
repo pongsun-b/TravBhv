@@ -1,3 +1,6 @@
+/** @typedef {import('$app/types').Path} Path  a page of this site, written without the leading slash */
+/** @typedef {{ label: string, href: Path }} Link */
+
 export const site = {
   name: 'TBRG',
   fullName: 'Travel Behavior Research Group',
@@ -17,25 +20,25 @@ export const site = {
     mapUrl: 'https://maps.app.goo.gl/Z5wdK469MZw9jFod9',
     scholar: 'https://scholar.google.com/citations?hl=en&user=oLV6IeQAAAAJ'
   },
-  nav: [
-    { label: 'Research', href: '/research/' },
-    { label: 'About', href: '/about/' },
-    { label: 'People', href: '/people/' },
-    { label: 'Publications', href: '/publications/' },
-    { label: 'Data', href: '/data/' },
-    { label: 'Access', href: '/access/' },
-    { label: 'Simulator', href: '/simulator/' },
-    { label: 'News', href: '/news/' }
-  ],
+  nav: /** @satisfies {Link[]} */ ([
+    { label: 'Research', href: 'research/' },
+    { label: 'About', href: 'about/' },
+    { label: 'People', href: 'people/' },
+    { label: 'Publications', href: 'publications/' },
+    { label: 'Data', href: 'data/' },
+    { label: 'Access', href: 'access/' },
+    { label: 'Simulator', href: 'simulator/' },
+    { label: 'News', href: 'news/' }
+  ]),
   /* Routes that exist but sit one level down in the navigation. */
-  secondaryNav: [
-    { label: 'Projects', href: '/projects/' },
-    { label: 'Contact and join', href: '/contact/' }
-  ],
-  cta: { label: 'Contact', href: '/contact/' }
+  secondaryNav: /** @satisfies {Link[]} */ ([
+    { label: 'Projects', href: 'projects/' },
+    { label: 'Contact and join', href: 'contact/' }
+  ]),
+  cta: /** @satisfies {Link} */ ({ label: 'Contact', href: 'contact/' })
 };
 
-export const labWork = [
+export const labWork = /** @satisfies {{ id: string, title: string, summary: string, href?: Path }[]} */ ([
   {
     id: 'transportation-engineering',
     title: 'Transportation engineering',
@@ -57,6 +60,6 @@ export const labWork = [
     title: 'First-mile walk access',
     summary:
       'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
-    href: '/access/'
+    href: 'access/'
   }
-];
+]);

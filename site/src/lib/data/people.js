@@ -1,4 +1,4 @@
-export const faculty = {
+export const faculty = /** @satisfies {{ photo: import('$app/types').AssetPath } & Record<string, unknown>} */ ({
   name: 'Pongsun Bunditsakulchai',
   nameThai: 'ผศ. ดร. พงษ์สันธ์ บัณฑิตสกุลชัย',
   role: 'Assistant Professor, Transportation Engineering',
@@ -27,9 +27,9 @@ export const faculty = {
     'M.S. (Information Science), Tohoku University, Japan (2003)',
     'B.Eng. (Civil Engineering), Chulalongkorn University, Thailand (2000)'
   ]
-};
+});
 
-export const students = [
+export const students = /** @satisfies {({ photo: import('$app/types').AssetPath } & Record<string, unknown>)[]} */ ([
   {
     name: 'Chenwit Chanthimakorn',
     research:
@@ -85,7 +85,7 @@ export const students = [
     email: 'yossawat98@gmail.com',
     photo: 'media/team/yossawat.jpg'
   }
-];
+]);
 
 export const alumni = [
   {

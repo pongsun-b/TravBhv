@@ -7,6 +7,9 @@
  *
  * Uses IntersectionObserver only (never a window scroll listener). If the visitor
  * prefers reduced motion, or the element already sits in view, nothing is hidden.
+ *
+ * @param {HTMLElement} node
+ * @param {number} [delay] milliseconds to wait before the entrance
  */
 export function reveal(node, delay = 0) {
   if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {

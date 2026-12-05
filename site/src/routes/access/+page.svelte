@@ -60,7 +60,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="How it is built" action={{ label: 'The dataset', href: '/data/' }} />
+    <SectionHead title="How it is built" action={{ label: 'The dataset', href: 'data/' }} />
     <dl class="method">
       {#each walkAccessMethod as item (item.term)}
         <div>

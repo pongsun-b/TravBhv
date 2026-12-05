@@ -40,11 +40,14 @@
   let consent = $state(false);
   let trap = $state(''); // honeypot, must stay empty
 
-  let touched = $state({});
+  let touched = $state(/** @type {Partial<Record<Field, boolean>>} */ ({}));
   let status = $state('idle'); // idle | submitting | success | mailto | error
   let errorMsg = $state('');
   let reference = $state('');
 
+  /** @typedef {'name' | 'mail' | 'type' | 'message' | 'consent'} Field */
+
+  /** @type {Record<Exclude<Field, 'consent'>, (v: string) => string>} */
   const rules = {
     name: (v) => (!v.trim() ? 'Enter your name.' : v.trim().length < 2 ? 'That looks too short.' : ''),
     mail: (v) =>
@@ -71,9 +74,10 @@
   });
 
   let firstError = $derived(
-    ['name', 'mail', 'type', 'message', 'consent'].find((k) => errors[k]) ?? ''
+    /** @type {Field[]} */ (['name', 'mail', 'type', 'message', 'consent']).find((k) => errors[k]) ?? ''
   );
 
+  /** @param {string} value */
   function typeLabel(value) {
     return TYPES.find((t) => t.value === value)?.label ?? 'General enquiry';
   }
@@ -95,14 +99,17 @@
     return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 
+  /** @param {Field} field */
   function blur(field) {
     touched = { ...touched, [field]: true };
   }
 
+  /** @param {Field} field */
   function show(field) {
     return touched[field] ? errors[field] : '';
   }
 
+  /** @param {SubmitEvent} event */
   async function submit(event) {
     event.preventDefault();
     touched = { name: true, mail: true, type: true, message: true, consent: true };

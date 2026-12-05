@@ -40,7 +40,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Notes" action={{ label: 'All notes', href: '/notes/' }} />
+    <SectionHead title="Notes" action={{ label: 'All notes', href: 'notes/' }} />
     <ol class="feed">
       {#each researchNotes as note (note.slug)}
         <li>

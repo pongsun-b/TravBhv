@@ -9,9 +9,16 @@
 
   let path = $derived(page.url.pathname);
 
+  /**
+   * Whether a menu link points at the current page. Compares route IDs, which leave out the base
+   * path: the browser's pathname includes /TravBhv/ on GitHub Pages, so comparing it to the link
+   * dropped the marker as soon as the page loaded.
+   * @param {import('$app/types').Path} href
+   */
   function isActive(href) {
-    if (href === '/') return path === '/';
-    return path.startsWith(href);
+    const id = page.route.id ?? '';
+    if (href === '/') return id === '/';
+    return (id + '/').startsWith('/' + href);
   }
 
   $effect(() => {
@@ -25,6 +32,7 @@
 
   $effect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    /** @param {KeyboardEvent} e */
     const onKey = (e) => {
       if (e.key === 'Escape') open = false;
     };
@@ -50,7 +58,8 @@
 <header class="site-header">
   <div class="progress" aria-hidden="true"></div>
   <div class="wrap header-inner">
-    <a class="brand" href={resolve('/')} aria-label="{site.name}, home">
+    <!-- The name must contain the visible text (WCAG 2.5.3, label in name). -->
+    <a class="brand" href={resolve('/')} aria-label="{site.fullName}, home">
       <Logo height={26} />
       <span class="brand__full">{site.fullName}</span>
     </a>

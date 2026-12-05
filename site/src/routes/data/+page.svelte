@@ -82,7 +82,7 @@
     <ul class="downloads">
       {#each dataset.files.filter((f) => f.name.endsWith('.geojson') || f.name.endsWith('.json')) as file (file.name)}
         <li>
-          <a href={asset('geo/' + file.name)} download={file.name}>{file.name}</a>
+          <a href={asset(/** @type {import('$app/types').AssetPath} */ ('geo/' + file.name))} download={file.name}>{file.name}</a>
           <span>{file.detail}</span>
         </li>
       {/each}

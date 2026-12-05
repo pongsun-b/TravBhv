@@ -60,7 +60,7 @@
   <div class="wrap">
     <SectionHead
       title="How the walk-access layers are built"
-      action={{ label: 'Open the map', href: '/access/' }}
+      action={{ label: 'Open the map', href: 'access/' }}
     />
     <dl class="deflist">
       {#each walkAccessMethod as item (item.term)}
@@ -101,7 +101,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Notes" action={{ label: 'All news and notes', href: '/news/' }} />
+    <SectionHead title="Notes" action={{ label: 'All news and notes', href: 'news/' }} />
     <ol class="notes">
       {#each researchNotes as note (note.slug)}
         <li>

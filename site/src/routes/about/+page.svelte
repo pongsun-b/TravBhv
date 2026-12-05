@@ -100,7 +100,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="What we work on" action={{ label: 'All research', href: '/research/' }} />
+    <SectionHead title="What we work on" action={{ label: 'All research', href: 'research/' }} />
     <ul class="lines">
       {#each labWork as line (line.id)}
         <li>

@@ -2,7 +2,7 @@ export const dataset = {
   title: 'Walk access to urban rail',
   summary:
     'Isochrones, station exits, khet boundaries, and a 16:9 poster for the walk-access map. Built from OpenStreetMap (ODbL). Default walk 4.0 km/h, plus 3.6 and 4.5. Optional Chao Phraya and canal boat piers.',
-  poster: 'media/walk-access-16x9.jpg',
+  poster: /** @type {import('$app/types').AssetPath} */ ('media/walk-access-16x9.jpg'),
   files: [
     {
       name: 'classes.geojson',
