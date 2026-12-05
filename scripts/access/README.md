@@ -20,3 +20,20 @@ scripts/access/.venv/bin/python scripts/access/primal.py
 
 Outputs land in `access-data/` (GeoJSON + 16:9 PNG). The site loads simplified copies of the layers from
 `site/static/geo/`.
+
+## Package versions
+
+The package versions used for the published layers were not recorded. `requirements.txt` therefore pins
+every package to the newest release available on 2 September 2026, the day `build.py` pulled the
+OpenStreetMap data for those layers. With these versions `primal.py` gives the same shapes as
+`access-data/primal_15.geojson`, which it first built on 12 September 2026. Tested with Python 3.13.
+
+`requirements.in` lists the packages the scripts import directly. To move to newer versions, regenerate the pins with
+[uv](https://docs.astral.sh/uv/) without the date limit, then rebuild the layers and compare them with
+the published ones before committing:
+
+```bash
+uv pip compile scripts/access/requirements.in --universal --python-version 3.12 --annotation-style line -o scripts/access/requirements.txt
+```
+
+Dependabot leaves these pins alone on purpose, because every update means rebuilding the layers.
