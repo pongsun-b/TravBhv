@@ -92,7 +92,6 @@ src/
     ├── simulator/              interactive mode-choice simulator
     ├── news/                   news and research notes
     ├── contact/                enquiry form and details
-    ├── brand/                  the living brand guide
     └── +error.svelte           404 and error state
 ```
 
