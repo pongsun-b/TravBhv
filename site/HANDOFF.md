@@ -17,11 +17,10 @@ rules.
 | 3 | Design tokens as a single source of truth | `src/lib/tokens.css` plus generated `design-tokens.json` |
 | 4 | Restyled site: home, about, research, projects, publications, people, data, access, simulator, news, contact | `src/routes/` |
 | 5 | Reusable component set | `src/lib/components/` |
-| 6 | Before and after evidence, desktop and mobile | `reports/before-after/` |
-| 7 | Brand and site guidelines | `docs/brand-guidelines.md` |
-| 8 | Exported asset pack | `brand/svg/`, `brand/png/`, `brand/favicon/`, `brand/social/` |
-| 9 | Performance and accessibility report with raw numbers | `reports/performance-accessibility.md` |
-| 10 | Deployable site and rollback procedure | `build/`, section 5 below |
+| 6 | Brand and site guidelines | `docs/brand-guidelines.md` |
+| 7 | Exported asset pack | `brand/svg/`, `brand/png/`, `brand/favicon/`, `brand/social/` |
+| 8 | Performance and accessibility report with raw numbers | `reports/performance-accessibility.md` |
+| 9 | Deployable site and rollback procedure | `build/`, section 5 below |
 
 ## 2. Project map
 
@@ -35,7 +34,7 @@ site/
 │   ├── lib/tokens.css            THE source of truth for colour, type, space, radius, motion
 │   ├── lib/brand-paths.js        generated logo paths, used by the site
 │   ├── lib/actions/reveal.js     scroll-entry action
-│   ├── lib/components/           Header, Footer, Logo, SectionHead, Icon, Reveal,
+│   ├── lib/components/           Header, Footer, Logo, SectionHead,
 │   │                             ModeChoiceSimulator, AccessMap, InquiryForm
 │   ├── lib/data/                 all site copy and content, one file per section
 │   └── routes/                   one folder per page
@@ -44,10 +43,9 @@ site/
 │   ├── media/                    poster, team photos, affiliation logo, social cards
 │   └── favicon.*, site.webmanifest
 ├── server/inquiries.mjs          enquiry endpoint and static server
-├── scripts/                      build-brand, build-assets, tokens-export, verify, report,
-│                                 capture-before-after, mark-candidates
+├── scripts/                      build-brand, build-assets, tokens-export, verify, report
 ├── brand/                        the exported identity asset pack
-├── reports/                      verification.json, the report, before/after evidence
+├── reports/                      verification.json and the report
 └── build/                        the deployable static site (generated)
 ```
 
@@ -138,7 +136,6 @@ npm run build
 npm run serve &
 node scripts/verify.mjs         # writes reports/verification.json
 node scripts/report.mjs         # rewrites reports/performance-accessibility.md
-node scripts/capture-before-after.mjs
 ```
 
 Last run, against the local server: 12 routes, **0 accessibility violation nodes, 0 console errors,
