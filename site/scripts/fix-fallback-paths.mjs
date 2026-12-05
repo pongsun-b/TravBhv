@@ -13,7 +13,7 @@
  *
  * Usage: node scripts/fix-fallback-paths.mjs [--base /TravBhv]
  * The base can also be supplied through PAGES_BASE_PATH, which is what
- * actions/configure-pages@v5 reports as steps.pages.outputs.base_path.
+ * actions/configure-pages@v6 reports as steps.pages.outputs.base_path.
  * Without a base the script is a no-op, which is correct for a root deploy.
  */
 import { readFile, writeFile } from 'node:fs/promises';
