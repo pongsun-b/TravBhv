@@ -137,9 +137,16 @@ node scripts/verify.mjs         # writes reports/verification.json
 node scripts/report.mjs         # rewrites reports/performance-accessibility.md
 ```
 
-Last run, against the local server: 12 routes, **0 accessibility violation nodes, 0 console errors,
-0 horizontal overflow at three widths, 0 broken internal links, 0 failed interaction checks**. Full
-numbers in `reports/performance-accessibility.md`.
+`verify.mjs` uses Google Chrome when it is installed. Without Chrome, run
+`npx playwright install chromium` once and it uses Playwright's own Chromium instead. It exits with
+code 1 when any check fails.
+
+The same suite runs on every pull request, after the guard, the type check and the build
+(`.github/workflows/checks.yml`); the run keeps `verification.json` as a download.
+
+Last local run, on 5 December 2026: 17 pages, **0 accessibility violation nodes, 0 console errors,
+0 horizontal overflow at three widths, 0 broken internal links, 0 failed interaction checks**. The
+recorded numbers in `reports/performance-accessibility.md` come from an earlier run over 12 pages.
 
 ## 8. Assumptions made, and things to confirm
 
@@ -169,5 +176,4 @@ These were inferred to keep the work moving. Each is a one-line fix if the assum
    automated.
 3. The 16 px monogram still closes its counter slightly; if that matters at favicon scale, add a
    dedicated 16 px two-colour bitmap.
-4. Wire `scripts/verify.mjs` into CI so the accessibility and link checks run on every change.
-5. Replace the placeholder-free but thin news feed as the lab publishes more.
+4. Replace the placeholder-free but thin news feed as the lab publishes more.
