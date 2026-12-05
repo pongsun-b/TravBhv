@@ -1,6 +1,6 @@
 # Bangkok walk-isochrone builder
 
-Offline pipeline for the public `/access/` map. Jekyll does not run this.
+Offline pipeline for the public `/access/` map. The site build does not run it.
 
 ```bash
 python3 -m venv scripts/access/.venv
@@ -18,4 +18,5 @@ scripts/access/.venv/bin/python scripts/access/primal.py
 
 `--fresh` ignores `scripts/access/cache/` and re-downloads OSM.
 
-Outputs land in `access-data/` (GeoJSON + 16:9 PNG) and are what the site loads.
+Outputs land in `access-data/` (GeoJSON + 16:9 PNG). The site loads simplified copies of the layers from
+`site/static/geo/`.

@@ -78,7 +78,7 @@ automatically. Nothing else in the site needs editing: the pages themselves use 
 | `site/docs/brand-guidelines.md` | The written identity rules |
 | `site/reports/` | Verified accessibility and performance results |
 | `.github/workflows/pages.yml` | Builds and deploys the site to GitHub Pages |
-| `_data/`, `_pages/`, `_layouts/`, `_includes/`, `_posts/`, `css/`, `js/`, `images/`, `access-data/` | The **previous** Jekyll site. Kept as the content of record. Also `EDITING.md`, `admin/` |
+| `access-data/`, `scripts/access/` | Full-resolution walk-access layers and the Python pipeline that builds them. `site/static/geo/` holds the simplified copies the map loads |
 
 ## Editing the site
 
@@ -119,21 +119,6 @@ Two checks you can run at any time:
   interaction across all 12 routes (needs `npm run serve` running, and Google Chrome).
 
 Node 20 or newer. See [`site/README.md`](site/README.md) for the verification scripts.
-
----
-
-## Legacy: the original Jekyll site
-
-This repository used to publish a Jekyll site from the repository root. That source is still
-here and still builds, but it is **no longer what GitHub Pages serves**:
-
-- `.github/workflows/jekyll.yml` is now **manual only** (`workflow_dispatch`). Its push trigger was
-  removed so that two workflows cannot race for the same Pages deployment.
-- `_config.yml` excludes `site/` so a Jekyll build ignores the new site.
-
-The group's editing instructions for the old tooling are in [`EDITING.md`](EDITING.md). If you want
-to retire the Jekyll source entirely, delete the root directories listed above and
-`.github/workflows/jekyll.yml` together with `Gemfile`, `Gemfile.lock` and `_config.yml`.
 
 ---
 

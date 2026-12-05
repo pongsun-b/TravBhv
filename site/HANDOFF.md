@@ -113,10 +113,9 @@ well; submissions received after launch only exist in that file.
 On GitHub Pages there is no directory to copy: roll back by reverting the commit on `main`
 (`git revert <sha>`, then push), and `.github/workflows/pages.yml` redeploys the previous state.
 
-The pre-restyle Jekyll site is no longer served; `https://pongsun-b.github.io/TravBhv/` now serves
-this site. Its source is still in the repository root, and `.github/workflows/jekyll.yml` can
-rebuild it by hand, so the previous site is never more than a redeploy away. Its content was
-carried over into `src/lib/data/`.
+`https://pongsun-b.github.io/TravBhv/` serves this site. It replaced a Jekyll site, whose content
+was carried over into `src/lib/data/`. The Jekyll source was removed from the repository and stays
+in its git history.
 
 ## 6. Enquiry ledger
 
