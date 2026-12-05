@@ -63,8 +63,7 @@ shadow or duration. `npm run tokens` mirrors it to `design-tokens.json` for tool
 - Shape lock: surfaces 20 px, controls 10 px, chips fully rounded.
 - Structure is hairlines; cards appear only where elevation carries meaning.
 
-The full rules, with measured contrast ratios, are on the `/brand/` page and in
-`docs/brand-guidelines.md`.
+The full rules, with measured contrast ratios, are in `docs/brand-guidelines.md`.
 
 ## Structure
 
@@ -93,7 +92,6 @@ src/
     ├── simulator/              interactive mode-choice simulator
     ├── news/                   news and research notes
     ├── contact/                enquiry form and details
-    ├── brand/                  the living brand guide
     └── +error.svelte           404 and error state
 ```
 

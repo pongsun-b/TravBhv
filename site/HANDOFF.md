@@ -4,7 +4,7 @@ Everything produced for the TBRG identity and site restyle, where it lives, how 
 how to put it live or roll it back.
 
 Read this first, then `README.md` to run the project and `docs/brand-guidelines.md` for the identity
-rules. The visual version of the guidelines is the `/brand/` page on the site itself.
+rules.
 
 ---
 
@@ -12,13 +12,13 @@ rules. The visual version of the guidelines is the `/brand/` page on the site it
 
 | # | Deliverable | Where |
 | --- | --- | --- |
-| 1 | Identity: mark, monogram, wordmark, two lockups, clear space, minimum sizes, correct/incorrect use | `brand/svg/`, rules in `docs/brand-guidelines.md`, live on `/brand/` |
-| 2 | Colour and type system with accessible pairings and licensing | `src/lib/tokens.css`, `docs/brand-guidelines.md`, measured ratios on `/brand/` |
+| 1 | Identity: mark, monogram, wordmark, two lockups, clear space, minimum sizes, correct/incorrect use | `brand/svg/`, rules in `docs/brand-guidelines.md` |
+| 2 | Colour and type system with accessible pairings and licensing | `src/lib/tokens.css`, `docs/brand-guidelines.md` |
 | 3 | Design tokens as a single source of truth | `src/lib/tokens.css` plus generated `design-tokens.json` |
-| 4 | Restyled site: home, about, research, projects, publications, people, data, access, simulator, news, contact, brand | `src/routes/` |
+| 4 | Restyled site: home, about, research, projects, publications, people, data, access, simulator, news, contact | `src/routes/` |
 | 5 | Reusable component set | `src/lib/components/` |
 | 6 | Before and after evidence, desktop and mobile | `reports/before-after/` |
-| 7 | Brand and site guidelines | `docs/brand-guidelines.md` and `/brand/` |
+| 7 | Brand and site guidelines | `docs/brand-guidelines.md` |
 | 8 | Exported asset pack | `brand/svg/`, `brand/png/`, `brand/favicon/`, `brand/social/` |
 | 9 | Performance and accessibility report with raw numbers | `reports/performance-accessibility.md` |
 | 10 | Deployable site and rollback procedure | `build/`, section 5 below |

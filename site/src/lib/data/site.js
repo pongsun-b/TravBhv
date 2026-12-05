@@ -30,8 +30,7 @@ export const site = {
   /* Routes that exist but sit one level down in the navigation. */
   secondaryNav: [
     { label: 'Projects', href: '/projects/' },
-    { label: 'Contact and join', href: '/contact/' },
-    { label: 'Brand guide', href: '/brand/' }
+    { label: 'Contact and join', href: '/contact/' }
   ],
   cta: { label: 'Contact', href: '/contact/' }
 };
