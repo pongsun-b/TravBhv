@@ -1,5 +1,5 @@
 <script>
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { resolve } from '$app/paths';
 </script>
 
@@ -8,14 +8,14 @@
 </svelte:head>
 
 <section class="wrap err">
-  <p class="meta">Error {$page.status}</p>
+  <p class="meta">Error {page.status}</p>
   <h1>That page is not on the network.</h1>
   <p class="lede">
-    {$page.error?.message ?? 'The link may be out of date, or the page may have moved.'}
+    {page.error?.message ?? 'The link may be out of date, or the page may have moved.'}
   </p>
   <div class="err__actions">
     <a class="btn btn--primary" href={resolve('/')}>Back to the home page</a>
-    <a class="btn btn--outline" href={resolve('/publications/')}>Browse publications</a>
+    <a class="btn btn--outline" href={resolve('publications/')}>Browse publications</a>
   </div>
 </section>
 

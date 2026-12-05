@@ -1,13 +1,13 @@
 <script>
   import { resolve, asset } from '$app/paths';
-  import { site, labWork } from '$lib/data/site.js';
-  import { researchNotes } from '$lib/data/news.js';
-  import { faculty, students } from '$lib/data/people.js';
-  import { featured } from '$lib/data/projects.js';
-  import { publications } from '$lib/data/publications.js';
-  import { accessMeta } from '$lib/data/datasets.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
-  import { reveal } from '$lib/actions/reveal.js';
+  import { site, labWork } from '#lib/data/site.js';
+  import { researchNotes } from '#lib/data/news.js';
+  import { faculty, students } from '#lib/data/people.js';
+  import { featured } from '#lib/data/projects.js';
+  import { publications } from '#lib/data/publications.js';
+  import { accessMeta } from '#lib/data/datasets.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
+  import { reveal } from '#lib/actions/reveal.js';
 
   let walk = featured[0];
   let notes = researchNotes.slice(0, 3);
@@ -61,8 +61,8 @@
           systems that serve it.
         </p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href={resolve('/research/')}>Explore the research</a>
-          <a class="btn btn--outline" href={resolve('/access/')}>Open the access map</a>
+          <a class="btn btn--primary" href={resolve('research/')}>Explore the research</a>
+          <a class="btn btn--outline" href={resolve('access/')}>Open the access map</a>
         </div>
       </div>
 
@@ -77,7 +77,7 @@
         />
         <figcaption>
           Walk access to urban rail at 4.0 km/h: 5, 10 and 15 minutes from a station exit.
-          <a href={resolve('/access/')}>Open the interactive version</a>.
+          <a href={resolve('access/')}>Open the interactive version</a>.
         </figcaption>
       </figure>
     </div>
@@ -176,7 +176,7 @@
           site, from mobile-data origin-destination estimation to bus service quality and flood
           exposure on the transit network.
         </p>
-        <a class="btn btn--outline" href={resolve('/people/')}>Meet the group</a>
+        <a class="btn btn--outline" href={resolve('people/')}>Meet the group</a>
       </div>
     </div>
   </div>

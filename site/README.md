@@ -23,8 +23,8 @@ npm run check      # svelte-check
 npm run verify:repo  # fail if an agent/identity file is tracked or a required file is uncommitted
 ```
 
-Node 20 or newer. `npm run serve` is the only mode in which the enquiry form can store a
-submission; see `HANDOFF.md` section 6.
+Node 22.17 or newer; the deploy builds with Node 26. `npm run serve` is the only mode in which the
+enquiry form can store a submission; see `HANDOFF.md` section 6.
 
 ## Deploy
 

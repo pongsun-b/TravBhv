@@ -1,6 +1,6 @@
 <script>
-  import { site } from '$lib/data/site.js';
-  import { publications } from '$lib/data/publications.js';
+  import { site } from '#lib/data/site.js';
+  import { publications } from '#lib/data/publications.js';
 
   let activeTheme = $state('all');
   let q = $state('');

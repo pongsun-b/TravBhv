@@ -57,7 +57,6 @@ const REQUIRED = [
   'README.md',
   'site/package.json',
   'site/package-lock.json',
-  'site/svelte.config.js',
   'site/vite.config.js',
   'site/jsconfig.json',
   'site/.gitignore',
@@ -155,7 +154,7 @@ const ALLOWED_IGNORED = new RegExp(
 const NEVER_IGNORED = new RegExp(
   [
     '^site/(src|static|scripts|server|docs|reports|brand)/',
-    '^site/(package\\.json|package-lock\\.json|svelte\\.config\\.js|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|design-tokens\\.json)$',
+    '^site/(package\\.json|package-lock\\.json|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|design-tokens\\.json)$',
     '^\\.github/\\S+$',
     '^README\\.md$',
     '^LICENSE$'

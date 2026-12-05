@@ -1,9 +1,9 @@
 <script>
   import { resolve } from '$app/paths';
-  import AccessMap from '$lib/components/AccessMap.svelte';
-  import SectionHead from '$lib/components/SectionHead.svelte';
-  import { walkAccessMethod, ptaNote } from '$lib/data/research.js';
-  import { accessMeta, dataset } from '$lib/data/datasets.js';
+  import AccessMap from '#lib/components/AccessMap.svelte';
+  import SectionHead from '#lib/components/SectionHead.svelte';
+  import { walkAccessMethod, ptaNote } from '#lib/data/research.js';
+  import { accessMeta, dataset } from '#lib/data/datasets.js';
 
   const stats = [
     { value: accessMeta.stations, label: 'urban-rail stations' },
@@ -81,8 +81,8 @@
         Cite the map as: {dataset.citation}
       </p>
       <div class="related__actions">
-        <a class="btn btn--outline" href={resolve('/data/')}>Download the layers</a>
-        <a class="btn btn--ghost" href={resolve('/research/')}>Read the research</a>
+        <a class="btn btn--outline" href={resolve('data/')}>Download the layers</a>
+        <a class="btn btn--ghost" href={resolve('research/')}>Read the research</a>
       </div>
     </div>
   </div>

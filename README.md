@@ -118,7 +118,8 @@ Two checks you can run at any time:
 - `node scripts/verify.mjs` — the full suite: accessibility, links, responsive overflow and form
   interaction across all 12 routes (needs `npm run serve` running, and Google Chrome).
 
-Node 20 or newer. See [`site/README.md`](site/README.md) for the verification scripts.
+Node 22.17 or newer; the deploy builds with Node 26. See [`site/README.md`](site/README.md) for
+the verification scripts.
 
 ---
 

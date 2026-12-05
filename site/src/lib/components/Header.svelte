@@ -1,13 +1,13 @@
 <script>
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { resolve } from '$app/paths';
-  import { site } from '$lib/data/site.js';
-  import Logo from '$lib/components/Logo.svelte';
+  import { site } from '#lib/data/site.js';
+  import Logo from '#lib/components/Logo.svelte';
 
   let open = $state(false);
   let theme = $state('light');
 
-  let path = $derived($page.url.pathname);
+  let path = $derived(page.url.pathname);
 
   function isActive(href) {
     if (href === '/') return path === '/';

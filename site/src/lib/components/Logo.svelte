@@ -5,7 +5,7 @@
    *
    * variant: 'horizontal' | 'stacked' | 'mark' | 'monogram'
    */
-  import { mark, markSmall, wordmark, monogram } from '$lib/brand-paths.js';
+  import { mark, markSmall, wordmark, monogram } from '#lib/brand-paths.js';
 
   let { variant = 'horizontal', height = 26, small = false, showDescriptor = false } = $props();
 

@@ -48,7 +48,7 @@
 
   async function loadJSON(name) {
     if (cache.has(name)) return cache.get(name);
-    const p = fetch(asset('/geo/' + name)).then((r) => {
+    const p = fetch(asset('geo/' + name)).then((r) => {
       if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
       return r.json();
     });

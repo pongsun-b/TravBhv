@@ -1,16 +1,16 @@
 <script>
   import { asset, resolve } from '$app/paths';
-  import { labWork, site } from '$lib/data/site.js';
-  import { researchNotes } from '$lib/data/news.js';
+  import { labWork, site } from '#lib/data/site.js';
+  import { researchNotes } from '#lib/data/news.js';
   import {
     researchIntro,
     facultyInterests,
     walkAccessFeature,
     walkAccessMethod,
     ptaNote
-  } from '$lib/data/research.js';
-  import { reveal } from '$lib/actions/reveal.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  } from '#lib/data/research.js';
+  import { reveal } from '#lib/actions/reveal.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 </script>
 
 <svelte:head>
@@ -42,7 +42,7 @@
     </div>
     <figure class="fig" use:reveal>
       <img
-        src={asset('/media/research-venn.png')}
+        src={asset('media/research-venn.png')}
         width="975"
         height="742"
         alt="Diagram of the group's working vocabulary, showing where transportation engineering, travel behavior analysis, and transportation planning overlap."
@@ -93,7 +93,7 @@
     <p class="aside">
       Published papers also cover mass-transit ridership and land use in Bangkok, electric
       vehicle adoption, car-sharing scenarios, and related economic work. See
-      <a href={resolve('/publications/')}>publications</a> or
+      <a href={resolve('publications/')}>publications</a> or
       <a href={site.contact.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>.
     </p>
   </div>
@@ -107,7 +107,7 @@
         <li>
           <time datetime={note.date}>{note.display}</time>
           <div>
-            <h3><a href={resolve(`/notes/${note.slug}/`)}>{note.title}</a></h3>
+            <h3><a href={resolve(`notes/${note.slug}/`)}>{note.title}</a></h3>
             <p>{note.summary}</p>
           </div>
         </li>
