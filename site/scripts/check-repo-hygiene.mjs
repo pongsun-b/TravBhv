@@ -63,7 +63,6 @@ const REQUIRED = [
   'site/README.md',
   'site/HANDOFF.md',
   'site/docs/brand-guidelines.md',
-  'site/static/.nojekyll',
   'site/server/inquiries.mjs',
   'site/scripts/fix-fallback-paths.mjs',
   'site/scripts/verify.mjs',
@@ -125,7 +124,6 @@ const ALLOWED_IGNORED = new RegExp(
     // If a build is interrupted it can be left behind, so it is allowed rather than alarming.
     '^site/vite\\.config\\.[jt]s\\.timestamp-',
     '\\.timestamp-[0-9]+-',
-    '^web/(build|node_modules|\\.svelte-kit)/',
     '^scripts/access/(\\.venv|cache)/',
     '^__pycache__/',
     '.*\\.pyc$',
