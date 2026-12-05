@@ -1,9 +1,9 @@
 <script>
   import { asset } from '$app/paths';
-  import { faculty, students, alumni } from '$lib/data/people.js';
-  import { site } from '$lib/data/site.js';
-  import { reveal } from '$lib/actions/reveal.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import { faculty, students, alumni } from '#lib/data/people.js';
+  import { site } from '#lib/data/site.js';
+  import { reveal } from '#lib/actions/reveal.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 </script>
 
 <svelte:head>

@@ -1,9 +1,9 @@
 <script>
   import { asset, resolve } from '$app/paths';
-  import { dataset, dataPolicy } from '$lib/data/datasets.js';
-  import { site } from '$lib/data/site.js';
-  import { reveal } from '$lib/actions/reveal.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import { dataset, dataPolicy } from '#lib/data/datasets.js';
+  import { site } from '#lib/data/site.js';
+  import { reveal } from '#lib/actions/reveal.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 </script>
 
 <svelte:head>
@@ -39,7 +39,7 @@
       <p>{dataset.summary}</p>
       <p class="cite">{dataset.citation}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={resolve('/access/')}>Open the interactive map</a>
+        <a class="btn btn--primary" href={resolve('access/')}>Open the interactive map</a>
         <a class="btn btn--outline" href="mailto:{site.contact.email}?subject=Data%20access%20request">
           Ask about data access
         </a>
@@ -82,7 +82,7 @@
     <ul class="downloads">
       {#each dataset.files.filter((f) => f.name.endsWith('.geojson') || f.name.endsWith('.json')) as file (file.name)}
         <li>
-          <a href={asset('/geo/' + file.name)} download={file.name}>{file.name}</a>
+          <a href={asset(/** @type {import('$app/types').AssetPath} */ ('geo/' + file.name))} download={file.name}>{file.name}</a>
           <span>{file.detail}</span>
         </li>
       {/each}

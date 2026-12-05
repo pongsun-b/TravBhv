@@ -1,7 +1,7 @@
 <script>
   import { resolve, asset } from '$app/paths';
-  import { site } from '$lib/data/site.js';
-  import Logo from '$lib/components/Logo.svelte';
+  import { site } from '#lib/data/site.js';
+  import Logo from '#lib/components/Logo.svelte';
 
   let year = new Date().getFullYear();
 </script>
@@ -49,7 +49,7 @@
         rel="noopener noreferrer"
       >
         <img
-          src={asset('/media/chula-civil-engineering.png')}
+          src={asset('media/chula-civil-engineering.png')}
           width="751"
           height="105"
           alt="Department of Civil Engineering, Faculty of Engineering, Chulalongkorn University"

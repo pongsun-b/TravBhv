@@ -1,0 +1,29 @@
+# Dependabot opens a pull request into main when the site's npm packages or the GitHub Actions used
+# by the workflows have a newer version. Each pull request runs the checks in workflows/checks.yml.
+# The Python pipeline's pins are left alone on purpose: see scripts/access/README.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    # Wait a week after a release before proposing it, so a broken or malicious release is usually
+    # withdrawn before it reaches this repository.
+    cooldown:
+      default-days: 7
+    groups:
+      # Minor and patch updates arrive together in one pull request; each major update gets its own,
+      # because it can need code changes.
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

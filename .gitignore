@@ -1,20 +1,9 @@
-_site/
-.sass-cache/
-.jekyll-cache/
-.jekyll-metadata
 scripts/access/.venv/
 scripts/access/cache/
-vendor/bundle/
-.bundle/
 __pycache__/
 *.pyc
 .DS_Store
 .env
-
-# SvelteKit rewrite (web/)
-web/node_modules/
-web/build/
-web/.svelte-kit/
 
 # The published site (site/) builds its own output; never commit it.
 site/node_modules/

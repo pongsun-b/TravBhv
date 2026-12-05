@@ -6,10 +6,19 @@
    */
   import { asset } from '$app/paths';
 
+  /** @typedef {[number, number]} XY  projected x and y */
+  /** @typedef {Record<string, any>} Props */
+  /** @typedef {{ rings: XY[][], props: Props }} Poly */
+  /** @typedef {{ line: XY[], props: Props }} Line */
+  /** @typedef {{ p: XY, props: Props }} Pt */
+  /** @typedef {{ features?: { geometry?: { type: string, coordinates: any } | null, properties?: Props | null }[] }} FeatureCollection */
+
   const D2R = Math.PI / 180;
   const TAU = Math.PI * 2;
 
+  /** @type {HTMLCanvasElement | null} */
   let canvasEl = $state(null);
+  /** @type {HTMLElement | null} */
   let boxEl = $state(null);
 
   let status = $state('loading');
@@ -26,13 +35,20 @@
   let t = $state({ k: 1, tx: 0, ty: 0 });
   let fitted = false;
 
-  let base = $state(null);
+  // Cast the initial value: an annotated null would narrow to null in the top-level $derived below.
+  let base = $state(/** @type {{ khet: Poly[], rail: Line[], stations: Pt[], feeders: Pt[] } | null} */ (null));
+  /** @type {Poly[] | null} */
   let bands = $state(null);
+  /** @type {Poly[] | null} */
   let primal = $state(null);
+  /** @type {Poly[] | null} */
   let catchments = $state(null);
 
+  /** @type {[number, number, number, number] | null} */
   let bounds = null;
+  /** @type {Pt | null} */
   let hover = $state(null);
+  /** @type {Pt | null} */
   let selected = $state(null);
   let query = $state('');
   let findMsg = $state('');
@@ -42,13 +58,23 @@
 
   /* ------------------------------------------------------------ helpers ---- */
 
+  /**
+   * @param {number} lon
+   * @param {number} lat
+   * @returns {XY}
+   */
   function project(lon, lat) {
     return [lon, -Math.log(Math.tan(Math.PI / 4 + (lat * D2R) / 2)) / D2R];
   }
 
+  /**
+   * @param {string} name a file in static/geo
+   * @returns {Promise<FeatureCollection>}
+   */
   async function loadJSON(name) {
     if (cache.has(name)) return cache.get(name);
-    const p = fetch(asset('/geo/' + name)).then((r) => {
+    const file = /** @type {import('$app/types').AssetPath} */ ('geo/' + name);
+    const p = fetch(asset(file)).then((r) => {
       if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
       return r.json();
     });
@@ -56,13 +82,17 @@
     return p;
   }
 
+  /** @param {FeatureCollection} fc */
   function prepPolygons(fc) {
+    /** @type {Poly[]} */
     const out = [];
     for (const f of fc.features ?? []) {
       if (!f.geometry) continue;
       const g = f.geometry;
+      /** @type {number[][][][]} */
       const groups =
         g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      /** @type {XY[][]} */
       const rings = [];
       for (const poly of groups) {
         for (const ring of poly) {
@@ -75,11 +105,14 @@
     return out;
   }
 
+  /** @param {FeatureCollection} fc */
   function prepLines(fc) {
+    /** @type {Line[]} */
     const out = [];
     for (const f of fc.features ?? []) {
       if (!f.geometry) continue;
       const g = f.geometry;
+      /** @type {number[][][]} */
       const segs =
         g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
       for (const seg of segs) {
@@ -90,15 +123,22 @@
     return out;
   }
 
+  /** @param {FeatureCollection} fc */
   function prepPoints(fc) {
-    return (fc.features ?? [])
-      .filter((f) => f.geometry?.type === 'Point')
-      .map((f) => ({
-        p: project(f.geometry.coordinates[0], f.geometry.coordinates[1]),
-        props: f.properties ?? {}
-      }));
+    /** @type {Pt[]} */
+    const out = [];
+    for (const f of fc.features ?? []) {
+      if (f.geometry?.type !== 'Point') continue;
+      const [lon, lat] = f.geometry.coordinates;
+      out.push({ p: project(lon, lat), props: f.properties ?? {} });
+    }
+    return out;
   }
 
+  /**
+   * @param {Poly[]} polys
+   * @returns {[number, number, number, number]}
+   */
   function computeBounds(polys) {
     let x1 = Infinity;
     let y1 = Infinity;
@@ -123,6 +163,10 @@
     return 'classes_all_' + (speed === 4 ? '40' : String(speed).replace('.', '')) + '.geojson';
   }
 
+  /**
+   * @param {string} name a custom property on the root element
+   * @param {string} fallback
+   */
   function cssv(name, fallback) {
     const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     return v || fallback;
@@ -210,12 +254,13 @@
   /* ------------------------------------------------------------ sizing ---- */
 
   $effect(() => {
-    if (!boxEl) return;
+    const el = boxEl;
+    if (!el) return;
     const ro = new ResizeObserver(() => {
-      const w = Math.max(280, Math.round(boxEl.clientWidth));
+      const w = Math.max(280, Math.round(el.clientWidth));
       size = { w, h: Math.min(620, Math.max(320, Math.round(w * 0.56))) };
     });
-    ro.observe(boxEl);
+    ro.observe(el);
     return () => ro.disconnect();
   });
 
@@ -240,6 +285,10 @@
     t = { k, tx: (w - dx * k) / 2 - x1 * k, ty: (h - dy * k) / 2 - y1 * k };
   }
 
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {XY[][]} rings
+   */
   function tracePoly(ctx, rings) {
     ctx.beginPath();
     for (const ring of rings) {
@@ -252,6 +301,10 @@
     }
   }
 
+  /**
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {XY[]} line
+   */
   function traceLine(ctx, line) {
     ctx.beginPath();
     for (let i = 0; i < line.length; i++) {
@@ -261,7 +314,9 @@
     }
   }
 
+  /** @type {Record<string, string>} */
   const BAND_VAR = { '<5': '--band-1', '5-10': '--band-2', '10-15': '--band-3', '>15': '--band-4' };
+  /** @type {Record<string, string>} */
   const PRIMAL_VAR = { '0': '--primal-0', '1': '--primal-1', '2': '--primal-2', '3': '--primal-3', '4': '--primal-4' };
 
   function draw() {
@@ -276,6 +331,7 @@
       c.style.height = h + 'px';
     }
     const ctx = c.getContext('2d');
+    if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = cssv('--surface', '#fff');
     ctx.fillRect(0, 0, w, h);
@@ -369,10 +425,12 @@
     ctx.restore();
 
     // Selected and hovered stations, drawn in screen space so they stay legible.
-    for (const [item, colour, r] of [
+    /** @type {[Pt | null, string, number][]} */
+    const marks = [
       [selected, cssv('--accent', '#2e6b57'), 7],
       [hover, cssv('--map-hover', '#2e6b57'), 5]
-    ]) {
+    ];
+    for (const [item, colour, r] of marks) {
       if (!item) continue;
       const sx = item.p[0] * k + tx;
       const sy = item.p[1] * k + ty;
@@ -427,10 +485,14 @@
 
   /* -------------------------------------------------------- interaction ---- */
 
+  /** @type {Map<number, { x: number, y: number }>} */
   const pointers = new Map();
+  /** @type {{ k: number, tx: number, ty: number, x: number, y: number } | null} */
   let drag = null;
+  /** @type {{ dist: number, t: { k: number, tx: number, ty: number } } | null} */
   let pinch = null;
 
+  /** @param {PointerEvent} e */
   function onPointerDown(e) {
     if (!canvasEl) return;
     canvasEl.setPointerCapture(e.pointerId);
@@ -445,6 +507,7 @@
     }
   }
 
+  /** @param {PointerEvent} e */
   function onPointerMove(e) {
     if (!canvasEl) return;
     if (pointers.has(e.pointerId)) {
@@ -478,6 +541,7 @@
     nearest(e.clientX, e.clientY);
   }
 
+  /** @param {PointerEvent} e */
   function onPointerUp(e) {
     pointers.delete(e.pointerId);
     if (canvasEl) canvasEl.style.cursor = 'grab';
@@ -486,11 +550,16 @@
     else drag = { k: t.k, tx: t.tx, ty: t.ty, x: e.clientX, y: e.clientY };
   }
 
+  /**
+   * @param {number} clientX
+   * @param {number} clientY
+   */
   function nearest(clientX, clientY) {
-    if (!base || status !== 'ready') return;
+    if (!base || !canvasEl || status !== 'ready') return;
     const rect = canvasEl.getBoundingClientRect();
     const sx = clientX - rect.left;
     const sy = clientY - rect.top;
+    /** @type {Pt | null} */
     let best = null;
     let bestD = 10 * 10;
     for (const s of base.stations) {
@@ -505,7 +574,13 @@
     hover = best;
   }
 
+  /**
+   * @param {number} factor
+   * @param {number | null} [cx] screen x to zoom around; the centre when left out
+   * @param {number | null} [cy]
+   */
   function zoom(factor, cx = null, cy = null) {
+    if (!canvasEl) return;
     const rect = canvasEl.getBoundingClientRect();
     const px = cx ?? rect.width / 2;
     const py = cy ?? rect.height / 2;
@@ -514,18 +589,25 @@
     t = { k: k2, tx: px - (px - t.tx) * ratio, ty: py - (py - t.ty) * ratio };
   }
 
+  /** @param {WheelEvent} e */
   function onWheel(e) {
     e.preventDefault();
+    if (!canvasEl) return;
     const rect = canvasEl.getBoundingClientRect();
     zoom(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - rect.left, e.clientY - rect.top);
   }
 
   /* Keyboard users get pan buttons rather than a focusable canvas. */
   const PAN = 60;
+  /**
+   * @param {number} dx
+   * @param {number} dy
+   */
   function pan(dx, dy) {
     t = { ...t, tx: t.tx + dx, ty: t.ty + dy };
   }
 
+  /** @param {SubmitEvent} e */
   function findStation(e) {
     e.preventDefault();
     const q = query.trim().toLowerCase();
@@ -639,6 +721,7 @@
   </form>
 
   <figure class="canvas-box" bind:this={boxEl}>
+    <figcaption class="visually-hidden">{summary}</figcaption>
     <div class="canvas-frame">
       <canvas
         bind:this={canvasEl}
@@ -652,7 +735,6 @@
         onwheel={onWheel}
       ></canvas>
     </div>
-    <figcaption class="visually-hidden">{summary}</figcaption>
 
     {#if status === 'loading'}
       <div class="overlay" role="status">

@@ -1,9 +1,9 @@
-export const faculty = {
+export const faculty = /** @satisfies {{ photo: import('$app/types').AssetPath } & Record<string, unknown>} */ ({
   name: 'Pongsun Bunditsakulchai',
   nameThai: 'ผศ. ดร. พงษ์สันธ์ บัณฑิตสกุลชัย',
   role: 'Assistant Professor, Transportation Engineering',
   note: 'Deputy Head of Department for Student Affairs',
-  photo: '/media/team/pbc.png',
+  photo: 'media/team/pbc.png',
   email: 'Pongsun.B@chula.ac.th',
   office: 'CE Building, Room 527',
   phone: '0-2218-7857',
@@ -27,65 +27,65 @@ export const faculty = {
     'M.S. (Information Science), Tohoku University, Japan (2003)',
     'B.Eng. (Civil Engineering), Chulalongkorn University, Thailand (2000)'
   ]
-};
+});
 
-export const students = [
+export const students = /** @satisfies {({ photo: import('$app/types').AssetPath } & Record<string, unknown>)[]} */ ([
   {
     name: 'Chenwit Chanthimakorn',
     research:
       'Estimation of Economic Commodity Supply Chain in Thailand Using Global Positioning System Data',
     email: 'thew5211@gmail.com',
-    photo: '/media/team/chenwit.jpg'
+    photo: 'media/team/chenwit.jpg'
   },
   {
     name: 'Inthanon Chatchaipolrat',
     research:
       'Development of Temporal Travel Demand Model in Nakhon Ratchasima Municipality Using Machine Learning',
     email: 'inthanon123fuji@gmail.com',
-    photo: '/media/team/inthanon.jpg'
+    photo: 'media/team/inthanon.jpg'
   },
   {
     name: 'Jirasin Chaiyo',
     research:
       'Integrated Mobile Data Analytics for Multimodal OD Matrix Estimation in Thailand',
     email: 'jirasinchaiyo08@gmail.com',
-    photo: '/media/team/jirasin.jpg'
+    photo: 'media/team/jirasin.jpg'
   },
   {
     name: 'Myat Mon Win',
     research: 'TOD-Based Typology of MRT Blue Line Station Areas in Bangkok',
     email: 'myatmonwin44@gmail.com',
-    photo: '/media/team/myatmon.jpg'
+    photo: 'media/team/myatmon.jpg'
   },
   {
     name: 'Nanda Kyaw Win',
     research:
       'An exposure-consequence assessment of public transport network vulnerability under pluvial flooding in the Bangkok Metropolitan Region',
     email: 'nandakyawwin2012@gmail.com',
-    photo: '/media/team/nanda.jpg'
+    photo: 'media/team/nanda.jpg'
   },
   {
     name: 'Punnawit Numsangwanich',
     research:
       'Evaluating the Role of Built Environment and Pedestrian Path Quality in Public Transit Access',
     email: 'punnawit.num@gmail.com',
-    photo: '/media/team/punnawit.jpg'
+    photo: 'media/team/punnawit.jpg'
   },
   {
     name: 'Tinnaphop Wongwattaporn',
     research:
       'Non-Survey Based Disaggregation of Transportation Sectors for Multi-Regional Economic Analysis',
     email: 't.wongwattaporn@gmail.com',
-    photo: '/media/team/tinnaphop.jpg'
+    photo: 'media/team/tinnaphop.jpg'
   },
   {
     name: 'Yossawat Raksayos',
     research:
       'Spatiotemporal Service Quality Assessment of Category 1 Public Buses in Bangkok Using Historical GPS Trajectory Data',
     email: 'yossawat98@gmail.com',
-    photo: '/media/team/yossawat.jpg'
+    photo: 'media/team/yossawat.jpg'
   }
-];
+]);
 
 export const alumni = [
   {

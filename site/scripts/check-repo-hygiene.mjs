@@ -54,18 +54,15 @@ const ARTEFACT = new RegExp(
 const REQUIRED = [
   '.github/workflows/pages.yml',
   '.gitignore',
-  '_config.yml',
   'README.md',
   'site/package.json',
   'site/package-lock.json',
-  'site/svelte.config.js',
   'site/vite.config.js',
   'site/jsconfig.json',
   'site/.gitignore',
   'site/README.md',
   'site/HANDOFF.md',
   'site/docs/brand-guidelines.md',
-  'site/static/.nojekyll',
   'site/server/inquiries.mjs',
   'site/scripts/fix-fallback-paths.mjs',
   'site/scripts/verify.mjs',
@@ -77,8 +74,6 @@ const REQUIRED = [
   'site/src/lib/components/Header.svelte',
   'site/src/lib/components/Footer.svelte',
   'site/src/lib/components/Logo.svelte',
-  'site/src/lib/components/Icon.svelte',
-  'site/src/lib/components/Reveal.svelte',
   'site/src/lib/components/SectionHead.svelte',
   'site/src/lib/components/AccessMap.svelte',
   'site/src/lib/components/InquiryForm.svelte',
@@ -129,14 +124,7 @@ const ALLOWED_IGNORED = new RegExp(
     // If a build is interrupted it can be left behind, so it is allowed rather than alarming.
     '^site/vite\\.config\\.[jt]s\\.timestamp-',
     '\\.timestamp-[0-9]+-',
-    '^web/(build|node_modules|\\.svelte-kit)/',
-    '^_site/',
-    '^\\.jekyll-cache/',
-    '^\\.jekyll-metadata$',
-    '^\\.sass-cache/',
     '^scripts/access/(\\.venv|cache)/',
-    '^vendor/bundle/',
-    '^\\.bundle/',
     '^__pycache__/',
     '.*\\.pyc$',
     '.*\\.agent\\.md$',
@@ -164,13 +152,10 @@ const ALLOWED_IGNORED = new RegExp(
 const NEVER_IGNORED = new RegExp(
   [
     '^site/(src|static|scripts|server|docs|reports|brand)/',
-    '^site/(package\\.json|package-lock\\.json|svelte\\.config\\.js|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|START-HERE\\.md|design-tokens\\.json)$',
+    '^site/(package\\.json|package-lock\\.json|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|design-tokens\\.json)$',
     '^\\.github/\\S+$',
-    '^_config\\.yml$',
     '^README\\.md$',
-    '^EDITING\\.md$',
-    '^LICENSE$',
-    '^Gemfile(\\.lock)?$'
+    '^LICENSE$'
   ].join('|')
 );
 

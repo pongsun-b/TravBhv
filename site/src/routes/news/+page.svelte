@@ -1,7 +1,7 @@
 <script>
-  import { news, researchNotes } from '$lib/data/news.js';
+  import { news, researchNotes } from '#lib/data/news.js';
   import { resolve } from '$app/paths';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 </script>
 
 <svelte:head>
@@ -40,13 +40,13 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Notes" action={{ label: 'All notes', href: '/notes/' }} />
+    <SectionHead title="Notes" action={{ label: 'All notes', href: 'notes/' }} />
     <ol class="feed">
       {#each researchNotes as note (note.slug)}
         <li>
           <time datetime={note.date}>{note.display}</time>
           <div>
-            <h2><a href={resolve(`/notes/${note.slug}/`)}>{note.title}</a></h2>
+            <h2><a href={resolve(`notes/${note.slug}/`)}>{note.title}</a></h2>
             <p>{note.summary}</p>
           </div>
         </li>

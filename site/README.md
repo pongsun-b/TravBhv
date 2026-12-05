@@ -23,8 +23,8 @@ npm run check      # svelte-check
 npm run verify:repo  # fail if an agent/identity file is tracked or a required file is uncommitted
 ```
 
-Node 20 or newer. `npm run serve` is the only mode in which the enquiry form can store a
-submission; see `HANDOFF.md` section 6.
+Node 22.17 or newer; the deploy builds with Node 26. `npm run serve` is the only mode in which the
+enquiry form can store a submission; see `HANDOFF.md` section 6.
 
 ## Deploy
 
@@ -75,7 +75,7 @@ src/
 │   ├── tokens.css              the single source of truth
 │   ├── brand-paths.js          generated logo paths
 │   ├── actions/reveal.js       scroll-entry action, used as use:reveal
-│   ├── components/             Header, Footer, Logo, SectionHead, Icon,
+│   ├── components/             Header, Footer, Logo, SectionHead,
 │   │                           ModeChoiceSimulator, AccessMap, InquiryForm
 │   └── data/                   site.js, research.js, people.js, publications.js,
 │                               projects.js, datasets.js, news.js
@@ -91,6 +91,7 @@ src/
     ├── access/                 interactive walk-access map
     ├── simulator/              interactive mode-choice simulator
     ├── news/                   news and research notes
+    ├── notes/                  the long-form notes, one page each
     ├── contact/                enquiry form and details
     └── +error.svelte           404 and error state
 ```
@@ -116,9 +117,10 @@ verification tooling, and the exported identity pack.
 
 ## Quality
 
-Recorded in `reports/performance-accessibility.md` and re-runnable with `node scripts/verify.mjs`.
+Recorded in `reports/performance-accessibility.md` and re-runnable with `node scripts/verify.mjs`,
+which also runs on every pull request (`.github/workflows/checks.yml`).
 
-- **Accessibility:** WCAG 2.2 AA via axe-core across all 12 routes, 0 violation nodes. Skip link,
+- **Accessibility:** WCAG 2.2 AA via axe-core across all 17 pages, 0 violation nodes. Skip link,
   visible focus, keyboard-operable map controls, labelled form fields with `aria-invalid` and
   `aria-describedby`, live regions on dynamic results, reduced-motion support throughout.
 - **Responsive:** verified at 390, 834 and 1440 px with 0 horizontal overflow.

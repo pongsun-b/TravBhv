@@ -1,6 +1,6 @@
 <script>
-  import { site } from '$lib/data/site.js';
-  import InquiryForm from '$lib/components/InquiryForm.svelte';
+  import { site } from '#lib/data/site.js';
+  import InquiryForm from '#lib/components/InquiryForm.svelte';
 
   const reasons = [
     {

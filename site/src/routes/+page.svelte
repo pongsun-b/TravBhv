@@ -1,13 +1,13 @@
 <script>
   import { resolve, asset } from '$app/paths';
-  import { site, labWork } from '$lib/data/site.js';
-  import { researchNotes } from '$lib/data/news.js';
-  import { faculty, students } from '$lib/data/people.js';
-  import { featured } from '$lib/data/projects.js';
-  import { publications } from '$lib/data/publications.js';
-  import { accessMeta } from '$lib/data/datasets.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
-  import { reveal } from '$lib/actions/reveal.js';
+  import { site, labWork } from '#lib/data/site.js';
+  import { researchNotes } from '#lib/data/news.js';
+  import { faculty, students } from '#lib/data/people.js';
+  import { featured } from '#lib/data/projects.js';
+  import { publications } from '#lib/data/publications.js';
+  import { accessMeta } from '#lib/data/datasets.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
+  import { reveal } from '#lib/actions/reveal.js';
 
   let walk = featured[0];
   let notes = researchNotes.slice(0, 3);
@@ -22,23 +22,23 @@
     { value: accessMeta.stations, label: 'urban-rail stations mapped' },
     { value: students.length, label: 'graduate researchers' },
     { value: pubTotal, label: 'papers and chapters' },
-    { value: '3.6–4.5', label: 'km/h walk speeds modelled' }
+    { value: '3.6 to 4.5', label: 'km/h walk speeds modelled' }
   ];
 
-  const tools = [
+  const tools = /** @satisfies {{ title: string, body: string, href: import('$app/types').Path, cta: string }[]} */ ([
     {
       title: 'Walk access to urban rail',
       body: 'Pan and zoom the isochrones, change the walking speed, and see how fast reach collapses beyond 15 minutes.',
-      href: '/access/',
+      href: 'access/',
       cta: 'Open the access map'
     },
     {
       title: 'Mode-choice simulator',
       body: 'Set distance, first-mile walk, weather and value of time, and watch the share move between rail, bus, motorcycle taxi, car and walking.',
-      href: '/simulator/',
+      href: 'simulator/',
       cta: 'Open the simulator'
     }
-  ];
+  ]);
 </script>
 
 <svelte:head>
@@ -61,11 +61,12 @@
           systems that serve it.
         </p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href={resolve('/research/')}>Explore the research</a>
-          <a class="btn btn--outline" href={resolve('/access/')}>Open the access map</a>
+          <a class="btn btn--primary" href={resolve('research/')}>Explore the research</a>
+          <a class="btn btn--outline" href={resolve('access/')}>Open the access map</a>
         </div>
       </div>
 
+      {#if walk.image}
       <figure class="hero__figure" use:reveal>
         <img
           src={asset(walk.image)}
@@ -77,9 +78,10 @@
         />
         <figcaption>
           Walk access to urban rail at 4.0 km/h: 5, 10 and 15 minutes from a station exit.
-          <a href={resolve('/access/')}>Open the interactive version</a>.
+          <a href={resolve('access/')}>Open the interactive version</a>.
         </figcaption>
       </figure>
+      {/if}
     </div>
   </div>
 </section>
@@ -99,7 +101,7 @@
 
 <section class="section section--flush">
   <div class="wrap">
-    <SectionHead title="Lines of work" action={{ label: 'All research', href: '/research/' }} />
+    <SectionHead title="Lines of work" action={{ label: 'All research', href: 'research/' }} />
     <div class="pillars">
       {#each labWork as pillar, i (pillar.id)}
         <article class="pillar" use:reveal={i * 70}>
@@ -137,7 +139,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Latest papers" action={{ label: 'All publications', href: '/publications/' }} />
+    <SectionHead title="Latest papers" action={{ label: 'All publications', href: 'publications/' }} />
     <ul class="papers">
       {#each latest as paper, i (paper.title)}
         <li use:reveal={i * 70}>
@@ -151,7 +153,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="People" action={{ label: 'Full directory', href: '/people/' }} />
+    <SectionHead title="People" action={{ label: 'Full directory', href: 'people/' }} />
     <div class="people">
       <article class="person" use:reveal>
         <img
@@ -176,7 +178,7 @@
           site, from mobile-data origin-destination estimation to bus service quality and flood
           exposure on the transit network.
         </p>
-        <a class="btn btn--outline" href={resolve('/people/')}>Meet the group</a>
+        <a class="btn btn--outline" href={resolve('people/')}>Meet the group</a>
       </div>
     </div>
   </div>
@@ -184,14 +186,14 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="News and notes" action={{ label: 'All news', href: '/news/' }} />
+    <SectionHead title="News and notes" action={{ label: 'All news', href: 'news/' }} />
     <ol class="news">
       {#each notes as note, i (note.title)}
         <li use:reveal={i * 70}>
           <time datetime={note.date}>{note.display}</time>
           <div>
             <h3>{note.title}</h3>
-            <p>{note.body}</p>
+            <p>{note.summary}</p>
           </div>
         </li>
       {/each}

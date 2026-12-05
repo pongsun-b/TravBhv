@@ -1,6 +1,15 @@
 <script>
   import { resolve } from '$app/paths';
 
+  /**
+   * @type {{
+   *   title: string,
+   *   id?: string,
+   *   action?: { label: string, href: import('$app/types').Path } | null,
+   *   meta?: string | null,
+   *   level?: 2 | 3
+   * }}
+   */
   let { title, id = undefined, action = null, meta = null, level = 2 } = $props();
   let Tag = $derived(level === 2 ? 'h2' : 'h3');
 </script>

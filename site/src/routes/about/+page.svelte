@@ -1,8 +1,8 @@
 <script>
   import { resolve } from '$app/paths';
-  import { site, labWork } from '$lib/data/site.js';
-  import { researchIntro, facultyInterests } from '$lib/data/research.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import { site, labWork } from '#lib/data/site.js';
+  import { researchIntro, facultyInterests } from '#lib/data/research.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 
   const principles = [
     {
@@ -100,7 +100,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="What we work on" action={{ label: 'All research', href: '/research/' }} />
+    <SectionHead title="What we work on" action={{ label: 'All research', href: 'research/' }} />
     <ul class="lines">
       {#each labWork as line (line.id)}
         <li>
@@ -159,7 +159,7 @@
         <p>
           Collaboration, data access and graduate supervision enquiries all start in one place.
         </p>
-        <a class="btn btn--primary" href={resolve('/contact/')}>Contact and join</a>
+        <a class="btn btn--primary" href={resolve('contact/')}>Contact and join</a>
       </div>
     </div>
   </div>

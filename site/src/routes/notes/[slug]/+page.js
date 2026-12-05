@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { notes, noteBySlug } from '$lib/data/notes.js';
+import { notes, noteBySlug } from '#lib/data/notes.js';
 
 /** Enumerate every note so each one is prerendered to its own folder. */
 export const entries = () => notes.map((note) => ({ slug: note.slug }));

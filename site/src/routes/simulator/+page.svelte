@@ -1,7 +1,7 @@
 <script>
-  import ModeChoiceSimulator from '$lib/components/ModeChoiceSimulator.svelte';
+  import ModeChoiceSimulator from '#lib/components/ModeChoiceSimulator.svelte';
   import { resolve } from '$app/paths';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 
   const inputs = [
     {
@@ -96,8 +96,8 @@
       <p>
         Real mode-choice work in the lab uses travel surveys, mobile data, and discrete choice
         estimation. The simulator exists to make the mechanism legible:
-        <a href={resolve('/research/')}>read how the research works</a>, or
-        <a href={resolve('/publications/')}>see the published papers</a>.
+        <a href={resolve('research/')}>read how the research works</a>, or
+        <a href={resolve('publications/')}>see the published papers</a>.
       </p>
     </div>
   </div>

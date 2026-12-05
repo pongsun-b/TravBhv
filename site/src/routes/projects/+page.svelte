@@ -1,9 +1,9 @@
 <script>
   import { asset, resolve } from '$app/paths';
-  import { featured, currentProjects } from '$lib/data/projects.js';
-  import { alumni } from '$lib/data/people.js';
-  import { reveal } from '$lib/actions/reveal.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
+  import { featured, currentProjects } from '#lib/data/projects.js';
+  import { alumni } from '#lib/data/people.js';
+  import { reveal } from '#lib/actions/reveal.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
 </script>
 
 <svelte:head>

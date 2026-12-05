@@ -1,0 +1,15 @@
+# Packages the walk-access pipeline (build.py and primal.py) uses directly. requirements.txt pins
+# these and everything they install to exact versions; README.md says how to regenerate it.
+contextily
+geopandas
+matplotlib
+networkx
+numpy
+osmium
+osmnx>=2.0
+pandas
+pillow
+pyyaml
+requests
+scipy
+shapely

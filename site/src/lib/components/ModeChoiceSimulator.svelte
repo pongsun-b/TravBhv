@@ -14,21 +14,30 @@
     heavy: { label: 'Heavy rain', walk: 1.4, ride: 1.6, wait: 5, walkPenalty: 7, motoPenalty: 5, busPenalty: 2 }
   };
 
-  const PRESETS = [
+  /** @typedef {keyof typeof WEATHER} Weather */
+  /** @typedef {keyof typeof VOT} Income */
+
+  const PRESETS = /** @satisfies {{ id: string, label: string, distance: number, accessWalk: number, weather: Weather, income: Income }[]} */ ([
     { id: 'commute', label: 'Inner-city commute', distance: 9, accessWalk: 7, weather: 'dry', income: 'middle' },
     { id: 'rainy', label: 'Rainy evening', distance: 12, accessWalk: 11, weather: 'heavy', income: 'middle' },
     { id: 'suburb', label: 'Suburban trip', distance: 24, accessWalk: 15, weather: 'dry', income: 'high' }
-  ];
+  ]);
 
   let distance = $state(10);
   let accessWalk = $state(8);
-  let weather = $state('dry');
-  let income = $state('middle');
+  let weather = $state(/** @type {Weather} */ ('dry'));
+  let income = $state(/** @type {Income} */ ('middle'));
   let copied = $state(false);
-  let activePreset = $state(null);
+  let activePreset = $state(/** @type {string | null} */ (null));
 
   const SCALE = 45; // THB per unit of utility
 
+  /**
+   * @param {number} d trip distance in km
+   * @param {number} access walk to the stop or station, in minutes
+   * @param {Weather} wx
+   * @param {Income} inc
+   */
   function compute(d, access, wx, inc) {
     const w = WEATHER[wx];
     const votMin = VOT[inc] / 60;
@@ -112,8 +121,8 @@
     });
 
     const live = rows.filter((r) => r.available);
-    const maxUtil = Math.max(...live.map((r) => r.util));
-    const exps = rows.map((r) => (r.available ? Math.exp(r.util - maxUtil) : 0));
+    const maxUtil = Math.max(...live.map((r) => r.util ?? -Infinity));
+    const exps = rows.map((r) => (r.available && r.util !== null ? Math.exp(r.util - maxUtil) : 0));
     const sum = exps.reduce((a, b) => a + b, 0);
     rows.forEach((r, i) => {
       r.share = exps[i] / sum;
@@ -143,18 +152,24 @@
       ' value of time.'
   );
 
+  /** @param {number} n */
   function pct(n) {
     return Math.round(n * 100);
   }
 
+  /** @param {number | null} n unavailable modes have no time */
   function mins(n) {
+    if (n === null) return '';
     return n.toFixed(1) + ' min';
   }
 
+  /** @param {number | null} n */
   function baht(n) {
+    if (n === null) return '';
     return '฿' + Math.round(n);
   }
 
+  /** @param {(typeof PRESETS)[number]} p */
   function applyPreset(p) {
     distance = p.distance;
     accessWalk = p.accessWalk;

@@ -17,11 +17,10 @@ rules.
 | 3 | Design tokens as a single source of truth | `src/lib/tokens.css` plus generated `design-tokens.json` |
 | 4 | Restyled site: home, about, research, projects, publications, people, data, access, simulator, news, contact | `src/routes/` |
 | 5 | Reusable component set | `src/lib/components/` |
-| 6 | Before and after evidence, desktop and mobile | `reports/before-after/` |
-| 7 | Brand and site guidelines | `docs/brand-guidelines.md` |
-| 8 | Exported asset pack | `brand/svg/`, `brand/png/`, `brand/favicon/`, `brand/social/` |
-| 9 | Performance and accessibility report with raw numbers | `reports/performance-accessibility.md` |
-| 10 | Deployable site and rollback procedure | `build/`, section 5 below |
+| 6 | Brand and site guidelines | `docs/brand-guidelines.md` |
+| 7 | Exported asset pack | `brand/svg/`, `brand/png/`, `brand/favicon/`, `brand/social/` |
+| 8 | Performance and accessibility report with raw numbers | `reports/performance-accessibility.md` |
+| 9 | Deployable site and rollback procedure | `build/`, section 5 below |
 
 ## 2. Project map
 
@@ -35,7 +34,7 @@ site/
 │   ├── lib/tokens.css            THE source of truth for colour, type, space, radius, motion
 │   ├── lib/brand-paths.js        generated logo paths, used by the site
 │   ├── lib/actions/reveal.js     scroll-entry action
-│   ├── lib/components/           Header, Footer, Logo, SectionHead, Icon, Reveal,
+│   ├── lib/components/           Header, Footer, Logo, SectionHead,
 │   │                             ModeChoiceSimulator, AccessMap, InquiryForm
 │   ├── lib/data/                 all site copy and content, one file per section
 │   └── routes/                   one folder per page
@@ -44,10 +43,9 @@ site/
 │   ├── media/                    poster, team photos, affiliation logo, social cards
 │   └── favicon.*, site.webmanifest
 ├── server/inquiries.mjs          enquiry endpoint and static server
-├── scripts/                      build-brand, build-assets, tokens-export, verify, report,
-│                                 capture-before-after, mark-candidates
+├── scripts/                      build-brand, build-assets, tokens-export, verify, report
 ├── brand/                        the exported identity asset pack
-├── reports/                      verification.json, the report, before/after evidence
+├── reports/                      verification.json and the report
 └── build/                        the deployable static site (generated)
 ```
 
@@ -115,10 +113,9 @@ well; submissions received after launch only exist in that file.
 On GitHub Pages there is no directory to copy: roll back by reverting the commit on `main`
 (`git revert <sha>`, then push), and `.github/workflows/pages.yml` redeploys the previous state.
 
-The pre-restyle Jekyll site is no longer served; `https://pongsun-b.github.io/TravBhv/` now serves
-this site. Its source is still in the repository root, and `.github/workflows/jekyll.yml` can
-rebuild it by hand, so the previous site is never more than a redeploy away. Its content was
-carried over into `src/lib/data/`.
+`https://pongsun-b.github.io/TravBhv/` serves this site. It replaced a Jekyll site, whose content
+was carried over into `src/lib/data/`. The Jekyll source was removed from the repository and stays
+in its git history.
 
 ## 6. Enquiry ledger
 
@@ -138,12 +135,18 @@ npm run build
 npm run serve &
 node scripts/verify.mjs         # writes reports/verification.json
 node scripts/report.mjs         # rewrites reports/performance-accessibility.md
-node scripts/capture-before-after.mjs
 ```
 
-Last run, against the local server: 12 routes, **0 accessibility violation nodes, 0 console errors,
-0 horizontal overflow at three widths, 0 broken internal links, 0 failed interaction checks**. Full
-numbers in `reports/performance-accessibility.md`.
+`verify.mjs` uses Google Chrome when it is installed. Without Chrome, run
+`npx playwright install chromium` once and it uses Playwright's own Chromium instead. It exits with
+code 1 when any check fails.
+
+The same suite runs on every pull request, after the guard, the type check and the build
+(`.github/workflows/checks.yml`); the run keeps `verification.json` as a download.
+
+Last local run, on 5 December 2026: 17 pages, **0 accessibility violation nodes, 0 console errors,
+0 horizontal overflow at three widths, 0 broken internal links, 0 failed interaction checks**. The
+recorded numbers in `reports/performance-accessibility.md` come from an earlier run over 12 pages.
 
 ## 8. Assumptions made, and things to confirm
 
@@ -173,5 +176,4 @@ These were inferred to keep the work moving. Each is a one-line fix if the assum
    automated.
 3. The 16 px monogram still closes its counter slightly; if that matters at favicon scale, add a
    dedicated 16 px two-colour bitmap.
-4. Wire `scripts/verify.mjs` into CI so the accessibility and link checks run on every change.
-5. Replace the placeholder-free but thin news feed as the lab publishes more.
+4. Replace the placeholder-free but thin news feed as the lab publishes more.
