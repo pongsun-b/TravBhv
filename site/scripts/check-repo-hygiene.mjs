@@ -197,8 +197,12 @@ if (ignoredLedger.length) {
 }
 
 // --- the ignore rules must not be too broad --------------------------------------------
+// The list of ignored paths runs past the default 1 MB output limit: @carbon/icons alone puts about
+// 25,000 files in node_modules.
 function git(args) {
-  return execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  return execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    .split('\n')
+    .filter(Boolean);
 }
 
 // A tracked file that .gitignore would also match means someone force-added it.

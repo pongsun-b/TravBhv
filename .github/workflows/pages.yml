@@ -39,6 +39,8 @@ jobs:
         env:
           # The verification tooling (scripts/verify.mjs) is run locally; CI only needs to build.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          # @carbon/icons runs IBM's telemetry script on install; this turns it off.
+          IBM_TELEMETRY_DISABLED: "true"
 
       - name: Guard - no AI agent or identity files in the repository
         working-directory: .

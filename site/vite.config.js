@@ -24,6 +24,11 @@ export default defineConfig({
       prerender: { entries: ['*'], handleHttpError: 'warn' }
     })
   ],
+  ssr: {
+    // The per-icon files of @carbon/icons are ESM .js files in a package without "type": "module".
+    // Bundling them means Node never has to load them on its own during prerendering.
+    noExternal: ['@carbon/icons']
+  },
   build: {
     // Keep font files as separate files. Vite would otherwise inline the small Thai package
     // subsets as base64 into the global stylesheet, and every page would download them.

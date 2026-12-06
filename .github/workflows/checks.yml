@@ -39,6 +39,8 @@ jobs:
         env:
           # verify.mjs runs in the Google Chrome that GitHub's Ubuntu runners already have.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          # @carbon/icons runs IBM's telemetry script on install; this turns it off.
+          IBM_TELEMETRY_DISABLED: "true"
 
       - name: Repository guard
         run: npm run verify:repo
