@@ -266,38 +266,62 @@ for (const w of WIDTHS) {
   if (before === after) failures.push('simulator did not update on weather change');
   report.interactions.simulator = { before: before.trim(), after: after.trim() };
 
-  /* Inquiry form: validation, then a real submission. */
+  /* Inquiry form: validation, then a submission. The server mode (npm run serve) asks for consent and
+     records the inquiry; the static mode (VITE_ENQUIRY_MODE=mailto, as on GitHub Pages) shows the
+     finished email to send. */
   await page.goto(BASE + '/contact/', { waitUntil: 'load' });
-  await page.click('button[type="submit"]');
+  const serverMode = (await page.locator('#inq-consent').count()) > 0;
+  await page.click('.form__submit button');
   await page.waitForTimeout(300);
-  const validationShown = await page.isVisible('.field .err');
-  const alertShown = await page.isVisible('.alert[role="alert"]');
+  // An empty form shows an error under topic, name, email and message, plus the consent box in server mode.
+  const shownErrors = await page.locator('.field__error:visible').evaluateAll((els) => els.map((el) => el.id));
+  const validationShown = ['inq-topic-err', 'inq-name-err', 'inq-mail-err', 'inq-message-err'].every((id) =>
+    shownErrors.includes(id)
+  );
+  const firstFocused = await page.evaluate(() => document.activeElement?.id === 'inq-topic');
 
+  await page.check('input[name="topic"][value="collaboration"]');
   await page.fill('#inq-name', 'Verification Run');
   await page.fill('#inq-mail', 'not-an-email');
-  await page.fill('#inq-message', 'Testing the enquiry pipeline end to end.');
-  await page.selectOption('#inq-type', 'data-access');
-  await page.check('#inq-consent');
-  await page.click('button[type="submit"]');
+  await page.fill('#inq-message', 'Testing the inquiry pipeline end to end.');
+  if (serverMode) await page.check('#inq-consent');
+  await page.click('.form__submit button');
   await page.waitForTimeout(300);
   const badEmailBlocked = await page.isVisible('#inq-mail-err');
 
   await page.fill('#inq-mail', 'verify@tbrg.test');
-  await page.click('button[type="submit"]');
+  await page.click('.form__submit button');
   await page.waitForTimeout(1200);
-  const successVisible = await page.isVisible('.done[role="status"]');
-  const reference = successVisible ? (await page.textContent('.done code')).trim() : '';
+  let successVisible = false;
+  let reference = '';
+  let subject = '';
+  if (serverMode) {
+    successVisible = await page.isVisible('.form-result[role="status"]');
+    reference = successVisible ? (await page.textContent('.form-result code')).trim() : '';
+  } else {
+    // The review step holds a link that opens the finished email.
+    const link = page.locator('[data-result] a[data-mailto]');
+    const href = (await link.count()) ? ((await link.first().getAttribute('href')) ?? '') : '';
+    successVisible = (await page.isVisible('[data-result]')) && href.startsWith('mailto:');
+    subject = href ? (new URL(href).searchParams.get('subject') ?? '') : '';
+  }
 
   report.interactions.inquiryForm = {
+    mode: serverMode ? 'server' : 'static',
+    shownErrors,
     validationShown,
-    summaryAlertShown: alertShown,
+    firstFocused,
     badEmailBlocked,
     successVisible,
-    reference
+    reference,
+    subject
   };
   if (!validationShown) failures.push('form did not show validation errors on empty submit');
+  if (!firstFocused) failures.push('form did not move focus to the first topic choice');
   if (!badEmailBlocked) failures.push('form accepted an invalid email');
-  if (!successVisible) failures.push('form submission did not reach the success state');
+  if (!successVisible) {
+    failures.push(serverMode ? 'form submission did not reach the success state' : 'form did not show the review step with an email link');
+  }
 
   report.interactions.failures = failures;
   await page.close();
