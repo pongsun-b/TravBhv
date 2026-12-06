@@ -5,40 +5,19 @@
  *
  *   node scripts/verify.mjs [baseUrl]
  *
- * Runs in Google Chrome when it is installed, as it is on GitHub's Ubuntu runners. Without Chrome it
- * falls back to Playwright's own Chromium; download that once with: npx playwright install chromium
+ * The routes and the base URL come from lib/routes.mjs, the browser from lib/browser.mjs (Google
+ * Chrome when it is installed, as it is on GitHub's Ubuntu runners, then Playwright's own Chromium;
+ * download that once with: npx playwright install chromium).
  */
-import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { launchBrowser } from './lib/browser.mjs';
+import { BASE, ROUTES } from './lib/routes.mjs';
 
-const BASE = process.argv[2] || 'http://localhost:4180';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 mkdirSync(join(root, 'reports'), { recursive: true });
-
-const ROUTES = [
-  '/',
-  '/about/',
-  '/research/',
-  '/projects/',
-  '/projects/holiday-highway-traffic/',
-  '/publications/',
-  '/people/',
-  '/data/',
-  '/access/',
-  '/simulator/',
-  '/news/',
-  '/notes/',
-  '/notes/access-compared-with-ptai/',
-  '/notes/primal-and-dual-walk-access/',
-  '/notes/walk-access-to-urban-rail/',
-  '/notes/the-group-is-underway/',
-  '/notes/highway-safety-collaboration/',
-  '/contact/',
-  '/terms/'
-];
 
 const WIDTHS = [
   { name: 'mobile', width: 390, height: 844 },
@@ -60,7 +39,7 @@ const report = {
 
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launchBrowser();
 
 /* ---------------------------------------------- console + a11y + perf ---- */
 
@@ -206,14 +185,17 @@ for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
   const failures = [];
 
-  /* Access map: canvas actually paints, and station search works. */
+  /* Walk-access map: the layers draw with every rail line in its own colour, the rail and view
+     switches work, and Find moves to a station. */
   await page.goto(BASE + '/access/', { waitUntil: 'load' });
-  await page.waitForSelector('canvas', { timeout: 20000 });
-  await page.waitForTimeout(3500);
+  const mapReady = await page
+    .waitForSelector('[data-map][data-state="ready"]', { timeout: 20000 })
+    .then(() => true, () => false);
+  if (!mapReady) failures.push('access map never reached the ready state');
+  await page.waitForTimeout(700);
   const painted = await page.evaluate(() => {
-    const c = document.querySelector('canvas');
-    const ctx = c.getContext('2d');
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const c = document.querySelector('.map__canvas canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     const set = new Set();
     for (let i = 0; i < d.length; i += 4 * 97) {
       set.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
@@ -223,19 +205,65 @@ for (const w of WIDTHS) {
   });
   if (painted.distinctColours < 6) failures.push('access map canvas looks blank');
 
-  await page.fill('#station-find', 'Ari');
-  await page.click('form.finder button[type="submit"]');
-  await page.waitForTimeout(400);
-  const findMsg = await page.textContent('.finder__msg').catch(() => '');
-  if (!findMsg || /no station/i.test(findMsg)) failures.push('station search did not resolve Ari');
+  // How many canvas pixels carry exactly this colour.
+  const countColour = (hex) =>
+    page.evaluate((h) => {
+      const c = document.querySelector('.map__canvas canvas');
+      const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const want = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i] === want[0] && px[i + 1] === want[1] && px[i + 2] === want[2]) n++;
+      }
+      return n;
+    }, hex);
+  const lineColours = {
+    'BTS Sukhumvit': '#76b729',
+    'BTS Silom': '#02817d',
+    Gold: '#d4af37',
+    'MRT Blue': '#1964b7',
+    'MRT Purple': '#660066',
+    'MRT Yellow': '#f4da01',
+    'MRT Pink': '#ce5981'
+  };
+  const missingLines = [];
+  for (const [line, hex] of Object.entries(lineColours)) {
+    if (!(await countColour(hex))) missingLines.push(line);
+  }
+  if (missingLines.length) failures.push('access map draws no pixels for ' + missingLines.join(', '));
+  const lineKeys = await page.locator('[data-lines] .keys li').count();
+  if (lineKeys !== 8) failures.push(`rail legend lists ${lineKeys} keys, not the seven lines and other track`);
 
-  /* Layered views: switch to the station-count view. */
-  await page.click('button:has-text("Stations in 15 min")');
+  await page.uncheck('[data-toggle="rail"]');
+  const railLegendHidden = await page.locator('[data-lines]').isHidden();
+  const blueAfterRailOff = await countColour(lineColours['MRT Blue']);
+  if (!railLegendHidden) failures.push('rail legend stayed when rail lines were switched off');
+  if (blueAfterRailOff) failures.push('rail lines still drawn after switching them off');
+  await page.check('[data-toggle="rail"]');
+
+  await page.click('[data-view="stations15"]');
   await page.waitForTimeout(1200);
-  const legendSwitch = await page.textContent('.legend').catch(() => '');
-  if (!/4 or more/.test(legendSwitch)) failures.push('station-count view legend did not switch');
+  const stationsLegend = await page.locator('[data-legend="stations15"]').isVisible();
+  const stationsLegendText = (await page.textContent('[data-legend="stations15"]').catch(() => '')) ?? '';
+  const speedDisabled = await page.locator('[data-speed="4"]').isDisabled();
+  if (!stationsLegend || !/4 or more/.test(stationsLegendText)) failures.push('station-count view legend did not switch');
+  if (!speedDisabled) failures.push('walking speed stayed enabled in the station-count view');
 
-  report.interactions.accessMap = { painted, stationSearch: findMsg.trim(), viewSwitch: /4 or more/.test(legendSwitch) };
+  await page.fill('#station-find', 'Asok');
+  await page.click('[data-find] button[type="submit"]');
+  await page.waitForTimeout(700);
+  const findMsg = ((await page.textContent('[data-find-msg]').catch(() => '')) ?? '').trim();
+  if (!/asok/i.test(findMsg)) failures.push('station search did not find Asok');
+
+  report.interactions.accessMap = {
+    ready: mapReady,
+    painted,
+    missingLines,
+    lineKeys,
+    railOff: { legendHidden: railLegendHidden, blueLinePixels: blueAfterRailOff },
+    stations15: { legendShown: stationsLegend, speedDisabled },
+    stationSearch: findMsg
+  };
 
   /* Publications filter. */
   await page.goto(BASE + '/publications/', { waitUntil: 'load' });
@@ -256,16 +284,48 @@ for (const w of WIDTHS) {
     ridership: ridershipCount.trim()
   };
 
-  /* Simulator reacts to a control change. */
+  /* Simulator: a weather change, a preset that animates the bar, the table, and Reset. */
   await page.goto(BASE + '/simulator/', { waitUntil: 'load' });
   const before = await page.textContent('.sim__summary');
-  await page.click('button:has-text("Heavy rain")').catch(async () => {
-    await page.click('label:has-text("Heavy rain")');
-  });
+  await page.click('label:has-text("Heavy rain")');
   await page.waitForTimeout(400);
   const after = await page.textContent('.sim__summary');
   if (before === after) failures.push('simulator did not update on weather change');
-  report.interactions.simulator = { before: before.trim(), after: after.trim() };
+
+  await page.click('[data-preset="rainy"]');
+  const presetMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (!presetMoving) failures.push('simulator bar did not animate for a preset');
+  const presetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!/At 12\.0 km, with 11 minutes of walking/.test(presetSummary)) {
+    failures.push('simulator preset summary: ' + presetSummary);
+  }
+  const tableRows = await page.locator('[data-rows] tr').count();
+  if (tableRows !== 5) failures.push('simulator table has ' + tableRows + ' rows, expected 5');
+  const segmentsAt12 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt12 !== 4) failures.push('simulator bar has ' + segmentsAt12 + ' segments at 12 km, expected 4');
+  await page.waitForTimeout(320);
+  const stillMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (stillMoving) failures.push('simulator bar kept its animation class');
+
+  await page.fill('#sim-distance', '2');
+  const segmentsAt2 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt2 !== 4) failures.push('simulator bar has ' + segmentsAt2 + ' segments at 2 km, expected 4');
+  await page.click('[data-sim] [data-reset]');
+  const resetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!resetSummary.startsWith('At 10.0 km, with 8 minutes of walking')) {
+    failures.push('simulator reset did not restore the defaults: ' + resetSummary);
+  }
+  report.interactions.simulator = {
+    before: before.trim(),
+    after: after.trim(),
+    presetMoving,
+    presetSummary,
+    tableRows,
+    segmentsAt12,
+    stillMoving,
+    segmentsAt2,
+    resetSummary
+  };
 
   /* Inquiry form: validation, then a submission. The server mode (npm run serve) asks for consent and
      records the inquiry; the static mode (VITE_ENQUIRY_MODE=mailto, as on GitHub Pages) shows the

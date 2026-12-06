@@ -3,3 +3,9 @@
 export { default as ChevronDown } from '@carbon/icons/es/chevron--down/16.js';
 export { default as Moon } from '@carbon/icons/es/asleep--filled/20.js';
 export { default as Sun } from '@carbon/icons/es/light--filled/20.js';
+export { default as ArrowUp } from '@carbon/icons/es/arrow--up/16.js';
+export { default as ArrowDown } from '@carbon/icons/es/arrow--down/16.js';
+export { default as ArrowLeft } from '@carbon/icons/es/arrow--left/16.js';
+export { default as ArrowRight } from '@carbon/icons/es/arrow--right/16.js';
+export { default as Add } from '@carbon/icons/es/add/16.js';
+export { default as Subtract } from '@carbon/icons/es/subtract/16.js';

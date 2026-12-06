@@ -115,18 +115,18 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    margin-bottom: var(--space-md);
+    margin-bottom: 1rem;
   }
 
   .chip {
     font: inherit;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
+    font-family: var(--font-code);
+    font-size: var(--fs-small);
     padding: 0.3rem 0.6rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--text-2);
     border-radius: 999px;
     background: transparent;
-    color: var(--ink-2);
+    color: var(--text);
     cursor: pointer;
   }
 
@@ -144,13 +144,13 @@
   }
 
   .grid {
-    stroke: var(--line);
+    stroke: var(--text-2);
   }
 
   .axis {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 12px;
-    fill: var(--muted);
+    fill: var(--text-2);
   }
 
   .line {
@@ -160,7 +160,7 @@
   }
 
   .line--context {
-    stroke: var(--line-strong);
+    stroke: var(--text-2);
     stroke-width: 1.2;
   }
 
@@ -181,20 +181,20 @@
   }
 
   .tip rect {
-    fill: var(--ink);
+    fill: var(--text);
   }
 
   .tip text {
     fill: var(--bg);
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 13px;
   }
 
   figcaption {
-    margin-top: var(--space-sm);
-    font-size: var(--fs-sm);
-    color: var(--ink-2);
-    max-width: var(--measure);
+    margin-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--text);
+    max-width: 40rem;
   }
 
   .sr-only {

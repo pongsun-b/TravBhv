@@ -66,6 +66,13 @@ const REQUIRED = [
   'site/server/inquiries.mjs',
   'site/scripts/fix-fallback-paths.mjs',
   'site/scripts/verify.mjs',
+  'site/scripts/lib/browser.mjs',
+  'site/scripts/lib/routes.mjs',
+  'site/scripts/check-motion.mjs',
+  'site/scripts/check-rail.mjs',
+  'site/scripts/check-contrast.mjs',
+  'site/scripts/check-colours.mjs',
+  'site/scripts/check-text.mjs',
   'site/src/app.html',
   'site/src/app.css',
   'site/src/lib/tokens.css',
@@ -119,6 +126,7 @@ const ALLOWED_IGNORED = new RegExp(
     '^prompts/',
     '^DELIVERY/', //                     local delivery folder
     '^site/(build|node_modules|\\.svelte-kit|data)/', // build output and the enquiry ledger
+    '^site/reports/shots/', //           screenshots written by the check scripts
     // Vite writes a temporary copy of the config while it loads it and normally removes it again.
     // If a build is interrupted it can be left behind, so it is allowed rather than alarming.
     '^site/vite\\.config\\.[jt]s\\.timestamp-',
@@ -150,7 +158,9 @@ const ALLOWED_IGNORED = new RegExp(
  */
 const NEVER_IGNORED = new RegExp(
   [
-    '^site/(src|static|scripts|server|docs|reports|brand)/',
+    '^site/(src|static|scripts|server|docs|brand)/',
+    // reports/ is committed, except the screenshots that the check scripts write.
+    '^site/reports/(?!shots/)',
     '^site/(package\\.json|package-lock\\.json|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|design-tokens\\.json)$',
     '^\\.github/\\S+$',
     '^README\\.md$',

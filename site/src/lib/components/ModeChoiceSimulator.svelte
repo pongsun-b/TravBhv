@@ -2,9 +2,12 @@
   /*
     Illustrative mode-choice simulator.
     A multinomial logit over five modes with plausible, hand-set coefficients.
-    It is a teaching model, not a calibrated estimate for Bangkok: the point is
-    to show how time, cost, access, weather and value of time trade off.
+    It is a teaching model with no calibration for Bangkok: it shows how time, cost, access,
+    weather and value of time trade off.
   */
+  import { onDestroy } from 'svelte';
+  import { portal } from '#lib/actions/portal.js';
+
   const VOT = { low: 60, middle: 120, high: 260 }; // THB per hour
   const INCOME_LABEL = { low: 'Low', middle: 'Middle', high: 'High' };
 
@@ -27,7 +30,6 @@
   let accessWalk = $state(8);
   let weather = $state(/** @type {Weather} */ ('dry'));
   let income = $state(/** @type {Income} */ ('middle'));
-  let copied = $state(false);
   let activePreset = $state(/** @type {string | null} */ (null));
 
   const SCALE = 45; // THB per unit of utility
@@ -48,7 +50,6 @@
       {
         id: 'rail',
         name: 'Urban rail',
-        cls: 'm-rail',
         available: d >= 3,
         unavailableReason: 'Below 3 km a rail trip is slower than walking straight there.',
         cost: 17 + 2.2 * Math.max(0, d - 3),
@@ -63,7 +64,6 @@
       {
         id: 'car',
         name: 'Car',
-        cls: 'm-car',
         available: true,
         cost: 4.5 * d + 30,
         constant: 0.15,
@@ -72,7 +72,6 @@
       {
         id: 'bus',
         name: 'Bus',
-        cls: 'm-bus',
         available: true,
         cost: 8,
         constant: -0.35,
@@ -86,7 +85,6 @@
       {
         id: 'moto',
         name: 'Motorcycle taxi',
-        cls: 'm-moto',
         available: true,
         cost: 10 + 7 * Math.max(0, d - 1),
         constant: 0,
@@ -100,7 +98,6 @@
       {
         id: 'walk',
         name: 'Walk',
-        cls: 'm-walk',
         available: d <= 2.5,
         unavailableReason: 'Walking is treated as an option only up to 2.5 km.',
         cost: 0,
@@ -170,8 +167,31 @@
     return '฿' + Math.round(n);
   }
 
+  /* Both bars draw all five segments, keyed by mode, so a preset can move the widths. */
+  let segments = $derived(
+    model.rows.map((r) => {
+      const on = r.available && r.share > 0.0005;
+      return {
+        id: r.id,
+        on,
+        flex: (on ? r.share : 0) + ' 1 0',
+        title: r.name + ': ' + pct(r.share) + '%'
+      };
+    })
+  );
+  /* The strip keeps the modes in a fixed order, so only the numbers change while a slider moves. */
+  let stripRows = $derived(model.rows.filter((r) => r.available && r.share > 0.0005));
+
+  /* A preset moves the bars over 200 ms. Slider drags stay instant. */
+  let moving = $state(false);
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let movingTimer;
+
   /** @param {(typeof PRESETS)[number]} p */
   function applyPreset(p) {
+    moving = true;
+    clearTimeout(movingTimer);
+    movingTimer = setTimeout(() => (moving = false), 260);
     distance = p.distance;
     accessWalk = p.accessWalk;
     weather = p.weather;
@@ -187,42 +207,114 @@
     activePreset = null;
   }
 
-  async function copySummary() {
+  /* Copy result keeps its width: its three labels share one cell and fade into each other. The
+     button's name stays "Copy result", and a status line tells screen readers whether the copy worked. */
+  let copyState = $state(/** @type {'idle' | 'done' | 'fail'} */ ('idle'));
+  let copyStatus = $state('');
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let copyTimer;
+
+  /** @param {boolean} ok */
+  function copied(ok) {
+    copyState = ok ? 'done' : 'fail';
+    copyStatus = ok ? 'Result copied' : 'Copy failed';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copyState = 'idle';
+      copyStatus = '';
+    }, 2000);
+  }
+
+  function copyResult() {
     const text =
       summary +
       '\n' +
       model.ranked
         .map((r) => r.name + ': ' + pct(r.share) + '% (' + mins(r.time) + ', ' + baht(r.cost) + ')')
         .join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-      setTimeout(() => (copied = false), 2000);
-    } catch (e) {
-      copied = false;
+    if (!navigator.clipboard?.writeText) {
+      copied(false);
+      return;
     }
+    navigator.clipboard.writeText(text).then(
+      () => copied(true),
+      () => copied(false)
+    );
   }
+
+  /* On a phone the result sits below the controls. While the controls are on screen and neither the
+     Reset and Copy result buttons nor the result bar are, a strip at the bottom of the window repeats
+     each mode's share and the bar. It repeats what the result says, so screen readers skip it. */
+  let controlsEl = $state(/** @type {HTMLElement | undefined} */ (undefined));
+  let actionsEl = $state(/** @type {HTMLElement | undefined} */ (undefined));
+  let outputEl = $state(/** @type {HTMLElement | undefined} */ (undefined));
+  let barEl = $state(/** @type {HTMLElement | undefined} */ (undefined));
+  let stripShown = $state(false);
+  /* The observers report once on load, and the strip is simply there; after that it slides. */
+  let instant = $state(true);
+
+  $effect(() => {
+    const controls = controlsEl;
+    const buttons = actionsEl;
+    const output = outputEl;
+    const bar = barEl;
+    if (!controls || !buttons || !output || !bar || !('IntersectionObserver' in window)) return;
+
+    /** @type {Record<'controls' | 'buttons' | 'bar', boolean>} */
+    const seen = { controls: false, buttons: false, bar: false };
+    // True in one column only, where the result sits below the controls.
+    const stacked = () =>
+      output.getBoundingClientRect().top >= controls.getBoundingClientRect().bottom - 1;
+    const place = () => {
+      stripShown = seen.controls && !seen.buttons && !seen.bar && stacked();
+    };
+    /** @type {[HTMLElement, keyof typeof seen][]} */
+    const watched = [
+      [controls, 'controls'],
+      [buttons, 'buttons'],
+      [bar, 'bar']
+    ];
+    const observers = watched.map(([el, key]) => {
+      const io = new IntersectionObserver((entries) => {
+        seen[key] = entries[entries.length - 1].isIntersecting;
+        place();
+      });
+      io.observe(el);
+      return io;
+    });
+    window.addEventListener('resize', place);
+    const timer = setTimeout(() => (instant = false), 300);
+
+    return () => {
+      for (const io of observers) io.disconnect();
+      window.removeEventListener('resize', place);
+      clearTimeout(timer);
+    };
+  });
+
+  onDestroy(() => {
+    clearTimeout(movingTimer);
+    clearTimeout(copyTimer);
+  });
 </script>
 
-<div class="sim">
-  <div class="sim__controls">
-    <div class="presets" role="group" aria-label="Example trips">
+<div class="sim" data-sim>
+  <div class="sim__controls" bind:this={controlsEl}>
+    <div class="seg" role="group" aria-label="Example trips">
       {#each PRESETS as p (p.id)}
         <button
           type="button"
-          class="preset"
-          class:is-active={activePreset === p.id}
-          onclick={() => applyPreset(p)}
+          data-preset={p.id}
+          aria-pressed={activePreset === p.id}
+          onclick={() => applyPreset(p)}>{p.label}</button
         >
-          {p.label}
-        </button>
       {/each}
     </div>
 
     <div class="field">
       <div class="field__row">
         <label for="sim-distance">Trip distance</label>
-        <output for="sim-distance" class="field__value tabular">{distance.toFixed(1)} km</output>
+        <output for="sim-distance" data-out="distance">{distance.toFixed(1)} km</output>
       </div>
       <input
         id="sim-distance"
@@ -234,13 +326,13 @@
         aria-describedby="sim-distance-hint"
         oninput={() => (activePreset = null)}
       />
-      <p class="field__hint" id="sim-distance-hint">Door to door, one way.</p>
+      <p class="hint" id="sim-distance-hint">Door to door, one way.</p>
     </div>
 
     <div class="field">
       <div class="field__row">
         <label for="sim-walk">Walk to the nearest stop or station</label>
-        <output for="sim-walk" class="field__value tabular">{accessWalk} min</output>
+        <output for="sim-walk" data-out="walk">{accessWalk} min</output>
       </div>
       <input
         id="sim-walk"
@@ -252,389 +344,327 @@
         aria-describedby="sim-walk-hint"
         oninput={() => (activePreset = null)}
       />
-      <p class="field__hint" id="sim-walk-hint">The cost of reaching the service (the first mile).</p>
+      <p class="hint" id="sim-walk-hint">The cost of reaching the service (the first mile).</p>
     </div>
 
-    <fieldset class="field field--set">
+    <fieldset class="field">
       <legend>Weather</legend>
-      <div class="segmented">
+      <div class="seg seg--radio">
         {#each Object.entries(WEATHER) as [key, cfg] (key)}
-          <label class="seg-opt" class:is-active={weather === key}>
+          <label>
             <input
               type="radio"
               name="sim-weather"
               value={key}
               bind:group={weather}
               onchange={() => (activePreset = null)}
-            />
-            <span>{cfg.label}</span>
+            /><span>{cfg.label}</span>
           </label>
         {/each}
       </div>
     </fieldset>
 
-    <fieldset class="field field--set">
+    <fieldset class="field">
       <legend>Value of time</legend>
-      <div class="segmented">
+      <div class="seg seg--radio">
         {#each Object.entries(INCOME_LABEL) as [key, label] (key)}
-          <label class="seg-opt" class:is-active={income === key}>
+          <label>
             <input
               type="radio"
               name="sim-income"
               value={key}
               bind:group={income}
               onchange={() => (activePreset = null)}
-            />
-            <span>{label}</span>
+            /><span>{label}</span>
           </label>
         {/each}
       </div>
-      <p class="field__hint">Raise it for a traveler who will pay more to save time.</p>
+      <p class="hint">Raise it for a traveler who will pay more to save time.</p>
     </fieldset>
 
-    <div class="sim__actions">
-      <button type="button" class="btn btn--outline" onclick={reset}>Reset</button>
-      <button type="button" class="btn btn--outline" onclick={copySummary}>
-        {copied ? 'Copied' : 'Copy result'}
-      </button>
-    </div>
+    <p class="actions" bind:this={actionsEl}>
+      <button type="button" class="btn" data-reset onclick={reset}>Reset</button>
+      <button
+        type="button"
+        class="btn btn--swap"
+        data-copy
+        data-state={copyState}
+        onclick={copyResult}
+        ><span data-for="idle">Copy result</span><span data-for="done" aria-hidden="true">Copied</span
+        ><span data-for="fail" aria-hidden="true">Copy failed</span></button
+      >
+      <span class="visually-hidden" role="status">{copyStatus}</span>
+    </p>
   </div>
 
-  <div class="sim__output">
-    <p class="meta">Share of trips by mode</p>
-    <p class="sim__summary" aria-live="polite">{summary}</p>
+  <div class="sim__output panel on-surface" bind:this={outputEl}>
+    <h3>Share of trips by mode</h3>
+    <p class="sim__summary" aria-live="polite" data-summary>{summary}</p>
 
-    <div class="bar" role="img" aria-label={summary}>
-      {#each model.rows as row (row.id)}
-        {#if row.available && row.share > 0.0005}
-          <span class="seg {row.cls}" style="width: {row.share * 100}%">
-            {#if row.share > 0.12}
-              <span class="pct-label">{pct(row.share)}%</span>
-            {/if}
-          </span>
-        {/if}
+    <div
+      class="share-bar"
+      class:is-moving={moving}
+      role="img"
+      data-bar
+      aria-label={summary}
+      bind:this={barEl}
+    >
+      {#each segments as seg (seg.id)}
+        <span
+          hidden={!seg.on}
+          style:flex={seg.flex}
+          style:background="var(--mode-{seg.id})"
+          title={seg.title}
+        ></span>
       {/each}
     </div>
 
-    <ul class="legend">
+    <ul class="sim__legend" data-legend>
       {#each model.ranked as row (row.id)}
         <li>
-          <span class="swatch {row.cls}" aria-hidden="true"></span>
-          <span class="legend__name">{row.name}</span>
-          <span class="legend__pct tabular">{pct(row.share)}%</span>
+          <span class="swatch" aria-hidden="true" style:background="var(--mode-{row.id})"
+          ></span><span>{row.name}</span><span class="n">{pct(row.share)}%</span>
         </li>
       {/each}
     </ul>
+
+    <p class="sim__caveat">
+      Time is the time in the vehicle, plus waiting, plus the walk to the stop or station. Shares
+      come from a multinomial logit model of generalized cost, with coefficients set by hand.
+    </p>
 
     <!-- The wrapper carries a tabindex on purpose: a horizontally scrollable region must be
          reachable by keyboard (WCAG 2.1.1), so it is a focusable, named region. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="table-scroll" role="region" aria-label="Generalized cost of each mode" tabindex="0">
-    <table class="data-table sim__table">
-      <caption>Generalized cost of each mode, with illustrative values</caption>
-      <thead>
-        <tr>
-          <th scope="col">Mode</th>
-          <th scope="col" class="n">Time</th>
-          <th scope="col" class="n">Fare</th>
-          <th scope="col" class="n">Share</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each model.rows as row (row.id)}
-          <tr class:is-off={!row.available}>
-            <th scope="row">{row.name}</th>
-            {#if row.available}
-              <td class="n">{mins(row.time)}</td>
-              <td class="n">{baht(row.cost)}</td>
-              <td class="n">{pct(row.share)}%</td>
-            {:else}
-              <td class="n off" colspan="3">{row.unavailableReason}</td>
-            {/if}
+      <table class="data-table">
+        <caption>Generalized cost of each mode, with illustrative values</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mode</th>
+            <th scope="col" class="n">Time</th>
+            <th scope="col" class="n">Fare</th>
+            <th scope="col" class="n">Share</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
+        </thead>
+        <tbody data-rows>
+          {#each model.rows as row (row.id)}
+            <tr>
+              <th scope="row">{row.name}</th>
+              {#if row.available}
+                <td class="n">{mins(row.time)}</td>
+                <td class="n">{baht(row.cost)}</td>
+                <td class="n">{pct(row.share)}%</td>
+              {:else}
+                <td class="n off" colspan="3">{row.unavailableReason}</td>
+              {/if}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     </div>
+  </div>
 
-    <p class="sim__note">
-      Time is the time in the vehicle, plus waiting, plus the walk to the stop or station. Shares
-      come from a multinomial logit model of generalized cost, with coefficients set by hand.
-    </p>
+  <!-- The phone result strip. The portal moves it to the end of <body>, out of main. -->
+  <div
+    class="sim-strip"
+    class:is-shown={stripShown}
+    aria-hidden="true"
+    data-instant={instant ? '' : undefined}
+    use:portal
+  >
+    <ul class="sim-strip__keys">
+      {#each stripRows as row (row.id)}
+        <li>
+          <span class="swatch" style:background="var(--mode-{row.id})"></span><span
+            >{row.name} <b>{pct(row.share)}%</b></span
+          >
+        </li>
+      {/each}
+    </ul>
+    <div class="share-bar" class:is-moving={moving}>
+      {#each segments as seg (seg.id)}
+        <span hidden={!seg.on} style:flex={seg.flex} style:background="var(--mode-{seg.id})"></span>
+      {/each}
+    </div>
   </div>
 </div>
 
 <style>
   .sim {
     display: grid;
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: var(--r-surface);
-    overflow: hidden;
+    gap: 2.5rem 3.5rem;
   }
 
-  .sim__controls,
-  .sim__output {
-    background: var(--bg);
-    padding: 1.5rem 1.6rem 1.7rem;
-    min-width: 0;
+  .sim__controls {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  .sim__controls .actions {
+    margin-top: 0;
   }
 
   .sim__output {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
-  .presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .preset {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 450;
-    color: var(--ink-2);
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    padding: 0.32rem 0.7rem;
-    cursor: pointer;
-    transition: border-color 160ms var(--ease), color 160ms var(--ease);
-  }
-
-  .preset:hover {
-    border-color: var(--line-strong);
-    color: var(--ink);
-  }
-
-  .preset.is-active {
-    color: var(--accent-ink);
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-  }
-
-  .field {
-    margin-bottom: 1.4rem;
-  }
-
-  .field--set {
-    border: 0;
-    padding: 0;
-    margin-inline: 0;
-  }
-
-  .field__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .field label,
-  .field legend {
-    font-size: 0.92rem;
-    font-weight: 450;
-    color: var(--ink);
-    padding: 0;
-  }
-
-  .field__value {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--ink);
-  }
-
-  .field__hint {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin: 0.45rem 0 0;
-    line-height: 1.5;
-  }
-
-  input[type='range'] {
-    width: 100%;
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    height: 22px;
-    cursor: pointer;
-  }
-
-  input[type='range']::-webkit-slider-runnable-track {
-    height: 3px;
-    background: var(--line-strong);
-    border-radius: 2px;
-  }
-
-  input[type='range']::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -6.5px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--bg);
-    box-shadow: var(--shadow-1);
-  }
-
-  input[type='range']::-moz-range-track {
-    height: 3px;
-    background: var(--line-strong);
-    border-radius: 2px;
-  }
-
-  input[type='range']::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--bg);
-  }
-
-  .segmented {
-    display: flex;
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    overflow: hidden;
-    margin-top: 0.55rem;
-  }
-
-  .seg-opt {
-    flex: 1;
-    position: relative;
-    text-align: center;
-  }
-
-  .seg-opt input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    cursor: pointer;
-  }
-
-  .seg-opt span {
-    display: block;
-    padding: 0.5rem 0.4rem;
-    font-size: 0.82rem;
-    color: var(--ink-2);
-    background: var(--surface-2);
-    transition: background-color 160ms var(--ease), color 160ms var(--ease);
-  }
-
-  .seg-opt:hover span {
-    color: var(--ink);
-  }
-
-  .seg-opt.is-active span {
-    background: var(--bg);
-    color: var(--ink);
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
-
-  .seg-opt input:focus-visible + span {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .sim__actions {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+  .sim__output h3 {
+    margin-bottom: 0;
   }
 
   .sim__summary {
-    font-size: 1.02rem;
-    line-height: 1.5;
-    color: var(--ink);
-    margin: 0;
-    max-width: 60ch;
+    font-size: 1.375rem;
+    line-height: 1.45;
   }
 
-  .bar {
+  .share-bar {
     display: flex;
-    height: 34px;
-    border-radius: var(--r-control);
+    gap: 2px;
+    height: 3rem;
     overflow: hidden;
-    border: 1px solid var(--line);
+    border-radius: 4px;
   }
 
-  .seg {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: width 420ms var(--ease);
+  .share-bar span {
     min-width: 2px;
   }
 
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1.1rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  /* Only a preset animates the bars; .is-moving is on for 260 ms. */
+  .share-bar.is-moving span {
+    transition: flex-grow 200ms var(--ease-out);
   }
 
-  .legend li {
-    display: inline-flex;
+  .sim__legend {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .sim__legend li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.86rem;
+    gap: 0.6rem;
+  }
+
+  .sim__legend .n {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .swatch {
-    width: 11px;
-    height: 11px;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .data-table .off {
+    text-align: left;
+  }
+
+  /* Copy result: the three labels share one grid cell, so the width stays constant, and the label
+     that matches data-state fades in over 150 ms. */
+  .btn--swap {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .btn--swap > span {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .btn--swap[data-state='idle'] > [data-for='idle'],
+  .btn--swap[data-state='done'] > [data-for='done'],
+  .btn--swap[data-state='fail'] > [data-for='fail'] {
+    opacity: 1;
+  }
+
+  /* The strip slides up over 220 ms and down over 160 ms. It sits under the phone header (z-index 40). */
+  .sim-strip {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    color: var(--surface-text);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 160ms var(--ease-out),
+      visibility 0s linear 160ms;
+  }
+
+  .sim-strip.is-shown {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 220ms var(--ease-out),
+      visibility 0s;
+  }
+
+  .sim-strip[data-instant] {
+    transition: none;
+  }
+
+  .sim-strip__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.1rem;
+    max-width: none;
+    font-size: 1rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sim-strip__keys li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .sim-strip__keys .swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .sim-strip .share-bar {
+    height: 1rem;
     border-radius: 3px;
-    flex: 0 0 auto;
   }
 
-  .legend__name {
-    color: var(--ink-2);
-  }
-
-  .legend__pct {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-
-  .sim__table {
-    margin-top: 0.2rem;
-  }
-
-  .sim__table tr.is-off th,
-  .sim__table tr.is-off td {
-    color: var(--muted);
-  }
-
-  .sim__table td.off {
-    font-size: 0.82rem;
-    font-style: italic;
-  }
-
-  .sim__note {
-    /* 0.82rem measured 13.1px, below a comfortable reading size for a sentence. */
-    font-size: var(--fs-sm);
-    color: var(--ink-2);
-    line-height: 1.6;
-    margin: 0;
-    max-width: 62ch;
-  }
-
-  @media (max-width: 900px) {
+  @container (min-width: 60rem) {
     .sim {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+    }
+  }
+
+  /* Reduced motion: the bars jump, and the strip fades instead of sliding. */
+  @media (prefers-reduced-motion: reduce) {
+    .share-bar.is-moving span {
+      transition: none;
+    }
+
+    .sim-strip {
+      transform: none;
+      opacity: 0;
+      transition:
+        opacity 150ms ease,
+        visibility 0s linear 150ms;
+    }
+
+    .sim-strip.is-shown {
+      opacity: 1;
+      transition:
+        opacity 150ms ease,
+        visibility 0s;
     }
   }
 </style>
