@@ -142,7 +142,7 @@
     width: 100%;
     border-radius: var(--r-surface);
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .faculty__thai {

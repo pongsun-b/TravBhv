@@ -175,7 +175,7 @@
   }
 
   .related {
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
     padding: var(--space-xl);

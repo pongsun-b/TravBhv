@@ -36,26 +36,14 @@ function parse(body) {
 const light = parse(block(':root {'));
 const dark = parse(block("[data-theme='dark'] {"));
 
-const order = [
-  'colour',
-  'typography',
-  'space',
-  'radius',
-  'elevation',
-  'motion',
-  'focus'
-];
+const order = ['colour', 'typography', 'layout', 'motion', 'focus'];
 
 const groups = {
   colour: (k) =>
-    /^--(paper|surface|surface-2|surface-3|ink|ink-2|muted|faint|line|line-strong|accent|accent-ink|accent-soft|accent-line|ok|warn|danger|hue-[1-5]|cat-|band-|primal-|map-)/.test(
-      k
-    ),
-  typography: (k) => /^--(font|fs|lh|tracking)/.test(k),
-  space: (k) => /^--(space|wrap|measure|section-y)/.test(k),
-  radius: (k) => /^--(radius|r-)/.test(k),
-  elevation: (k) => /^--shadow/.test(k),
-  motion: (k) => /^--(dur|ease|reveal)/.test(k),
+    /^--(bg|surface|text|accent|error|ok|on-surface-btn|stat-num|band-|primal-|mode-|line-|map-|hover-|panel-|menu-shadow)/.test(k),
+  typography: (k) => /^--(font|fs)/.test(k),
+  layout: (k) => /^--(max|gutter|space-section)/.test(k),
+  motion: (k) => /^--ease/.test(k),
   focus: (k) => /^--focus/.test(k)
 };
 
@@ -68,7 +56,7 @@ for (const name of order) {
 
 const payload = {
   name: 'TBRG design tokens',
-  version: '1.0.0',
+  version: '2.0.0',
   source: 'src/lib/tokens.css',
   note: 'Generated file. Edit src/lib/tokens.css and re-run scripts/tokens-export.mjs.',
   generatedFrom: order,

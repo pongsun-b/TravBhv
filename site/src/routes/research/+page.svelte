@@ -165,7 +165,7 @@
     width: 100%;
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .fig figcaption {

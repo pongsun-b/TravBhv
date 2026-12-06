@@ -7,7 +7,7 @@
    */
   import { mark, markSmall, wordmark, monogram } from '#lib/brand-paths.js';
 
-  let { variant = 'horizontal', height = 26, small = false, showDescriptor = false } = $props();
+  let { variant = 'horizontal', height = 26, small = false } = $props();
 
   const M = $derived(small ? markSmall : mark);
 
@@ -66,9 +66,6 @@
     >
       <path fill="currentColor" d={wordmark.d} />
     </svg>
-    {#if showDescriptor}
-      <span class="logo__descriptor">Travel Behavior Research Group</span>
-    {/if}
   </span>
 {:else}
   <span class="logo" style="--mark-h: {markH}px; --word-h: {wordH}px; --gap: {gap}px">
@@ -110,16 +107,7 @@
 
   .logo--stacked {
     flex-direction: column;
-    gap: calc(var(--mark-h) * 0.16);
+    gap: calc(var(--mark-h) * 0.22);
     align-items: flex-start;
-  }
-
-  .logo__descriptor {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    opacity: 0.7;
-    margin-top: 0.35rem;
   }
 </style>

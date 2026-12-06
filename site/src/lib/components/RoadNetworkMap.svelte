@@ -404,7 +404,7 @@
   .rn {
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     overflow: hidden;
   }
 
@@ -435,7 +435,7 @@
     padding: 0.3rem 0.7rem;
     border-radius: var(--r-control);
     border: 1px solid var(--line-strong);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink-2);
     cursor: pointer;
   }
@@ -514,7 +514,7 @@
     padding: 0.4rem 0.55rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     min-width: 0;
   }
@@ -538,7 +538,7 @@
 
   .grp--all {
     width: 2.4rem;
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     border-color: var(--line-strong);
   }
@@ -642,7 +642,7 @@
     padding: 0.1rem 0.5rem;
     border-radius: 99px;
     border: 1px solid var(--line-strong);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     cursor: pointer;
   }
@@ -680,7 +680,7 @@
     display: grid;
     gap: 0.35rem;
     padding: 0.65rem 0.8rem;
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-control);
     box-shadow: var(--shadow-1);

@@ -27,25 +27,32 @@ movement look precise, current and calm, without looking loud.
 
 ## 3. Logo
 
-Two marks, one system.
+| Element | File | Colour | Use |
+| --- | --- | --- | --- |
+| Mark | `tbrg-mark.svg` | Maroon `#8b2332` | The node-on-ring symbol. Default, 24 px and above |
+| Mark, small cut | `tbrg-mark-small.svg` | Maroon | Heavier stroke and wider opening for 24 to 32 px |
+| Mono mark | `tbrg-mark-mono.svg` | `currentColor` | Single-colour reproduction |
+| Monogram | `tbrg-monogram.svg` | `currentColor` | The letter T. Secondary mark |
+| Monogram tile | `tbrg-tile.svg` | Light T `#f4f3ef` on maroon | Favicons and app icons |
+| Wordmark | `tbrg-wordmark.svg` | `currentColor` | Outlined TBRG lettering, no font required |
+| Primary lockup | `tbrg-lockup-horizontal.svg` | Maroon mark, `currentColor` wordmark | Mark then wordmark. Default |
+| Stacked lockup | `tbrg-lockup-stacked.svg` | Maroon mark, `currentColor` wordmark | Mark above wordmark |
 
-| Element | File | Use |
-| --- | --- | --- |
-| Mark | `tbrg-mark.svg` | The node-on-ring symbol. Default, 24 px and above. |
-| Mark, small cut | `tbrg-mark-small.svg` | Heavier stroke and wider opening for 24 to 32 px. |
-| Mono mark | `tbrg-mark-mono.svg` | Single-colour reproduction, `currentColor`. |
-| Monogram | `tbrg-monogram.svg` | The letter T. Secondary mark. |
-| Monogram tile | `tbrg-tile.svg` | Two-colour tile for app icons and favicons. |
-| Wordmark | `tbrg-wordmark.svg` | Outlined TBRG lettering, no font required. |
-| Primary lockup | `tbrg-lockup-horizontal.svg` | Mark then wordmark. Default. |
-| Stacked lockup | `tbrg-lockup-stacked.svg` | Mark above wordmark above descriptor. |
+The mark is a **node on a ring**: a closed route with one stop. The ring has one opening, wide
+enough that the node keeps clear space on both sides and stays separate from the stroke. A closed
+ring with a dot would read as a target, and a ring with two gaps as a loading spinner.
 
-The mark is a **node on a ring**: a closed route with one stop, with the ring opened just enough
-that the node keeps clear air on both sides. That opening is the whole point. A closed ring with a
-dot reads as a target; a ring with two gaps reads as a loading spinner. One opening, one node.
+The tile is a square with no rounding. A logo inside a rounded-square tile is not used.
 
-The wordmark is Instrument Sans SemiBold, outlined, tracking `+0.045em` with pair kerning on A-L,
-L-I and I-S so the gaps read evenly.
+The lockups carry no descriptor line. The group's full name is written as ordinary text beside
+the logo where it is needed.
+
+The wordmark is a set of frozen outlines kept in `scripts/brand-outlines.json`, with a note on
+where they came from. Every logo file is drawn from them, so the logo needs no font. Re-outlining
+the wordmark in IBM Plex Sans is an open decision for the owner.
+
+On the website the whole logo, mark included, is drawn in one colour, the text colour of the
+ground it sits on. The two-colour lockups are for documents, slides and the social cards.
 
 ### Clear space
 
@@ -62,7 +69,8 @@ mark's height) on all four sides. Nothing may enter that zone.
 | Mark (small cut) | 24 px | 6 mm |
 | Monogram tile | 16 px | 5 mm |
 
-Below 16 px, use the monogram tile alone. No abstract mark survives a 16 px anti-aliased render.
+Below 16 px, use the monogram tile alone: at that size anti-aliasing merges the mark's opening
+and node.
 
 ### Correct and incorrect
 
@@ -71,8 +79,9 @@ Correct:
 - Use the supplied SVG files. They are the master artwork.
 - Keep the clear space clear.
 - Use the monogram tile below 24 px rather than shrinking the full mark.
-- Place the lockup on paper, on ink, or on a flat brand colour.
-- Use the mono mark, or the white lockup, when a single colour is required.
+- Place the two-colour lockup on the light ground `#f4f3ef` or on white.
+- On charcoal, on maroon or on the dark ground, use the one-colour version in the light text
+  colour. Maroon on charcoal measures 1.72:1 and cannot be read.
 
 Incorrect:
 
@@ -80,135 +89,162 @@ Incorrect:
 - Do not recolour the mark, wordmark or tile outside the palette.
 - Do not add drop shadows, glows or outlines.
 - Do not re-set the wordmark in another typeface or with different tracking.
-- Do not place the lockup on a busy photograph without a scrim.
+- Do not place the lockup on a busy photograph without a solid fill behind it.
 - Do not put the mark inside a container that touches it; that is a clear-space violation.
+- Do not round the corners of the tile.
 
 ## 4. Colour
 
-One accent. Restrained neutrals. One categorical scale shared by every chart.
+One solid colour per role in each theme: page, panel, text, one secondary text colour, accent,
+and the two status colours. No tints, no transparency and no gradients. Hover swaps the two
+colours of the ground an element sits on.
 
-### Light - "paper"
-
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--paper` | `#f4f5f2` | Page background |
-| `--surface` | `#fdfdfb` | Cards, panels |
-| `--surface-2` | `#eef0ea` | Toolbars, chips |
-| `--line` | `#e2e5df` | Hairlines |
-| `--ink` | `#161a19` | Headings |
-| `--ink-2` | `#38403d` | Body copy |
-| `--muted` | `#5f6864` | Secondary text |
-| `--faint` | `#68716c` | Tertiary text |
-| `--accent` | `#2e6b57` | Primary action, active state |
-| `--accent-ink` | `#235444` | Accent text on paper |
-| `--accent-soft` | `#e2efe9` | Tints, focus halo |
-
-### Dark - "ink"
+### Light
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--paper` | `#0f1413` | Page background |
-| `--surface` | `#171e1c` | Cards, panels |
-| `--ink` | `#eef2ef` | Headings |
-| `--ink-2` | `#c6cfc9` | Body copy |
-| `--muted` | `#96a09a` | Secondary text |
-| `--accent` | `#6fbfa0` | Accent |
+| `--bg` | `#f4f3ef` | Page background |
+| `--surface` | `#23262b` | Charcoal panels and the footer |
+| `--surface-text` | `#f4f3ef` | Text on a panel |
+| `--surface-text-2` | `#f4f3ef` | Secondary text on a panel |
+| `--text` | `#23262b` | Headings and body text |
+| `--text-2` | `#5b6068` | Secondary text: captions, hints, dates |
+| `--accent` | `#8b2332` | Maroon: main button, current section, the mark |
+| `--accent-text` | `#f4f3ef` | Label on the accent |
+| `--error` | `#9a3a00` | Form errors |
+| `--ok` | `#1b6e3c` | Form confirmation |
 
-Dark mode is not an inversion. The neutrals, the accent lightness and the map ramp are all re-tuned
-so the hierarchy that works in light also works in ink.
+### Dark
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--bg` | `#141518` | Page background |
+| `--surface` | `#272a30` | Panels and the footer |
+| `--surface-text` | `#f1f0ec` | Text on a panel |
+| `--surface-text-2` | `#adb1b8` | Secondary text on a panel |
+| `--text` | `#f1f0ec` | Headings and body text |
+| `--text-2` | `#adb1b8` | Secondary text |
+| `--accent` | `#e2707f` | Accent |
+| `--accent-text` | `#141518` | Label on the accent |
+| `--error` | `#ffb38a` | Form errors |
+| `--ok` | `#7fd69f` | Form confirmation |
+
+The main button on a panel uses `--on-surface-btn` (light `#f4f3ef`, dark `#e2707f`) with
+`--on-surface-btn-text` (light `#23262b`, dark `#141518`). Large numbers use `--stat-num`, the text
+colour.
 
 ### Data scales
 
-Categorical, for mode share and similar charts: `--hue-1` to `--hue-5`.
-Sequential, for walk access: `--band-1` (under 5 minutes) through `--band-4` (beyond 15 minutes).
-Sequential, for station counts: `--primal-0` to `--primal-4`.
+Map and chart colours are the same in both themes, because the map and the simulator result sit
+on a panel in both.
+
+- Mode share: `--mode-rail`, `--mode-car`, `--mode-bus`, `--mode-moto`, `--mode-walk`.
+- Walk access: `--band-1` (under 5 minutes) through `--band-4` (beyond 15 minutes).
+- Station counts: `--primal-0` to `--primal-4`.
+- Rail lines: `--line-*`, one per line in its operator's colour.
 
 ### Measured contrast
 
-Computed from the tokens above:
+Computed from the tokens above. Text needs 4.5:1; large text and button edges need 3:1.
 
-| Pairing | Ratio | Requirement |
+| Pairing | Light | Dark |
 | --- | --- | --- |
-| Ink on paper | 16.05:1 | 3:1 (large text) |
-| Ink 2 on paper | 9.75:1 | 4.5:1 |
-| Muted on paper | 5.26:1 | 4.5:1 |
-| Faint on paper | 4.60:1 | 4.5:1 |
-| Accent ink on paper | 7.92:1 | 4.5:1 |
-| White on accent | 6.26:1 | 4.5:1 |
-| Ink on ink (dark) | 16.45:1 | 3:1 |
-| Muted on ink (dark) | 6.90:1 | 4.5:1 |
-| Accent on ink (dark) | 8.53:1 | 4.5:1 |
-| White on any data hue | 5.33:1 to 6.26:1 | 4.5:1 |
+| Text on page | 13.67:1 | 16.01:1 |
+| Secondary text on page | 5.70:1 | 8.48:1 |
+| Panel text on panel | 13.67:1 | 12.61:1 |
+| Panel secondary text on panel | 13.67:1 | 6.68:1 |
+| Label on accent | 7.93:1 | 5.96:1 |
+| Accent text on page | 7.93:1 | 5.96:1 |
+| Label on panel button | 13.67:1 | 5.96:1 |
+| Panel button edge against panel | 13.67:1 | 4.70:1 |
+| Error text on page | 6.35:1 | 10.49:1 |
+| Confirmation text on page | 5.66:1 | 10.45:1 |
+
+Logo files: `#f4f3ef` on maroon 7.93:1, maroon on `#f4f3ef` 7.93:1, `#e2707f` on `#141518` 5.96:1.
+
+Never put light-theme maroon on charcoal (1.72:1) or light-theme `--text-2` on a panel (2.40:1).
 
 ## 5. Typography
 
-Two families, both open source, both self-hosted in the build. No font is fetched from a
-third-party CDN at runtime.
+One family with its Thai companion, both under the SIL Open Font License 1.1 and self-hosted in
+the build. No font is fetched from a third-party server at runtime.
 
-| Role | Family | Weights | Licence |
+| Role | Family | Weights | Package |
 | --- | --- | --- | --- |
-| Display and interface | Instrument Sans | 400, 500, 600 | SIL Open Font License 1.1 |
-| Data and metadata | JetBrains Mono | 400, 500 | SIL Open Font License 1.1 |
+| All text | IBM Plex Sans, variable | 400, 500, 600 | `@fontsource-variable/ibm-plex-sans` |
+| Thai text | IBM Plex Sans Thai | 400, 500, 600 | `@fontsource/ibm-plex-sans-thai` |
+| Code and file names | The system monospace stack | 400 | none |
 
-Both licences permit commercial use, modification and embedding. Neither requires attribution in
-the product, though crediting them is good practice. The wordmark is shipped as outlines, so the
-logo itself carries no font dependency.
+The Thai faces carry a unicode-range, so a browser downloads them only on a page that shows Thai.
+The code stack is `ui-monospace, SFMono-Regular, Menlo, 'Cascadia Mono', Consolas, monospace`, and
+it is used only for code and file names.
+
+Weights: 400 for body text; 500 for the desktop menu buttons and segmented buttons; 600 for
+headings, buttons, labels, the current page and large numbers. No italics.
 
 ### Scale
 
-Sizes are fluid where they need to be, fixed where they are read at one size.
-
-| Role | Token | Range |
+| Role | Token | Size |
 | --- | --- | --- |
-| Display | `--fs-display` | 40 to 76 px |
-| Heading 1 | `--fs-h1` | 32 to 50 px |
-| Heading 2 | `--fs-h2` | 25 to 34 px |
-| Heading 3 | `--fs-h3` | 19 px |
-| Body | `--fs-body` | 17 px |
-| Small | `--fs-sm` | 15 px |
-| Caption | `--fs-caption` | 13 px |
-| Meta | `--fs-meta` | 12 px mono, uppercase |
+| Heading 1 | `--fs-h1` | 36 to 52 px |
+| Heading 2 | `--fs-h2` | 25.6 to 32 px |
+| Heading 3 | `--fs-h3` | 20 px |
+| Heading 4 | `--fs-h4` | 18 px |
+| Lede | `--fs-lede` | 22 px |
+| Body | `--fs-body` | 18 px, line height 1.6 |
+| Buttons and menus | `--fs-ui` | 17 px |
+| Small | `--fs-small` | 16 px |
 
 Rules that go with the scale:
 
-- Uppercase labels take `+0.14em` tracking. Never set caps without tracking.
-- Display sizes take negative tracking (`-0.028em`). Never set large text loose.
-- Body copy is capped at 68 characters per line.
+- Nothing is smaller than 16 px: captions, dates, hints, table text and chart labels included.
+- No capital labels, no small capitals and no letter-spacing.
+- Headings balance their lines. Paragraphs are at most 40rem wide.
 - Numbers in tables, statistics and charts use tabular figures.
 
 ## 6. Motion
 
-- Durations: `--dur-fast` 150 ms, `--dur-base` 280 ms, `--dur-slow` 560 ms.
-- Easing: `--ease` for entry, `--ease-soft` for state changes.
-- One orchestrated entrance per page, staggered by index. No scattered micro-interactions.
-- Everything collapses under `prefers-reduced-motion: reduce`.
-- Nothing animates that does not either reveal content, confirm an action, or show a state change.
+- Nothing animates on scroll or on page load.
+- Buttons scale to 0.97 while pressed, over 160 ms.
+- Hover colour changes take 100 ms and happen only with a mouse or trackpad.
+- Links thicken their underline from 1 px to 3 px on hover, with no transition.
+- The theme switch, the publication filter and the simulator sliders do not animate.
+- With reduced motion set, movement goes and the short fades stay.
 
 ## 7. Layout and shape
 
-- Shape lock: surfaces 20 px, controls 10 px, chips fully rounded. One scale, everywhere.
-- Structure is hairlines, not cards. A card is used only when elevation means something.
-- Section rhythm: 72 to 120 px vertical.
-- One accent use per screen region. Links are ink with a tinted underline, not accent-coloured.
+- Radius: 4 px on controls, buttons and figures; 6 px on panels and portraits. Nothing is shaped
+  like a pill.
+- Space separates sections. Only data tables rule their rows.
+- A panel is a solid charcoal fill with no outline.
+- One shadow style, `0 10px 28px` in black at 22%, used only by the desktop menus, the phone
+  menu rail and the map tooltip.
+- Content is at most 76rem wide, with a gutter of 20 to 48 px.
 
 ## 8. Asset inventory
 
 ```
 brand/
-├── svg/      8 master files (mark, marks, monogram, wordmark, lockups)
-├── png/      11 rasters including white and ink mono variants, 256 to 2400 px
-├── favicon/  favicon-16/32/48, apple-touch-icon-180, android-192/512, site.webmanifest
+├── svg/      8 master files (marks, monogram, tile, wordmark, lockups) and _mark-pathdata.json
+├── png/      11 rasters: marks at 256 to 1024 px, light and charcoal marks, lockups, wordmark
+├── favicon/  favicon-16/32/48, favicon.ico, favicon.svg, apple-touch-icon-180,
+│             android-chrome-192/512, site.webmanifest
 └── social/   og-image.png and og-image-dark.png at 1200x630
 ```
 
-Everything in `brand/` is regenerated by `npm run brand`, which reads the font from
-`node_modules` and writes the SVG, PNG, favicon and social card set. The site renders the logo from
-`src/lib/brand-paths.js`, which the same script generates, so the site and the downloads can never
-drift apart.
+Everything in `brand/` is regenerated by `npm run brand`, which needs no browser. It exports the
+tokens, draws the SVGs from `scripts/brand-outlines.json`, renders the PNGs with resvg and packs
+`favicon.ico` from the 16, 32 and 48 px frames. It also writes the favicons, the web manifest and
+the two social cards into `static/`, so the site always serves the current files. The site renders
+the logo from `src/lib/brand-paths.js`, which the same script generates, so the site and the
+downloads stay the same.
 
 ## 9. Do not
 
 - Do not use the mark at sizes below the minimums without switching to the monogram tile.
 - Do not use emoji as interface icons.
-- Do not introduce a second accent colour.
-- Do not use the pre-restyle dark crimson palette; it has been retired with the old identity.
+- Do not introduce a second accent colour, a tint or a see-through colour.
+- Do not set text in capitals for effect, add letter-spacing or use italics.
+- Do not set text below 16 px.
+- Do not outline cards, panels or images; use space or a solid fill.
+- Do not use the retired green identity or the old ALIS social cards.

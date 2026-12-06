@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="TBRG">
-  <rect width="32" height="32" rx="9" fill="#2E6B57"/>
-  <g transform="translate(5.50 26.75) scale(0.3125)">
-    <path fill="#FFFFFF" d="M41.30 0L25.90 0L25.90-60.20L2.40-60.20L2.40-72L64.80-72L64.80-60.20L41.30-60.20"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" aria-label="TBRG" role="img" viewBox="0 0 32 32"><path fill="#8b2332" d="M0 0h32v32H0z"/><path fill="#f4f3ef" d="M18.406 26.75h-4.812V7.938H6.25V4.25h19.5v3.688h-7.344"/></svg>

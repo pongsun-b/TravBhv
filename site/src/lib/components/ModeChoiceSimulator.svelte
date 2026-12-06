@@ -377,7 +377,7 @@
 
   .sim__controls,
   .sim__output {
-    background: var(--surface);
+    background: var(--bg);
     padding: 1.5rem 1.6rem 1.7rem;
     min-width: 0;
   }
@@ -481,7 +481,7 @@
     margin-top: -6.5px;
     border-radius: 50%;
     background: var(--accent);
-    border: 2px solid var(--surface);
+    border: 2px solid var(--bg);
     box-shadow: var(--shadow-1);
   }
 
@@ -496,7 +496,7 @@
     height: 14px;
     border-radius: 50%;
     background: var(--accent);
-    border: 2px solid var(--surface);
+    border: 2px solid var(--bg);
   }
 
   .segmented {
@@ -536,7 +536,7 @@
   }
 
   .seg-opt.is-active span {
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     box-shadow: inset 0 -2px 0 var(--accent);
   }

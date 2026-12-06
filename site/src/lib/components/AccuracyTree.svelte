@@ -391,7 +391,7 @@
   }
 
   .node--root .ball__text {
-    fill: var(--surface);
+    fill: var(--bg);
   }
 
   .node--group circle {

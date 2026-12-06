@@ -122,7 +122,7 @@
     object-fit: cover;
     border: 1px solid var(--line);
     border-radius: var(--r-control);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .project__body {

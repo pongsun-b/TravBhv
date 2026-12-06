@@ -10,7 +10,7 @@
   <div class="wrap footer-grid">
     <div class="col">
       <a class="brand" href={resolve('/')} aria-label="{site.name}, home">
-        <Logo variant="stacked" height={30} showDescriptor={false} />
+        <Logo variant="stacked" height={30} />
       </a>
       <p class="addr">
         {site.fullName}<br />
@@ -74,7 +74,7 @@
     margin-top: auto;
     border-top: 1px solid var(--line);
     padding-block: var(--space-2xl) var(--space-lg);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .footer-grid {

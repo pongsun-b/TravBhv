@@ -17,7 +17,7 @@ npm run dev        # dev server, http://localhost:5173
 npm run build      # static site into build/ (plus the 404 base-path fix)
 npm run preview    # serve the built site, http://localhost:4173
 npm run serve      # built site plus the enquiry endpoint, http://localhost:4180
-npm run brand      # regenerate the identity asset pack
+npm run brand      # regenerate the identity asset pack and its copies in static/ (no browser needed)
 npm run tokens     # regenerate design-tokens.json from tokens.css
 npm run check      # svelte-check
 npm run verify:repo  # fail if an agent/identity file is tracked or a required file is uncommitted
@@ -55,13 +55,15 @@ Three things to know:
 All values live in **`src/lib/tokens.css`**. Nothing downstream hard-codes a colour, size, radius,
 shadow or duration. `npm run tokens` mirrors it to `design-tokens.json` for tooling.
 
-- Canvas is a warm neutral in light, a deep neutral in dark. Dark mode is re-tuned, not inverted.
-- One accent (`--accent`). Body links are ink with a tinted underline, so the accent stays for
-  primary actions, active navigation and chart marks.
-- Two typefaces, both open source and self-hosted: Instrument Sans (display and interface) and
-  JetBrains Mono (data and metadata).
-- Shape lock: surfaces 20 px, controls 10 px, chips fully rounded.
-- Structure is hairlines; cards appear only where elevation carries meaning.
+- Charcoal and maroon: a light ground `#f4f3ef` with charcoal text and panels, and a dark theme
+  with its own values. One solid colour per role in each theme, with no tints or transparency.
+- One accent, maroon (`--accent`), for the main button and the current section. Links take the
+  text colour and thicken their underline on hover.
+- One typeface family, self-hosted: IBM Plex Sans (variable, weights 400, 500 and 600) with IBM
+  Plex Sans Thai for Thai text. Code and file names use the system monospace stack.
+- Nothing is smaller than 16 px. No capital labels, letter-spacing or italics.
+- Radius 4 px on controls and 6 px on panels. Sections are separated by space; panels are solid
+  fills with no outline.
 
 The full rules, with measured contrast ratios, are in `docs/brand-guidelines.md`.
 
@@ -134,8 +136,8 @@ which also runs on every pull request (`.github/workflows/checks.yml`).
 ## Content and licensing
 
 Site copy, people, publications and thesis titles come from the lab's previous public site.
-Walk-access geometry is derived from OpenStreetMap (ODbL). Instrument Sans and JetBrains Mono are
-licensed under the SIL Open Font License 1.1 and self-hosted; the logo ships as outlines and carries
-no font dependency.
+Walk-access geometry is derived from OpenStreetMap (ODbL). IBM Plex Sans and IBM Plex Sans Thai
+are licensed under the SIL Open Font License 1.1 and self-hosted; the logo ships as outlines and
+carries no font dependency.
 
 See `HANDOFF.md` for deployment, rollback, the enquiry ledger, the assumptions made, and follow-ups.

@@ -2,8 +2,8 @@
   "name": "TBRG",
   "short_name": "TBRG",
   "description": "Travel Behavior Research Group",
-  "theme_color": "#2E6B57",
-  "background_color": "#F4F5F2",
+  "theme_color": "#f4f3ef",
+  "background_color": "#f4f3ef",
   "display": "standalone",
   "icons": [
     {
