@@ -85,4 +85,5 @@ export const projectPages = [
   }
 ];
 
+/** @param {string} slug the [slug] route parameter */
 export const projectBySlug = (slug) => projectPages.find((p) => p.slug === slug);

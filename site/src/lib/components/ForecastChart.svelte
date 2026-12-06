@@ -4,6 +4,22 @@
    * daily error of two models. Plain SVG; values are listed in a hidden table
    * for screen readers.
    */
+  /**
+   * One line on the chart. kind is 'actual', 'pred' or 'baseline' and picks the
+   * swatch and line style for that kind; it stays a plain string so callers can build
+   * their line arrays without literal types.
+   * @typedef {{ name: string, values: number[], kind: string, color: string }} ChartLine
+   */
+  /**
+   * @type {{
+   *   labels: string[],
+   *   lines: ChartLine[],
+   *   unit?: string,
+   *   height?: number,
+   *   percent?: boolean,
+   *   caption?: string
+   * }}
+   */
   let { labels, lines, unit = '', height = 300, percent = false, caption = '' } = $props();
 
   const W = 720;
@@ -14,17 +30,26 @@
   const yMax = $derived(Math.ceil(Math.max(...all) / step) * step);
   const ticks = $derived(Array.from({ length: Math.round(yMax / step) + 1 }, (_, i) => i * step));
 
+  /**
+   * @param {number} max the largest value on the chart
+   * @returns {number} a round tick step that gives about four ticks
+   */
   function niceStep(max) {
     const raw = max / 4;
     const mag = 10 ** Math.floor(Math.log10(raw));
     return [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
   }
 
+  /** @param {number} i index of a label */
   const x = (i) => pad.l + (i * (W - pad.l - pad.r)) / Math.max(labels.length - 1, 1);
+  /** @param {number} v a value on the y axis */
   const y = (v) => height - pad.b - (v / yMax) * (height - pad.t - pad.b);
+  /** @param {number[]} vals one value per label */
   const d = (vals) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+  /** @param {number} v */
   const fmt = (v) =>
     percent ? `${v.toFixed(1)}%` : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1);
+  /** @param {number} v */
   const tick = (v) => (percent ? `${v}%` : v >= 1000 ? `${v / 1000}k` : `${v}`);
 
   let hover = $state(-1);

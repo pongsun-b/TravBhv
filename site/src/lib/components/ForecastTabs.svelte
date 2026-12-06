@@ -8,6 +8,11 @@
   import ForecastChart from '#lib/components/ForecastChart.svelte';
   import { forecasts, modelNames, festivalNames } from '#lib/data/holiday-traffic.js';
 
+  /** @typedef {import('#lib/data/holiday-traffic.js').Forecast} Forecast */
+  /** @typedef {import('#lib/data/holiday-traffic.js').ModelKey} ModelKey */
+  /** @typedef {{ tf: Forecast, rf: Forecast }} ForecastPair  the Transformer and Random Forest forecasts for one festival, route and direction */
+  /** @typedef {{ name: string, values: number[], kind: 'actual' | 'pred' | 'baseline', color: string }} ChartLine  one line drawn by ForecastChart */
+
   const colors = {
     actual: 'var(--ink)',
     transformer: 'var(--accent)',
@@ -19,6 +24,7 @@
   let direction = $state('inbound');
   let tab = $state('transformer');
 
+  /** @param {ModelKey} model */
   const find = (model) =>
     forecasts.find((f) => f.model === model && f.festival === festival && f.direction === direction);
   const tf = $derived(find('transformer'));
@@ -26,11 +32,18 @@
   /* Same route as well, so a combined chart never mixes two different roads. */
   const both = $derived(tf && rf && tf.route === rf.route ? { tf, rf } : null);
 
+  /** @param {Forecast} f */
   const mape = (f) =>
     (f.actual.reduce((sum, a, i) => sum + Math.abs(f.predicted[i] - a) / a, 0) / f.actual.length) * 100;
+  /** @param {Forecast} f */
   const dailyError = (f) => f.actual.map((a, i) => (Math.abs(f.predicted[i] - a) / a) * 100);
 
+  /**
+   * @param {Forecast} f
+   * @returns {ChartLine[]}
+   */
   function linesFor(f) {
+    /** @type {ChartLine[]} */
     const out = [
       { name: 'Actual', values: f.actual, kind: 'actual', color: colors.actual },
       { name: `${modelNames[f.model]} forecast`, values: f.predicted, kind: 'pred', color: colors[f.model] }
@@ -39,10 +52,15 @@
     return out;
   }
 
+  /** @param {Forecast} f */
   const title = (f) =>
     `${modelNames[f.model]}, ${festivalNames[f.festival]} ${f.year}, Route ${f.route} ${f.direction}`;
 
-  /* Combined view puts both models on one scale: daily error in percent. */
+  /**
+   * Combined view puts both models on one scale: daily error in percent.
+   * @param {ForecastPair} pair
+   * @returns {ChartLine[]}
+   */
   function errorLines(pair) {
     return [
       { name: 'Transformer error', values: dailyError(pair.tf), kind: 'pred', color: colors.transformer },
@@ -70,7 +88,7 @@
   </label>
 </div>
 
-{#snippet modelCard(model, f)}
+{#snippet modelCard(/** @type {ModelKey} */ model, /** @type {Forecast | undefined} */ f)}
   <article class="card">
     <header class="card__head">
       <h3><i class="dot" style:background={colors[model]}></i>{modelNames[model]}</h3>

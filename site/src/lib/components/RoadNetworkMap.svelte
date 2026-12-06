@@ -12,25 +12,49 @@
   import { loadLeaflet, addBasemap, THAILAND } from '#lib/leaflet.js';
   import { onlineBands, volumeBands, roadClasses, sectionYears } from '#lib/data/holiday-traffic.js';
 
+  /** @typedef {import('#lib/data/holiday-traffic.js').OnlineBand} OnlineBand */
+
+  /*
+   * Feature properties in static/geo/holiday/. `online` maps a year to the
+   * [inbound, outbound] online rate in percent; either side can be null.
+   */
+  /** @typedef {{ id: string, group: number, route: string, reference: boolean, online?: Record<string, [number | null, number | null]> }} StationProps */
+  /** @typedef {{ id: string, route: string, cls: number, name: string, km_from: number, km_to: number, length_km: number, group: number, volume: number }} SectionProps */
+  /** @typedef {import('geojson').Feature<import('geojson').Point, StationProps>} StationFeature */
+  /** @typedef {import('geojson').Feature<import('geojson').LineString, SectionProps>} SectionFeature */
+  /** @typedef {import('geojson').FeatureCollection<import('geojson').Point, StationProps>} StationCollection */
+  /** @typedef {import('geojson').FeatureCollection<import('geojson').LineString, SectionProps>} SectionCollection */
+
+  /*
+   * Leaflet hands the GeoJSON options on to every path it draws, so path options
+   * such as `renderer` work here too, but @types/leaflet leaves them out.
+   */
+  /** @typedef {import('leaflet').GeoJSONOptions<SectionProps> & import('leaflet').PathOptions} SectionLayerOptions */
+
   const NO_DATA = { label: 'No data', color: '#8a8f8c' };
   const volumeBreaks = [5000, 20000, 60000, 120000];
 
   let year = $state('all');
   let direction = $state('both'); // both | in | out
-  let group = $state('all');
+  let group = $state(/** @type {'all' | number} */ ('all'));
   let showStations = $state(true);
   let showRoads = $state(true);
   let showHeat = $state(false);
   let query = $state('');
   let roadNo = $state('all');
-  let picked = $state(null);
+  let picked = $state(/** @type {SectionFeature | null} */ (null));
 
-  let stationFc = $state(null);
-  let sectionFc = $state(null);
+  // Cast the initial values: an annotated null would narrow to null in the top-level $derived below.
+  let stationFc = $state(/** @type {StationCollection | null} */ (null));
+  let sectionFc = $state(/** @type {SectionCollection | null} */ (null));
   let status = $state('loading');
 
   /* ------------------------------------------------------------ derived data */
 
+  /**
+   * @param {StationProps} props
+   * @returns {number | null} mean online rate for the chosen years and direction
+   */
   function onlineFor(props) {
     const years = year === 'all' ? Object.keys(props.online ?? {}) : [year];
     const vals = [];
@@ -43,13 +67,18 @@
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
   }
 
-  const bandOf = (pct) => (pct == null ? NO_DATA : onlineBands.find((b) => pct >= b.min));
+  /* The last band starts at 0, so find always matches a rate. */
+  /** @param {number | null} pct */
+  const bandOf = (pct) => (pct == null ? NO_DATA : /** @type {OnlineBand} */ (onlineBands.find((b) => pct >= b.min)));
+  /** @param {number} v vehicles per day */
   const volumeColor = (v) => volumeBands[volumeBreaks.filter((b) => v >= b).length].color;
+  /** @param {SectionProps} props */
   const classOf = (props) => roadClasses[props.cls - 1] ?? roadClasses[3];
 
   const groups = $derived(
     stationFc ? [...new Set(stationFc.features.map((f) => f.properties.group))].sort((a, b) => a - b) : []
   );
+  /** @param {StationFeature | SectionFeature} f */
   const inGroup = (f) => group === 'all' || f.properties.group === group;
 
   const stationsShown = $derived(
@@ -58,7 +87,8 @@
 
   const summary = $derived.by(() => {
     const rows = [...onlineBands, NO_DATA].map((b) => ({ ...b, n: 0 }));
-    for (const s of stationsShown) rows.find((r) => r.label === bandOf(s.pct).label).n++;
+    // bandOf always returns one of these rows, so find always matches.
+    for (const s of stationsShown) /** @type {(typeof rows)[number]} */ (rows.find((r) => r.label === bandOf(s.pct).label)).n++;
     const max = Math.max(1, ...rows.map((r) => r.n));
     return rows.map((r) => ({ ...r, w: (r.n / max) * 100 }));
   });
@@ -77,17 +107,29 @@
   });
   const LIST_MAX = 150;
 
+  /** @param {number} v kilometres */
   const km = (v) => `${Math.floor(v)}+${String(Math.round((v % 1) * 1000)).padStart(3, '0')}`;
 
   /* ---------------------------------------------------------------- map ---- */
 
-  let el = $state(null);
+  let el = $state(/** @type {HTMLElement | null} */ (null));
+  /*
+   * L, map and renderer are set together once Leaflet has loaded, and the
+   * effects below use them only after status is 'ready'.
+   */
+  /** @type {import('leaflet').Map} */
   let map;
+  /** @type {typeof import('leaflet')} */
   let L;
+  /** @type {import('leaflet').Canvas} */
   let renderer;
+  /** @type {import('leaflet').LayerGroup | null} */
   let stationLayer;
+  /** @type {import('leaflet').GeoJSON | null} */
   let roadLayer;
+  /** @type {import('leaflet').GeoJSON | null} */
   let heatLayer;
+  /** @type {import('leaflet').GeoJSON | null} */
   let pickLayer;
 
   onMount(() => {
@@ -100,7 +142,7 @@
       .then(([lib, st, sec]) => {
         if (cancelled) return;
         L = lib;
-        map = L.map(el, { scrollWheelZoom: false, preferCanvas: true }).fitBounds(THAILAND);
+        map = L.map(/** @type {HTMLElement} */ (el), { scrollWheelZoom: false, preferCanvas: true }).fitBounds(THAILAND);
         renderer = L.canvas({ padding: 0.3 });
         addBasemap(L, map);
         map.once('focus', () => map.scrollWheelZoom.enable());
@@ -123,13 +165,13 @@
     roadLayer = null;
     if (!showRoads) return;
     roadLayer = L.geoJSON(
-      { type: 'FeatureCollection', features: feats },
-      {
+      /** @type {SectionCollection} */ ({ type: 'FeatureCollection', features: feats }),
+      /** @type {SectionLayerOptions} */ ({
         renderer,
-        style: (f) => ({ color: classOf(f.properties).color, weight: f.properties.cls === 1 ? 2.6 : 1.6, opacity: 0.85 }),
+        style: (/** @type {SectionFeature} */ f) => ({ color: classOf(f.properties).color, weight: f.properties.cls === 1 ? 2.6 : 1.6, opacity: 0.85 }),
         onEachFeature: (f, layer) =>
           layer.bindTooltip(`Route ${f.properties.route} · ${f.properties.name}`, { sticky: true })
-      }
+      })
     ).addTo(map);
   });
 
@@ -141,10 +183,10 @@
     heatLayer = null;
     if (!showHeat) return;
     heatLayer = L.geoJSON(
-      { type: 'FeatureCollection', features: feats },
-      {
+      /** @type {SectionCollection} */ ({ type: 'FeatureCollection', features: feats }),
+      /** @type {SectionLayerOptions} */ ({
         renderer,
-        style: (f) => {
+        style: (/** @type {SectionFeature} */ f) => {
           const v = f.properties.volume;
           return { color: volumeColor(v), weight: 2 + Math.min(6, v / 20000), opacity: 0.9 };
         },
@@ -153,7 +195,7 @@
             `Route ${f.properties.route} · ${f.properties.volume.toLocaleString('en-US')} veh/day`,
             { sticky: true }
           )
-      }
+      })
     ).addTo(map);
   });
 
@@ -191,7 +233,9 @@
       map.flyToBounds(THAILAND, { duration: 0.6 });
       return;
     }
-    const pts = stationFc.features.filter((f) => f.properties.group === g).map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
+    // status is 'ready' only after stationFc is set.
+    /** @type {import('leaflet').LatLngTuple[]} */
+    const pts = /** @type {StationCollection} */ (stationFc).features.filter((f) => f.properties.group === g).map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
     if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.25), { duration: 0.6, maxZoom: 11 });
   });
 
@@ -201,9 +245,9 @@
     pickLayer?.remove();
     pickLayer = null;
     if (!picked) return;
-    pickLayer = L.geoJSON(picked, { renderer, style: { color: '#111', weight: 7, opacity: 0.55 } }).addTo(map);
+    pickLayer = L.geoJSON(picked, /** @type {SectionLayerOptions} */ ({ renderer, style: { color: '#111', weight: 7, opacity: 0.55 } })).addTo(map);
     pickLayer.bringToFront();
-    stationLayer?.eachLayer((m) => m.bringToFront());
+    stationLayer?.eachLayer((m) => /** @type {import('leaflet').CircleMarker} */ (m).bringToFront());
     map.flyToBounds(pickLayer.getBounds().pad(0.4), { duration: 0.6, maxZoom: 12 });
   });
 

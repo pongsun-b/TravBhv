@@ -4,26 +4,38 @@
    * holiday days across several years. One series is in focus; the rest sit
    * behind it in a muted tone for context. Plain SVG, no chart library.
    */
+  /**
+   * @type {{
+   *   data: import('#lib/data/holiday-traffic.js').HolidaySeries,
+   *   compact?: boolean
+   * }}
+   */
   let { data, compact = false } = $props();
 
   const W = 720;
   const H = $derived(compact ? 220 : 340);
   const pad = { t: 16, r: 16, b: 34, l: 56 };
 
-  let focusYear = $state(null);
+  // Cast the initial values: an annotated null would narrow to null in the $derived and handlers below.
+  let focusYear = $state(/** @type {number | null} */ (null));
   const focus = $derived(
     data.series.find((s) => s.year === focusYear) ?? data.series[data.series.length - 1]
   );
-  let hover = $state(null);
+  let hover = $state(/** @type {number | null} */ (null));
 
   const max = $derived(Math.max(...data.series.flatMap((s) => s.values)));
   const yMax = $derived(Math.ceil(max / 20000) * 20000);
   const ticks = $derived(Array.from({ length: yMax / 20000 + 1 }, (_, i) => i * 20000));
 
+  /** @param {number} i index of a day in data.days */
   const x = (i) => pad.l + (i * (W - pad.l - pad.r)) / (data.days.length - 1);
+  /** @param {number} v a daily count */
   const y = (v) => H - pad.b - (v / yMax) * (H - pad.t - pad.b);
+  /** @param {number[]} values one count per day */
   const path = (values) => values.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('');
+  /** @param {number} v */
   const fmt = (v) => v.toLocaleString('en-US');
+  /** @param {number} v */
   const short = (v) => (v === 0 ? '0' : `${v / 1000}k`);
 </script>
 

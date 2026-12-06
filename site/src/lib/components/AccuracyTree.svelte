@@ -9,6 +9,14 @@
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
 
+  /** @typedef {import('#lib/data/holiday-traffic.js').AccuracyNode} AccuracyNode */
+  /**
+   * @typedef {AccuracyNode & { id: string, depth: number, parent: TreeNode | null, kids: TreeNode[] }} TreeNode
+   *   a data node with its place in the tree; id is the path of child indexes, such as '0.1.0'
+   */
+  /** @typedef {{ from: TreeNode, to: TreeNode }} Link */
+
+  /** @type {{ tree: AccuracyNode, unit?: string }} */
   let { tree, unit = '%' } = $props();
 
   const ROW = 78; // a leaf row inside the open branch
@@ -19,10 +27,21 @@
   const SCALE = { focus: 1.75, next: 1.25, behind: 0.7, rest: 0.72, aside: 0.5 };
 
   /* Structure only: ids, depths, parents and links. Positions come from place(). */
+  /** @param {AccuracyNode} root */
   function build(root) {
+    /** @type {TreeNode[]} */
     const nodes = [];
+    /** @type {Link[]} */
     const links = [];
+    /**
+     * @param {AccuracyNode} node
+     * @param {number} depth
+     * @param {TreeNode | null} parent
+     * @param {string} id
+     * @returns {TreeNode}
+     */
     function walk(node, depth, parent, id) {
+      /** @type {TreeNode} */
       const self = { ...node, id, depth, parent, kids: [] };
       nodes.push(self);
       self.kids = (node.children ?? []).map((k, i) => walk(k, depth + 1, self, `${id}.${i}`));
@@ -38,12 +57,14 @@
   const height = $derived(PAD.t * 2 + (shape.leaves - 1) * ROW);
   const width = $derived(PAD.l + maxDepth * COL + 170);
 
-  let focusId = $state(null);
+  // Cast the initial value: an annotated null would narrow to null in the $derived below.
+  let focusId = $state(/** @type {string | null} */ (null));
   const focus = $derived(shape.nodes.find((n) => n.id === focusId) ?? null);
   /* At rest the root leads but does not open its row yet. */
   const lead = $derived(focus ?? shape.nodes[0]);
 
   const ancestors = $derived.by(() => {
+    /** @type {Set<string>} */
     const ids = new Set();
     for (let n = focus?.parent; n; n = n.parent) ids.add(n.id);
     return ids;
@@ -51,7 +72,9 @@
 
   /* Every node in the focused branch, the focus included. */
   const branch = $derived.by(() => {
+    /** @type {Set<string>} */
     const ids = new Set();
+    /** @param {TreeNode} n */
     const add = (n) => {
       ids.add(n.id);
       n.kids.forEach(add);
@@ -67,14 +90,18 @@
    * the whole set is shifted so the focus sits in the vertical middle.
    */
   function place() {
+    // Each id is set before it is read, so the lookups below cast away undefined.
+    /** @type {Map<string, { y: number }>} */
     const pos = new Map();
     let y = 0;
+    /** @type {TreeNode | null} */
     let prev = null; // previous leaf, to size the gap before this one
+    /** @param {TreeNode} n */
     const walk = (n) => {
       if (n.kids.length) {
         n.kids.forEach(walk);
-        const first = pos.get(n.kids[0].id).y;
-        const last = pos.get(n.kids[n.kids.length - 1].id).y;
+        const first = /** @type {{ y: number }} */ (pos.get(n.kids[0].id)).y;
+        const last = /** @type {{ y: number }} */ (pos.get(n.kids[n.kids.length - 1].id)).y;
         pos.set(n.id, { y: (first + last) / 2 });
         return;
       }
@@ -88,13 +115,13 @@
     const ys = [...pos.values()].map((p) => p.y);
     const top = Math.min(...ys);
     const bottom = Math.max(...ys);
-    const want = height / 2 - pos.get(lead.id).y;
+    const want = height / 2 - /** @type {{ y: number }} */ (pos.get(lead.id)).y;
     const shift = Math.min(Math.max(want, PAD.t - top), height - PAD.t - bottom);
 
     const out = [];
     for (const n of shape.nodes) {
       const x = PAD.l + n.depth * COL - (ancestors.has(n.id) ? STEP_BACK : 0);
-      out.push(x, pos.get(n.id).y + shift);
+      out.push(x, /** @type {{ y: number }} */ (pos.get(n.id)).y + shift);
     }
     return out;
   }
@@ -103,15 +130,20 @@
   function rest() {
     const out = [];
     let row = 0;
+    // Each id is set before it is read, so the lookups below cast away undefined.
+    /** @type {Map<string, number>} */
     const ys = new Map();
+    /** @param {TreeNode} n */
     const walk = (n) => {
       if (n.kids.length) {
         n.kids.forEach(walk);
-        ys.set(n.id, (ys.get(n.kids[0].id) + ys.get(n.kids[n.kids.length - 1].id)) / 2);
+        const first = /** @type {number} */ (ys.get(n.kids[0].id));
+        const last = /** @type {number} */ (ys.get(n.kids[n.kids.length - 1].id));
+        ys.set(n.id, (first + last) / 2);
       } else ys.set(n.id, PAD.t + row++ * ROW);
     };
     walk(shape.nodes[0]);
-    for (const n of shape.nodes) out.push(PAD.l + n.depth * COL, ys.get(n.id));
+    for (const n of shape.nodes) out.push(PAD.l + n.depth * COL, /** @type {number} */ (ys.get(n.id)));
     return out;
   }
 
@@ -123,9 +155,13 @@
   });
 
   const index = $derived(new Map(shape.nodes.map((n, i) => [n.id, i])));
-  const nx = (n) => xy.current[index.get(n.id) * 2];
-  const ny = (n) => xy.current[index.get(n.id) * 2 + 1];
+  // index holds every node in shape, so the lookups cast away undefined.
+  /** @param {TreeNode} n */
+  const nx = (n) => xy.current[/** @type {number} */ (index.get(n.id)) * 2];
+  /** @param {TreeNode} n */
+  const ny = (n) => xy.current[/** @type {number} */ (index.get(n.id)) * 2 + 1];
 
+  /** @param {TreeNode} n */
   function role(n) {
     if (n.id === lead.id) return 'focus';
     if (focus && n.parent?.id === focus.id) return 'next';
@@ -134,6 +170,7 @@
     return 'rest';
   }
 
+  /** @param {Link} l */
   function linkRole(l) {
     if (focus && l.from.id === focus.id) return 'open';
     if (focus && ancestors.has(l.from.id) && (l.to.id === focus.id || ancestors.has(l.to.id))) return 'trail';
@@ -147,14 +184,18 @@
     return out;
   });
 
+  /** @param {number} v */
   const tone = (v) => (v < 10 ? 'good' : v < 20 ? 'mid' : 'high');
+  /** @param {TreeNode} n */
   const kind = (n) => (n.depth === 0 ? 'root' : typeof n.value === 'number' ? tone(n.value) : 'group');
+  /** @param {TreeNode} n */
   const inside = (n) =>
     typeof n.value === 'number'
       ? n.value.toFixed(2)
       : n.depth === 0
         ? n.value
         : n.label.split(' ').map((w) => w[0]).join('');
+  /** @param {Link} l */
   const linkPath = (l) => {
     const x1 = nx(l.from);
     const x2 = nx(l.to);
@@ -165,10 +206,15 @@
   };
 
   /* Clicking the focus again steps back to its parent; stepping back from the root resets. */
+  /** @param {TreeNode} n */
   function pick(n) {
     if (n.id === focusId) focusId = n.parent?.id ?? null;
     else focusId = n.id;
   }
+  /**
+   * @param {KeyboardEvent} e
+   * @param {TreeNode} n
+   */
   const onKey = (e, n) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();

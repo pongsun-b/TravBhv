@@ -5,6 +5,9 @@
  *
  * MOCK: every figure below is a stand-in read off the slides, kept until the
  * project team supplies the real data files. Set `mock` to false once they do.
+ *
+ * The typedefs below describe each export. Import one in a component with
+ * import('#lib/data/holiday-traffic.js').Forecast and so on.
  */
 
 export const mock = true;
@@ -14,7 +17,10 @@ export const brief = [
   'It builds a database of traffic counts from Department of Highways detectors, then forecasts daily inbound and outbound volume on the main highways, especially over long holidays such as New Year and Songkran, so traffic can be managed before the rush.'
 ];
 
+/** @typedef {{ no: string, name: string }} Route  a study highway: its route number and DOH name */
+
 /* Highways in the study, with the names used by the Department of Highways (slide 11). */
+/** @type {Route[]} */
 export const routes = [
   { no: '1', name: 'Phahonyothin' },
   { no: '4', name: 'Phetkasem' },
@@ -29,6 +35,7 @@ export const routes = [
 ];
 
 /* One colour per study highway, for map pins and route lines. */
+/** @type {Record<string, string>} colour by route number, so a route read from GeoJSON can index it */
 export const routeColors = {
   '1': '#8e44ad',
   '4': '#16a085',
@@ -42,7 +49,10 @@ export const routeColors = {
   M7: '#7f8c8d'
 };
 
+/** @typedef {{ id: string, lat: number, lon: number, online: number, route: string }} Station  a reference PER station; online is its online rate in percent */
+
 /* Reference PER station per route, with its online rate (slide 26). Motorway 7 has none listed. */
+/** @type {Station[]} */
 export const stations = [
   { id: 'PER-5-001', lat: 14.2125, lon: 100.68, online: 91.14, route: '1' },
   { id: 'PER-7-035', lat: 13.80554, lon: 100.15847, online: 85.19, route: '4' },
@@ -55,7 +65,12 @@ export const stations = [
   { id: 'PER-4-023', lat: 14.1844, lon: 100.5567, online: 97.27, route: '347' }
 ];
 
+/** @typedef {{ min: number, label: string, color: string }} OnlineBand  a station online rate band; min is its lower bound in percent */
+/** @typedef {{ label: string, color: string }} RoadClass  a DOH road class with its map colour */
+/** @typedef {{ label: string, color: string }} VolumeBand  a road volume band with its map colour */
+
 /* Bands used on the map for station online rate and for road volume (slide 29). */
+/** @type {OnlineBand[]} */
 export const onlineBands = [
   { min: 80, label: '≥ 80%', color: '#22a55b' },
   { min: 50, label: '50–79%', color: '#8cc63f' },
@@ -65,6 +80,7 @@ export const onlineBands = [
 ];
 
 /* DOH road classes by route number; `cls` in road-sections.geojson indexes this list from 1. */
+/** @type {RoadClass[]} */
 export const roadClasses = [
   { label: 'National (1–99)', color: '#e0443e' },
   { label: 'Primary (100–999)', color: '#ee7d2b' },
@@ -73,8 +89,10 @@ export const roadClasses = [
 ];
 
 /* Years with station online rates in per-stations.geojson. */
+/** @type {number[]} */
 export const sectionYears = [2021, 2022, 2023, 2024, 2025];
 
+/** @type {VolumeBand[]} */
 export const volumeBands = [
   { label: '< 5,000', color: '#6f9cf0' },
   { label: '5k–20k', color: '#2fc496' },
@@ -87,6 +105,10 @@ export const volumeBands = [
  * Songkran, inbound, Route 1 Pratu Nam Phra In–Nong Khae, km 60+650 (slide 44).
  * Seven high-risk days per year, Buddhist Era converted to CE.
  */
+/** @typedef {{ year: number, values: number[] }} YearSeries  one year's daily values, one per entry in HolidaySeries.days */
+/** @typedef {{ title: string, where: string, unit: string, days: string[], series: YearSeries[] }} HolidaySeries  daily counts over a festival, one series per year */
+
+/** @type {HolidaySeries} */
 export const songkranRoute1 = {
   title: 'Route 1 inbound over Songkran',
   where: 'Pratu Nam Phra In–Nong Khae, km 60+650',
@@ -106,6 +128,9 @@ export const songkranRoute1 = {
   ]
 };
 
+/** @typedef {{ label: string, value: string, note: string }} KeyFact  one figure in the key facts list */
+
+/** @type {KeyFact[]} */
 export const keyFacts = [
   { label: 'Highways', value: '10', note: 'Routes 1, 4, 32, 34, 35, 304, 305, 340, 347 and Motorway 7' },
   { label: 'PER stations', value: '331', note: 'Matched to 3,044 road sections' },
@@ -115,7 +140,13 @@ export const keyFacts = [
   { label: 'References', value: '3', note: 'Studies reviewed for the model choice' }
 ];
 
+/**
+ * @typedef {{ label: string, value?: number | string, note?: string, children?: AccuracyNode[] }} AccuracyNode
+ *   a node in the accuracy tree; value is a percentage, or the measure's name at the root
+ */
+
 /* Model accuracy as a tree: model, then measure, then its breakdown (slides 39, 47–53). */
+/** @type {AccuracyNode} */
 export const accuracyTree = {
   label: 'Model accuracy',
   value: 'MAPE',
@@ -168,6 +199,27 @@ export const accuracyTree = {
  * at one detector, the Random Forest on daily vehicles for the route. A combined
  * view is only drawn where both cover the same festival, route and direction.
  */
+/** @typedef {'transformer' | 'randomForest'} ModelKey  a key of modelNames */
+/** @typedef {'songkran' | 'newYear'} FestivalKey  a key of festivalNames */
+/** @typedef {'inbound' | 'outbound'} Direction  travel direction relative to Bangkok */
+/**
+ * @typedef {{
+ *   model: ModelKey,
+ *   festival: FestivalKey,
+ *   year: number,
+ *   route: string,
+ *   direction: Direction,
+ *   unit: string,
+ *   labels: string[],
+ *   actual: number[],
+ *   predicted: number[],
+ *   baseline?: number[],
+ *   source: string
+ * }} Forecast
+ *   one published forecast; actual, predicted and baseline hold one value per label
+ */
+
+/** @type {Forecast[]} */
 export const forecasts = [
   {
     model: 'transformer',
@@ -209,9 +261,18 @@ export const forecasts = [
   }
 ];
 
+/*
+ * Display names by key. Typed as string records so a key held in a component's
+ * string state, such as a select's value, can index them.
+ */
+/** @type {Record<string, string>} */
 export const modelNames = { transformer: 'Transformer', randomForest: 'Random Forest' };
+/** @type {Record<string, string>} */
 export const festivalNames = { songkran: 'Songkran', newYear: 'New Year' };
 
+/** @typedef {{ term: string, detail: string }} MethodItem  one term and its explanation in howItIsBuilt */
+
+/** @type {MethodItem[]} */
 export const howItIsBuilt = [
   {
     term: 'Source',
@@ -260,6 +321,9 @@ export const howItIsBuilt = [
   }
 ];
 
+/** @typedef {{ title: string, detail: string }} LineOfWork  one strand of the project's work */
+
+/** @type {LineOfWork[]} */
 export const linesOfWork = [
   {
     title: 'Traffic volume database',
@@ -283,6 +347,10 @@ export const linesOfWork = [
   }
 ];
 
+/** @typedef {{ cite: string, note: string }} Study  a reviewed study and what it found */
+/** @typedef {{ studies: Study[], data: string[] }} References  studies reviewed and data sources used */
+
+/** @type {References} */
 export const references = {
   studies: [
     {

@@ -21,6 +21,13 @@
     routeColors
   } from '#lib/data/holiday-traffic.js';
 
+  /** @typedef {import('#lib/data/holiday-traffic.js').Forecast} Forecast */
+  /** @typedef {import('#lib/data/holiday-traffic.js').Station} Station */
+  /** @typedef {import('leaflet').Map} LeafletMap */
+  /** @typedef {{ route: string }} RoadProps  the one property this page reads from road-sections.geojson */
+  /** @typedef {import('geojson').Feature<import('geojson').Geometry, RoadProps>} RoadFeature */
+  /** @typedef {import('geojson').FeatureCollection<import('geojson').Geometry, RoadProps>} RoadSections */
+
   let model = $state('transformer');
   let stationId = $state('all');
   let direction = $state('inbound');
@@ -29,7 +36,7 @@
   let showRoutes = $state(false);
 
   /* What the panels show: set by "Show prediction", not by every control change. */
-  let result = $state(null);
+  let result = $state(/** @type {Forecast | null} */ (null));
   let notice = $state('');
 
   const years = $derived(
@@ -40,6 +47,7 @@
   });
 
   const station = $derived(stations.find((s) => s.id === stationId));
+  /** @param {string} no a route number */
   const routeName = (no) => routes.find((r) => r.no === no)?.name ?? '';
 
   function run() {
@@ -82,13 +90,15 @@
     return { mae, mape, rmse };
   });
 
+  /** @param {number} v */
   const fmtNum = (v) => (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1));
 
   /* Daily pattern: the ten-year Route 1 Songkran series where it applies, else the forecast's actuals. */
   const pattern = $derived.by(() => {
     if (!result) return null;
     if (result.festival === 'songkran' && result.route === '1' && result.direction === 'inbound') {
-      const s = songkranRoute1.series.find((x) => x.year === result.year);
+      /* The callback loses the null check above; result is still the same Forecast here. */
+      const s = songkranRoute1.series.find((x) => x.year === /** @type {Forecast} */ (result).year);
       if (s) return { labels: songkranRoute1.days, values: s.values, unit: songkranRoute1.unit };
     }
     return { labels: result.labels, values: result.actual, unit: result.unit };
@@ -97,13 +107,25 @@
 
   /* ------------------------------------------------------------------ map */
 
-  let el = $state(null);
+  let el = $state(/** @type {HTMLElement | null} */ (null));
   let status = $state('loading');
+  /*
+   * Set in onMount before status becomes 'ready'. Code that runs only after that
+   * (the focus handler and the route layer effect) casts it to LeafletMap.
+   */
+  /** @type {LeafletMap | undefined} */
   let map;
+  /** @type {typeof import('leaflet')} */
   let L;
+  /** @type {import('leaflet').GeoJSON | null} */
   let routeLayer = null;
-  const markers = new Map();
+  const markers = /** @type {Map<string, import('leaflet').Marker>} */ (new Map());
 
+  /**
+   * @param {Station} s
+   * @param {boolean} on whether the station is the selected one
+   * @returns {import('leaflet').DivIcon}
+   */
   function icon(s, on) {
     const size = on ? 34 : 26;
     return L.divIcon({
@@ -114,6 +136,7 @@
     });
   }
 
+  /** @param {string} id a station id */
   function focusStation(id) {
     stationId = id;
     const s = stations.find((x) => x.id === id);
@@ -126,7 +149,7 @@
       .then((lib) => {
         if (cancelled) return;
         L = lib;
-        map = L.map(el, { scrollWheelZoom: false }).setView([13.95, 100.55], 9);
+        map = L.map(/** @type {HTMLElement} */ (el), { scrollWheelZoom: false }).setView([13.95, 100.55], 9);
         addBasemap(L, map);
         for (const s of stations) {
           const m = L.marker([s.lat, s.lon], { icon: icon(s, false), keyboard: true, title: s.id })
@@ -136,7 +159,7 @@
           markers.set(s.id, m);
         }
         map.fitBounds(L.latLngBounds(stations.map((s) => [s.lat, s.lon])).pad(0.3));
-        map.once('focus', () => map.scrollWheelZoom.enable());
+        map.once('focus', () => /** @type {LeafletMap} */ (map).scrollWheelZoom.enable());
         status = 'ready';
       })
       .catch(() => (status = 'error'));
@@ -158,21 +181,22 @@
       return;
     }
     if (routeLayer) {
-      routeLayer.addTo(map);
+      routeLayer.addTo(/** @type {LeafletMap} */ (map));
       return;
     }
     const study = new Set(routes.map((r) => r.no));
     fetch(asset('geo/holiday/road-sections.geojson'))
       .then((r) => r.json())
-      .then((fc) => {
+      .then((/** @type {RoadSections} */ fc) => {
         if (!showRoutes) return;
         routeLayer = L.geoJSON(
-          { type: 'FeatureCollection', features: fc.features.filter((f) => study.has(f.properties.route)) },
+          /** @type {RoadSections} */ ({ type: 'FeatureCollection', features: fc.features.filter((f) => study.has(f.properties.route)) }),
           {
-            style: (f) => ({ color: routeColors[f.properties.route], weight: 3.5, opacity: 0.85 }),
-            onEachFeature: (f, layer) => layer.bindTooltip(`Route ${f.properties.route} ${routeName(f.properties.route)}`)
+            /* Leaflet's types make the feature optional, but it always passes the layer's feature. */
+            style: (f) => ({ color: routeColors[/** @type {RoadFeature} */ (f).properties.route], weight: 3.5, opacity: 0.85 }),
+            onEachFeature: (/** @type {RoadFeature} */ f, layer) => layer.bindTooltip(`Route ${f.properties.route} ${routeName(f.properties.route)}`)
           }
-        ).addTo(map);
+        ).addTo(/** @type {LeafletMap} */ (map));
         routeLayer.bringToBack();
       })
       .catch(() => (notice = 'The road layer could not be loaded.'));
