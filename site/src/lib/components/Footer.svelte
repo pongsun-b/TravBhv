@@ -1,161 +1,128 @@
 <script>
+  /* The site footer, charcoal in both themes (prototype full.mjs L606 to 614, site.css L293 to 303). */
+  import { page } from '$app/state';
   import { resolve, asset } from '$app/paths';
   import { site } from '#lib/data/site.js';
+  import { ariaCurrent } from '#lib/nav.js';
   import Logo from '#lib/components/Logo.svelte';
 
-  let year = new Date().getFullYear();
+  const year = new Date().getFullYear();
+  const { affiliation, contact } = site;
 </script>
 
-<footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="col">
-      <a class="brand" href={resolve('/')} aria-label="{site.name}, home">
-        <Logo variant="stacked" height={30} />
-      </a>
-      <p class="addr">
-        {site.fullName}<br />
-        <a href={site.affiliation.deptUrl} target="_blank" rel="noopener noreferrer">
-          {site.affiliation.dept}
-        </a><br />
-        <a href={site.affiliation.universityUrl} target="_blank" rel="noopener noreferrer">
-          {site.affiliation.university}
+<footer class="site-footer on-surface">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="footer__logo" href={resolve('/')} aria-label="{site.name}, home">
+          <Logo variant="stacked" height={30} />
         </a>
-      </p>
+        <p>
+          {site.fullName}<br />
+          <a href={affiliation.deptUrl} target="_blank" rel="noopener noreferrer">{affiliation.dept}</a><br />
+          <a href={affiliation.universityUrl} target="_blank" rel="noopener noreferrer">{affiliation.university}</a>
+        </p>
+      </div>
+
+      <div>
+        <h2>Address</h2>
+        <p>
+          {#each contact.address as line, i (i)}{line}{#if i < contact.address.length - 1}<br />{/if}{/each}
+        </p>
+        <p><a href={contact.mapUrl} target="_blank" rel="noopener noreferrer">Find on the map</a></p>
+      </div>
+
+      <div>
+        <h2>Contact</h2>
+        <p>
+          <a href="mailto:{contact.email}">{contact.email}</a><br />
+          <a href="tel:{contact.phone.replace(/-/g, '')}">{contact.phone}</a><br />
+          <a href={contact.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
+        </p>
+        <a class="footer__dept" href={affiliation.deptUrl} target="_blank" rel="noopener noreferrer">
+          <img
+            src={asset('media/chula-civil-engineering.png')}
+            width="751"
+            height="105"
+            loading="lazy"
+            alt="Department of Civil Engineering, Faculty of Engineering, Chulalongkorn University"
+          />
+        </a>
+      </div>
     </div>
 
-    <div class="col">
-      <p class="meta">Address</p>
-      <p class="addr">
-        {#each site.contact.address as line, i}
-          {line}{#if i < site.contact.address.length - 1}<br />{/if}
+    {#if site.footerNav.length > 0}
+      <nav class="footer__nav" aria-label="Footer">
+        {#each site.footerNav as link (link.href)}
+          <a href={resolve(link.href)} aria-current={ariaCurrent(page.route.id, link.href)}>{link.label}</a>
         {/each}
-      </p>
-      <p class="addr">
-        <a href={site.contact.mapUrl} target="_blank" rel="noopener noreferrer">Find on the map</a>
-      </p>
-    </div>
+      </nav>
+    {/if}
 
-    <div class="col">
-      <p class="meta">Contact</p>
-      <p class="addr">
-        <a href="mailto:{site.contact.email}">{site.contact.email}</a><br />
-        <a href="tel:{site.contact.phone.replace(/-/g, '')}">{site.contact.phone}</a><br />
-        <a href={site.contact.scholar} target="_blank" rel="noopener noreferrer">Google Scholar</a>
-      </p>
-      <a
-        class="lockup"
-        href={site.affiliation.deptUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <img
-          src={asset('media/chula-civil-engineering.png')}
-          width="751"
-          height="105"
-          alt="Department of Civil Engineering, Faculty of Engineering, Chulalongkorn University"
-          loading="lazy"
-        />
-      </a>
-    </div>
-  </div>
-
-  <div class="wrap footer-base">
-    <nav class="footer-nav" aria-label="Footer">
-      {#each [...site.nav, ...site.secondaryNav] as item (item.href)}
-        <a href={resolve(item.href)}>{item.label}</a>
-      {/each}
-    </nav>
-    <p class="copyright">© {year} {site.fullName}</p>
+    <p class="footer__legal">© {year} {site.fullName}</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: auto;
-    border-top: 1px solid var(--line);
-    padding-block: var(--space-2xl) var(--space-lg);
-    background: var(--bg);
+    margin-top: var(--space-section);
+    padding-block: 3.5rem 2.5rem;
   }
-
-  .footer-grid {
+  /* Three columns at 834px, one at 390px. */
+  .footer__grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: var(--space-2xl) var(--space-2xl);
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
-
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+  .footer__grid h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 600;
   }
-
-  .brand {
-    text-decoration: none;
-    color: var(--ink);
-    align-self: flex-start;
+  .footer__grid p {
+    margin: 0;
+    max-width: 40rem;
   }
-
-  .lockup {
+  .footer__grid p + p {
+    margin-top: 0.6rem;
+  }
+  .footer__logo {
     display: inline-block;
-    align-self: flex-start;
-    background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    padding: 0.6rem 0.75rem;
-    line-height: 0;
+    margin-bottom: 1rem;
     text-decoration: none;
   }
-
-  .lockup img {
-    width: 176px;
+  /* The department image is a navy band with white text and needs no box on charcoal. It renders at 20rem,
+     or the column width when that is narrower, as the prototype's min(100%, 20rem) does. A fixed width
+     gives the lazy image its box before it loads: inside the shrink-to-fit link a percentage width has
+     nothing to resolve against until then, so the box would stay 0 by 0 and the copyright line would drop
+     when the image arrives. */
+  .footer__dept {
+    display: inline-block;
+    margin-top: 1rem;
   }
-
-  .addr {
-    font-size: var(--fs-xs);
-    line-height: 1.65;
-    color: var(--muted);
-    margin: 0;
+  .footer__dept img {
+    width: 20rem;
+    max-width: 100%;
   }
-
-  .footer-base {
-    margin-top: var(--space-2xl);
-    padding-top: var(--space-lg);
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md) var(--space-lg);
-    flex-wrap: wrap;
-  }
-
-  .footer-nav {
+  .footer__nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.1rem;
+    gap: 0.4rem 1.75rem;
+    margin-top: 2.5rem;
   }
-
-  .footer-nav a {
-    font-size: var(--fs-caption);
-    text-decoration: none;
-    color: var(--muted);
+  .footer__nav a[aria-current] {
+    font-weight: 600;
+    text-decoration-thickness: 3px;
   }
-
-  .footer-nav a:hover {
-    color: var(--ink);
+  .footer__legal {
+    max-width: none;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--surface-text-2);
   }
-
-  .copyright {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin: 0;
-  }
-
-  @media (max-width: 820px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-      gap: var(--space-xl);
-    }
+  .footer__grid + .footer__legal {
+    margin-top: 2.5rem;
   }
 </style>
