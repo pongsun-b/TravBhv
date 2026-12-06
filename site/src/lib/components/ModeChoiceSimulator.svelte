@@ -102,7 +102,7 @@
         name: 'Walk',
         cls: 'm-walk',
         available: d <= 2.5,
-        unavailableReason: 'Above 2.5 km walking is not treated as a realistic option.',
+        unavailableReason: 'Walking is treated as an option only up to 2.5 km.',
         cost: 0,
         constant: -0.6,
         time: () => ({ ivt: (d / 4) * 60 * w.walk + w.walkPenalty, wait: 0, access: 0, egress: 0 })
@@ -139,15 +139,16 @@
   let summary = $derived(
     'At ' +
       distance.toFixed(1) +
-      ' km with a ' +
+      ' km, with ' +
       accessWalk +
-      ' minute walk to the nearest stop, ' +
+      (accessWalk === 1 ? ' minute' : ' minutes') +
+      ' of walking to the nearest stop, ' +
       leader.name.toLowerCase() +
       ' leads with ' +
       Math.round(leader.share * 100) +
       ' percent of trips under ' +
       WEATHER[weather].label.toLowerCase() +
-      ' conditions and ' +
+      ' conditions and a ' +
       INCOME_LABEL[income].toLowerCase() +
       ' value of time.'
   );
@@ -238,7 +239,7 @@
 
     <div class="field">
       <div class="field__row">
-        <label for="sim-walk">Walk to nearest stop or station</label>
+        <label for="sim-walk">Walk to the nearest stop or station</label>
         <output for="sim-walk" class="field__value tabular">{accessWalk} min</output>
       </div>
       <input
@@ -251,7 +252,7 @@
         aria-describedby="sim-walk-hint"
         oninput={() => (activePreset = null)}
       />
-      <p class="field__hint" id="sim-walk-hint">This is the first-mile cost. Rail and bus both pay it.</p>
+      <p class="field__hint" id="sim-walk-hint">The cost of reaching the service (the first mile).</p>
     </div>
 
     <fieldset class="field field--set">
@@ -288,7 +289,7 @@
           </label>
         {/each}
       </div>
-      <p class="field__hint">Raise it to represent a traveller who pays more to save time.</p>
+      <p class="field__hint">Raise it for a traveler who will pay more to save time.</p>
     </fieldset>
 
     <div class="sim__actions">
@@ -300,7 +301,7 @@
   </div>
 
   <div class="sim__output">
-    <p class="meta">Mode share</p>
+    <p class="meta">Share of trips by mode</p>
     <p class="sim__summary" aria-live="polite">{summary}</p>
 
     <div class="bar" role="img" aria-label={summary}>
@@ -328,9 +329,9 @@
     <!-- The wrapper carries a tabindex on purpose: a horizontally scrollable region must be
          reachable by keyboard (WCAG 2.1.1), so it is a focusable, named region. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="table-scroll" role="region" aria-label="Generalized cost per mode" tabindex="0">
+    <div class="table-scroll" role="region" aria-label="Generalized cost of each mode" tabindex="0">
     <table class="data-table sim__table">
-      <caption>Generalized cost per mode, all values illustrative</caption>
+      <caption>Generalized cost of each mode, with illustrative values</caption>
       <thead>
         <tr>
           <th scope="col">Mode</th>
@@ -357,9 +358,8 @@
     </div>
 
     <p class="sim__note">
-      Time is in-vehicle plus waiting plus the first-mile walk. Share comes from a multinomial
-      logit on generalized cost, with hand-set coefficients. Treat it as a way to see the
-      trade-offs move, not as a forecast.
+      Time is the time in the vehicle, plus waiting, plus the walk to the stop or station. Shares
+      come from a multinomial logit model of generalized cost, with coefficients set by hand.
     </p>
   </div>
 </div>

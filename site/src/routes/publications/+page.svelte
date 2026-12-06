@@ -100,7 +100,7 @@
 
     {#if groups.length === 0}
       <div class="empty">
-        <h2>Nothing matches that search.</h2>
+        <h2>Nothing matches that search</h2>
         <p>
           Try a shorter term, a different author surname, or clear the filters to see all {total}
           entries.

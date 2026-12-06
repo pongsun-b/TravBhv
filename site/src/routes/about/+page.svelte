@@ -1,29 +1,29 @@
 <script>
   import { resolve } from '$app/paths';
   import { site, labWork } from '#lib/data/site.js';
-  import { researchIntro, facultyInterests } from '#lib/data/research.js';
+  import { facultyInterests } from '#lib/data/research.js';
   import SectionHead from '#lib/components/SectionHead.svelte';
 
   const principles = [
     {
-      term: 'Evidence before opinion',
+      term: 'Evidence for every claim',
       detail:
-        'Every claim on this site traces to a survey, a network model, or a published paper. Where a number is illustrative, we say so on the page.'
+        'Every claim on this site comes from a survey, a network model or a published paper. Where a number is illustrative, the page says so.'
     },
     {
-      term: 'The walk is part of the trip',
+      term: 'Measuring the walk to the station',
       detail:
-        'A journey starts before the train. First-mile access decides whether a service is usable, so we measure it from the station exit outward.'
+        'The walk to the station decides whether a rail service is usable, so we measure access from the station exits outward.'
     },
     {
-      term: 'Publish what can be reused',
+      term: 'Data shared for reuse',
       detail:
-        'Data is shared with documentation and a citation whenever privacy and agreements allow, so others can build on the work.'
+        'We share data with documentation and a citation whenever privacy and agreements allow.'
     },
     {
-      term: 'Explain the method in public',
+      term: 'Published methods',
       detail:
-        'Method notes, limits and known gaps are written for a reader who is not a modeller. Understanding should not require a subscription.'
+        'We publish method notes, limits and known gaps, written for readers who are not modelers.'
     }
   ];
 
@@ -38,17 +38,17 @@
   <title>About · TBRG</title>
   <meta
     name="description"
-    content="TBRG is the Travel Behavior Research Group in the Department of Civil Engineering at Chulalongkorn University. What the lab studies, how it works, and what it stands for."
+    content="TBRG is the Travel Behavior Research Group in the Department of Civil Engineering at Chulalongkorn University. What the group studies and how it works."
   />
 </svelte:head>
 
 <section class="wrap page-head">
-  <p class="meta">About the lab</p>
-  <h1>We study the decisions inside a journey.</h1>
+  <p class="meta">Our Group</p>
+  <h1>About the group</h1>
   <p class="lede">
     TBRG is the Travel Behavior Research Group, based in the {site.affiliation.dept} at {site.affiliation
-      .university}. Work runs from travel decisions outward: surveys and models of how people move,
-    then engineering and planning that can act on that evidence.
+      .university}. We survey and model how people travel, and engineers and planners use the
+    results.
   </p>
 </section>
 
@@ -56,16 +56,14 @@
   <div class="wrap">
     <div class="mission">
       <div>
-        <h2>Why the lab exists</h2>
+        <h2>Why the group exists</h2>
         <p>
-          A city's transport system is the sum of a million small choices made by people who are
-          tired, in a hurry, or standing in the rain. Those choices are measurable, and once they
-          are measured they can be designed for.
+          People decide each day when to travel, which mode to take and which route to follow. We
+          measure those decisions so that transport systems can be planned around them.
         </p>
         <p>
-          The lab sits close to that seam. We run travel-behavior surveys and analyse mobile and
-          GPS traces, build network models of how far people can actually reach, and translate the
-          results into something a planner or a policy team can use.
+          We run travel-behavior surveys, analyze mobile and GPS traces, and build network models of
+          how far people can reach. We write up the results for planners and policy teams.
         </p>
       </div>
       <dl class="facts">
@@ -100,7 +98,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="What we work on" action={{ label: 'All research', href: 'research/' }} />
+    <SectionHead title="Research areas" action={{ label: 'All research', href: 'research/' }} />
     <ul class="lines">
       {#each labWork as line (line.id)}
         <li>
@@ -129,14 +127,13 @@
 <section class="section">
   <div class="wrap two-col">
     <div>
-      <h2>Where we sit</h2>
-      <p>{researchIntro.lede}</p>
+      <h2>Where we are based</h2>
       <p>
         The group works in the Transportation Engineering division, alongside the department's
         wider research on logistics, economics and sustainable urban development.
       </p>
       <p>
-        Standing research interests across the division:
+        Research interests across the division:
       </p>
       <ul class="interests">
         {#each facultyInterests as interest (interest)}
@@ -155,11 +152,11 @@
         {/each}
       </ol>
       <div class="cta">
-        <h3>Work with the lab</h3>
+        <h3>Work with the group</h3>
         <p>
-          Collaboration, data access and graduate supervision enquiries all start in one place.
+          Write to us about collaboration, data access or graduate supervision.
         </p>
-        <a class="btn btn--primary" href={resolve('contact/')}>Contact and join</a>
+        <a class="btn btn--primary" href={resolve('contact/')}>Contact Us</a>
       </div>
     </div>
   </div>

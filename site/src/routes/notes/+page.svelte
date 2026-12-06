@@ -5,19 +5,18 @@
 </script>
 
 <svelte:head>
-  <title>Notes · TBRG</title>
+  <title>Articles · TBRG</title>
   <meta
     name="description"
-    content="Writing from the lab: walk access to urban rail, primal and dual access, and how PTAI differs from the walk-access map."
+    content="Articles from the Travel Behavior Research Group: walk access to urban rail, primal and dual access, and how PTAI differs from the walk-access map."
   />
 </svelte:head>
 
 <section class="wrap page-head">
   <p class="meta">Writing</p>
-  <h1>Notes</h1>
+  <h1>Articles</h1>
   <p class="lede">
-    Longer pieces on method and interpretation, carried over from the group's previous site. Written
-    for someone who wants the reasoning, not just the map.
+    Longer pieces on method and interpretation, carried over from the group's previous site.
   </p>
 </section>
 

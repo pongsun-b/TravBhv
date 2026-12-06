@@ -6,47 +6,47 @@
   const inputs = [
     {
       name: 'Trip distance',
-      detail: 'Door to door, one way. Sets in-vehicle time on every mode.'
+      detail: 'Door to door, one way. It sets the time in the vehicle for every mode.'
     },
     {
-      name: 'Walk to nearest stop',
-      detail:
-        'The first-mile cost. Rail, bus, motorcycle taxi and car each pay it at the current weather.'
+      name: 'Walk to the nearest stop',
+      detail: 'Rail, bus and motorcycle taxi pay it, and rain makes it longer. The car pays a fixed 2 minutes.'
     },
     {
       name: 'Weather',
       detail:
-        'Scales walking and riding times, adds waiting time, and penalizes exposed modes more than enclosed ones.'
+        'Changes walking and riding times, adds waiting time, and penalizes exposed modes more than enclosed ones.'
     },
     {
       name: 'Value of time',
-      detail: 'Converts minutes into money. Raise it to represent a traveller who pays to save time.'
+      detail: 'Converts minutes into money. Raise it for a traveler who pays to save time.'
     }
   ];
 
   const modes = [
-    { name: 'Urban rail', rule: 'Available from 3 km. Fixed 3 minute wait, 2 minute egress, and a transfer penalty beyond 18 km.' },
-    { name: 'Bus', rule: 'Always available. Highest in-vehicle and waiting time, lowest fare.' },
-    { name: 'Motorcycle taxi', rule: 'Always available. Fast, exposed, and priced per kilometre.' },
-    { name: 'Car', rule: 'Always available. Fuel and parking, slowed by rain and congestion.' },
-    { name: 'Walk', rule: 'Only treated as an option up to 2.5 km.' }
+    { name: 'Urban rail', rule: 'Available from 3 km. A fixed 3 minute wait, 2 minutes to leave the station, and a transfer penalty beyond 18 km.' },
+    { name: 'Bus', rule: 'Always available. The longest time in the vehicle and waiting, and the lowest fare.' },
+    { name: 'Motorcycle taxi', rule: 'Always available. Fast, exposed to the weather, and priced per kilometer.' },
+    { name: 'Car', rule: 'Always available. Costs fuel and parking, and is slowed by rain and congestion.' },
+    { name: 'Walk', rule: 'Treated as an option only up to 2.5 km.' }
   ];
 </script>
 
 <svelte:head>
-  <title>Mode-choice simulator · TBRG</title>
+  <title>Mode-choice Simulator · TBRG</title>
   <meta
     name="description"
-    content="An interactive travel-behavior simulator: set trip distance, first-mile walk, weather and value of time, and see how trip share moves between rail, bus, motorcycle taxi, car and walking."
+    content="An interactive mode-choice model: set the trip distance, the walk to the station, the weather and the value of time, and see each mode's share of trips for rail, bus, motorcycle taxi, car and walking."
   />
 </svelte:head>
 
 <section class="wrap page-head">
   <p class="meta">Interactive tool</p>
-  <h1>Mode-choice simulator</h1>
+  <h1>Mode-choice Simulator</h1>
   <p class="lede">
-    A small model of how one traveller might choose between five ways to make a trip. Change the
-    conditions and watch the trade-offs move between time, money, access and comfort.
+    A small model of how one traveler might choose between five ways to make a trip (their mode
+    choice). Change the conditions and see how the trade-offs between time, money, access and
+    comfort shift.
   </p>
 </section>
 
@@ -86,17 +86,17 @@
 <section class="section">
   <div class="wrap">
     <div class="caveat">
-      <h2>What this model is, and is not</h2>
+      <h2>Limits of this model</h2>
       <p>
-        Share is produced by a multinomial logit on generalized cost, where generalized cost is
-        travel time valued in money plus fare plus a small alternative-specific constant. The
-        coefficients, fares, speeds and value-of-time levels are set by hand to be plausible for
-        Bangkok. They are not estimated from a survey, and they are not a forecast.
+        The model is a multinomial logit on generalized cost. Generalized cost is travel time valued
+        in money, plus the fare, plus a small constant for each mode (an alternative-specific
+        constant). The coefficients, fares, speeds and value-of-time levels are set by hand to be
+        plausible for Bangkok. No survey data went into them, so the results illustrate how the
+        model behaves and are not a forecast.
       </p>
       <p>
-        Real mode-choice work in the lab uses travel surveys, mobile data, and discrete choice
-        estimation. The simulator exists to make the mechanism legible:
-        <a href={resolve('research/')}>read how the research works</a>, or
+        The group's mode-choice research uses travel surveys, mobile data and discrete choice
+        estimation. <a href={resolve('research/')}>Read how the research works</a>, or
         <a href={resolve('publications/')}>see the published papers</a>.
       </p>
     </div>

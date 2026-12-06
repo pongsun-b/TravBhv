@@ -16,10 +16,10 @@
 
 <section class="wrap page-head">
   <p class="meta">Open data</p>
-  <h1>Data and tools</h1>
+  <h1>Data</h1>
   <p class="lede">
-    Research data is shared when privacy and project agreements allow. Everything published here
-    ships with the context needed to reuse it.
+    We share research data when privacy and project agreements allow. Published files come with
+    their license and a citation.
   </p>
 </section>
 
@@ -39,7 +39,7 @@
       <p>{dataset.summary}</p>
       <p class="cite">{dataset.citation}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={resolve('access/')}>Open the interactive map</a>
+        <a class="btn btn--primary" href={resolve('access/')}>Open the walk-access map</a>
         <a class="btn btn--outline" href="mailto:{site.contact.email}?subject=Data%20access%20request">
           Ask about data access
         </a>
@@ -56,7 +56,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="table-scroll" role="region" aria-label="Dataset files" tabindex="0">
     <table class="data-table">
-      <caption>Walk-access to urban rail, by file</caption>
+      <caption>Walk access to urban rail, file by file</caption>
       <thead>
         <tr>
           <th scope="col">File</th>
@@ -74,10 +74,10 @@
     </table>
     </div>
     <p class="aside">
-      Geometry is EPSG:4326 GeoJSON. Built from OpenStreetMap, licensed ODbL. The copies bundled
-      with this site are simplified to about 55 m for display on the web; full-resolution isochrones
-      are available on request. If you are not sure which layer answers your question, write first
-      and describe the use.
+      Files are GeoJSON in the EPSG:4326 coordinate system. They are built from OpenStreetMap data
+      under the ODbL license. The copies on this site are simplified to about 55 m for display on the
+      web. Full-resolution isochrones are available on request. If you are unsure which layer answers
+      your question, write to us first and describe your use.
     </p>
     <ul class="downloads">
       {#each dataset.files.filter((f) => f.name.endsWith('.geojson') || f.name.endsWith('.json')) as file (file.name)}
@@ -92,7 +92,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="How we treat data" />
+    <SectionHead title="How we handle data" />
     <dl class="policy">
       {#each dataPolicy as item (item.term)}
         <div class="policy__row">
@@ -102,8 +102,8 @@
       {/each}
     </dl>
     <p class="aside">
-      For other datasets held by the lab, write with your name, affiliation, and what you intend
-      to use them for.
+      For other datasets held by the group, write to us with your name, your affiliation and your
+      intended use.
     </p>
   </div>
 </section>

@@ -8,7 +8,7 @@
   <title>News · TBRG</title>
   <meta
     name="description"
-    content="Group news and research notes from the Travel Behavior Research Group, including the walk-access map to urban rail and highway safety collaboration."
+    content="News and articles from the Travel Behavior Research Group, including the walk-access map and the highway safety collaboration with HTOC and KMITL."
   />
 </svelte:head>
 
@@ -40,7 +40,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Notes" action={{ label: 'All notes', href: 'notes/' }} />
+    <SectionHead title="Articles" action={{ label: 'Read the articles', href: 'notes/' }} />
     <ol class="feed">
       {#each researchNotes as note (note.slug)}
         <li>

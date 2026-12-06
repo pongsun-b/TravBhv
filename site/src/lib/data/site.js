@@ -6,9 +6,6 @@
 export const site = {
   name: 'TBRG',
   fullName: 'Travel Behavior Research Group',
-  tagline: 'How a city moves, one decision at a time.',
-  description:
-    'TBRG is the Travel Behavior Research Group. We study how people move through Bangkok and what those choices mean for transport systems, planning, and policy.',
   affiliation: {
     dept: 'Department of Civil Engineering',
     university: 'Chulalongkorn University',
@@ -65,23 +62,23 @@ export const labWork = /** @satisfies {{ id: string, title: string, summary: str
     id: 'transportation-engineering',
     title: 'Transportation engineering',
     summary:
-      'Safe, efficient movement of people and goods, and the systems that carry that movement.'
+      'How to move people and goods safely and efficiently, and the systems that carry them.'
   },
   {
     id: 'travel-behavior',
     title: 'Travel behavior surveys and analysis',
-    summary: 'Mode, time, purpose, and the preferences behind those choices.'
+    summary: 'How, when and why people travel, and the preferences behind those choices.'
   },
   {
     id: 'transportation-planning',
     title: 'Transportation planning',
-    summary: 'What the network needs next, from current use to future demand.'
+    summary: 'What the transport network needs next, based on current use and future demand.'
   },
   {
     id: 'first-mile-access',
-    title: 'First-mile walk access',
+    title: 'Walk access to rail stations',
     summary:
-      'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
+      'Maps of the area within a 5, 10 and 15 minute walk of each rail station exit (isochrones). Walks follow the OpenStreetMap walking network at a typical 4.0 km/h. River and canal boat piers are an extra layer.',
     href: 'access/'
   }
 ]);

@@ -6,16 +6,16 @@
 </script>
 
 <svelte:head>
-  <title>{note.title} · Notes · TBRG</title>
+  <title>{note.title} · Articles · TBRG</title>
   <meta name="description" content={note.summary} />
 </svelte:head>
 
 <article class="wrap note">
-  <p class="crumb"><a href={resolve('notes/')}>Notes</a></p>
+  <p class="crumb"><a href={resolve('notes/')}>Articles</a></p>
   <h1>{note.title}</h1>
   <p class="when"><time datetime={note.date}>{note.display}</time></p>
   <div class="prose">{@html note.body}</div>
-  <p class="back"><a href={resolve('notes/')}>All notes</a></p>
+  <p class="back"><a href={resolve('notes/')}>Read more articles</a></p>
 </article>
 
 <style>

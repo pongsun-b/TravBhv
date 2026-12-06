@@ -273,9 +273,9 @@
   {/if}
 </p>
 
-<ul class="key" aria-label="Colour key">
+<ul class="key" aria-label="Color key">
   <li><i class="k k--good"></i>Under 10%</li>
-  <li><i class="k k--mid"></i>10–20%</li>
+  <li><i class="k k--mid"></i>10 to 20%</li>
   <li><i class="k k--high"></i>20% and over</li>
 </ul>
 

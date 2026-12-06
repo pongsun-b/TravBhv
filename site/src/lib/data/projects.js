@@ -4,7 +4,7 @@ export const featured = /** @satisfies {{ title: string, summary: string, link: 
   {
     title: 'Walk access to urban rail',
     summary:
-      'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
+      'Maps of the area within a 5, 10 and 15 minute walk of each rail station exit (isochrones). Walks follow the OpenStreetMap walking network at a typical 4.0 km/h. River and canal boat piers are an extra layer.',
     link: { label: 'Open the map data', href: 'data/' },
     image: 'media/walk-access-16x9.jpg',
     imageAlt:
@@ -13,15 +13,15 @@ export const featured = /** @satisfies {{ title: string, summary: string, link: 
   {
     title: 'Public Transport Accessibility Index (PTAI)',
     summary:
-      'A related lab project measuring demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts.',
-    link: { label: 'Enquire about PTAI', href: 'contact/' },
+      'A related project of the group. It measures demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts.',
+    link: { label: 'Ask about PTAI', href: 'contact/' },
     image: null
   },
   {
     title:
       'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
     summary:
-      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from detector counts by site, route and direction.',
+      'Forecasting daily traffic on the major highways into and out of Bangkok over long holidays, from detector counts by site, route and direction.',
     link: { label: 'Open the project', href: 'projects/holiday-highway-traffic/' },
     image: null
   }
@@ -79,7 +79,7 @@ export const projectPages = [
       'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
     shortTitle: 'Holiday highway traffic forecasting',
     summary:
-      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from Department of Highways detector counts.',
+      'Forecasting daily traffic on the major highways into and out of Bangkok over long holidays, from Department of Highways detector counts.',
     access: 'restricted',
     content: holidayTraffic
   }
