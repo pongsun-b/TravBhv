@@ -67,7 +67,9 @@ site/
 | Team photos and the map poster | `static/media/` then `npm run build` |
 
 Never edit `src/lib/brand-paths.js`, `design-tokens.json` or anything in `brand/` by hand. They are
-generated; edit the script or the tokens and regenerate.
+generated; edit the script or the tokens and regenerate. `npm run brand` needs no browser: it renders
+with resvg. It writes the favicons, `site.webmanifest` and the social cards in `static/` as well, so
+there is nothing to copy by hand.
 
 ## 4. Running it
 
@@ -158,12 +160,13 @@ These were inferred to keep the work moving. Each is a one-line fix if the assum
 1. **The naming was reverted to the group's own name.** The restyle had introduced "TBRG" as the
    lab's name with "Travel Behavior Research Group" as a descriptor, and recorded no expansion for
    the acronym. The group's previous site used **Travel Behavior Research Group**, short form
-   **TBRG**, so that is what the site says now: wordmark, descriptor line, monogram (letter T),
-   page titles, meta tags and repository documentation.
+   **TBRG**, so that is what the site says now: wordmark, monogram (letter T), page titles, meta
+   tags and repository documentation.
 2. **Content was preserved, not rewritten.** Research, people, publications, projects and datasets
    carry over from the previous site. Headings on the new pages are new copy.
-3. **The previous site's crimson palette is retired.** If it needed to survive for an existing
-   sub-brand, the accent token is the single place to re-point.
+3. **The colours are charcoal and maroon.** The accent is maroon `#8b2332`, and `#e2707f` in the
+   dark theme. To change it, edit `--accent` in `src/lib/tokens.css` and run `npm run brand`, which
+   redraws the logo files and icons from the tokens.
 4. **Team photographs and the walk-access poster are the lab's own assets** and are shipped locally.
    No stock imagery was introduced, and no new photography was commissioned.
 5. **Simplified GeoJSON ships with the site** (about 55 m tolerance) so the map loads fast.

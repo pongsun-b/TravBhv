@@ -17,7 +17,7 @@ npm run dev        # dev server, http://localhost:5173
 npm run build      # static site into build/ (plus the 404 base-path fix)
 npm run preview    # serve the built site, http://localhost:4173
 npm run serve      # built site plus the enquiry endpoint, http://localhost:4180
-npm run brand      # regenerate the identity asset pack
+npm run brand      # regenerate the identity asset pack and its copies in static/ (no browser needed)
 npm run tokens     # regenerate design-tokens.json from tokens.css
 npm run check      # svelte-check
 npm run verify:repo  # fail if an agent/identity file is tracked or a required file is uncommitted

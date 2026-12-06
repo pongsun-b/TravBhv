@@ -13,7 +13,7 @@
     "build": "vite build && node scripts/fix-fallback-paths.mjs",
     "preview": "vite preview",
     "serve": "node server/inquiries.mjs",
-    "brand": "node scripts/build-brand.mjs && node scripts/build-assets.mjs",
+    "brand": "node scripts/tokens-export.mjs && node scripts/build-brand.mjs && node scripts/build-assets.mjs",
     "tokens": "node scripts/tokens-export.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
     "verify:repo": "node scripts/check-repo-hygiene.mjs"
@@ -22,6 +22,8 @@
     "#lib/*": "./src/lib/*"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -30,15 +32,15 @@
     "axe-core": "^4.14.1",
     "opentype.js": "^2.0.0",
     "playwright": "^1.65.2",
+    "png-to-ico": "^3.0.2",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
+    "svgo": "^4.1.0",
     "vite": "^8.4.1"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.0",
     "@fontsource/ibm-plex-sans-thai": "^5.3.0",
-    "@fontsource/instrument-sans": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
     "leaflet": "^1.9.4"
   }
 }
