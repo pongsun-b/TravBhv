@@ -104,15 +104,21 @@
     <div class="fc__readout fc__readout--idle">Hover the chart to read each day.</div>
   {/if}
 
-  <table class="sr-only">
-    <caption>{caption}</caption>
-    <thead><tr><th scope="col">Day</th>{#each lines as l (l.name)}<th scope="col">{l.name}</th>{/each}</tr></thead>
-    <tbody>
-      {#each labels as lab, i (lab)}
-        <tr><th scope="row">{lab}</th>{#each lines as l (l.name)}<td>{fmt(l.values[i])}</td>{/each}</tr>
-      {/each}
-    </tbody>
-  </table>
+  <!--
+    A table keeps its content width whatever width it is given, so the hidden
+    table pushed phones into sideways scroll. The 1px wrapper clips it instead.
+  -->
+  <div class="sr-only">
+    <table>
+      <caption>{caption}</caption>
+      <thead><tr><th scope="col">Day</th>{#each lines as l (l.name)}<th scope="col">{l.name}</th>{/each}</tr></thead>
+      <tbody>
+        {#each labels as lab, i (lab)}
+          <tr><th scope="row">{lab}</th>{#each lines as l (l.name)}<td>{fmt(l.values[i])}</td>{/each}</tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
 
   {#if caption || unit}
     <figcaption>{caption}{unit ? `. ${unit}` : ''}.</figcaption>

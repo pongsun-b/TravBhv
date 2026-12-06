@@ -34,18 +34,22 @@ export const routes = [
   { no: 'M7', name: 'Bangkok–Chon Buri–Pattaya–Map Ta Phut motorway' }
 ];
 
-/* One colour per study highway, for map pins and route lines. */
+/*
+ * One colour per study highway, for map pins and route lines. Pins print the route
+ * number in white on its colour, so every route with a station keeps at least
+ * 4.5:1 against white (WCAG AA for small text).
+ */
 /** @type {Record<string, string>} colour by route number, so a route read from GeoJSON can index it */
 export const routeColors = {
   '1': '#8e44ad',
-  '4': '#16a085',
+  '4': '#05866f',
   '32': '#c0392b',
-  '34': '#e67e22',
-  '35': '#d35400',
-  '304': '#e0a800',
-  '305': '#2980b9',
-  '340': '#27ae60',
-  '347': '#b8860b',
+  '34': '#b75f01',
+  '35': '#c95003',
+  '304': '#977003',
+  '305': '#247cb5',
+  '340': '#048846',
+  '347': '#ad1457',
   M7: '#7f8c8d'
 };
 

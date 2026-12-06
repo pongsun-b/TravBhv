@@ -232,23 +232,28 @@
 
     {#each shape.nodes as n (n.id)}
       {@const r = role(n)}
+      <!--
+        The name lists the words the node shows in DOM order: the caption, then the
+        ball. The caption sits below the ball, so putting it first draws the same
+        picture. The spaces draw nothing; they keep the words apart in the text.
+      -->
       <g
         class="node node--{kind(n)} is-{r}"
         transform="translate({nx(n)},{ny(n)})"
         role="button"
         tabindex="0"
         aria-pressed={n.id === focusId}
-        aria-label="{n.label}{n.note ? `, ${n.note}` : ''}{typeof n.value === 'number' ? `: ${n.value}${unit}` : ''}"
+        aria-label="{n.label}{n.note ? `, ${n.note}` : ''}: {inside(n)}{typeof n.value === 'number' ? unit : ''}"
         onclick={() => pick(n)}
         onkeydown={(e) => onKey(e, n)}
       >
+        <g class="caption" style:--dy="{20 * SCALE[r] + 16}px">
+          <text class="label" text-anchor="middle">{n.label}</text>{' '}
+          {#if n.note}<text class="note" y="14" text-anchor="middle">{n.note}</text>{/if}
+        </g>{' '}
         <g class="ball" style:--s={SCALE[r]}>
           <circle r="20" />
           <text class="ball__text" text-anchor="middle" dominant-baseline="central">{inside(n)}</text>
-        </g>
-        <g class="caption" style:--dy="{20 * SCALE[r] + 16}px">
-          <text class="label" text-anchor="middle">{n.label}</text>
-          {#if n.note}<text class="note" y="14" text-anchor="middle">{n.note}</text>{/if}
         </g>
       </g>
     {/each}

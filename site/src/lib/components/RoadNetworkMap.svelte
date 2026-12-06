@@ -110,6 +110,36 @@
   /** @param {number} v kilometres */
   const km = (v) => `${Math.floor(v)}+${String(Math.round((v % 1) * 1000)).padStart(3, '0')}`;
 
+  /*
+   * Group buttons put white text on hsl(hue 55% l). A hue keeps l = 45% when that
+   * gives 4.5:1 against white (WCAG AA for small text). Yellows, oranges, greens
+   * and light blues fall short there, so they step darker half a point at a time until they
+   * reach it. Channels are rounded to 8 bits, as the browser paints them.
+   */
+  /**
+   * @param {number} h hue in degrees
+   * @returns {string} lightness as a CSS percentage
+   */
+  function groupLightness(h) {
+    /** @param {number} v an sRGB channel from 0 to 1 */
+    const lin = (v) => {
+      const c = Math.round(v * 255) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    let l = 45;
+    for (; l > 0; l -= 0.5) {
+      const a = 0.55 * Math.min(l / 100, 1 - l / 100);
+      /** @param {number} n */
+      const channel = (n) => {
+        const k = (n + h / 30) % 12;
+        return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      };
+      const lum = 0.2126 * lin(channel(0)) + 0.7152 * lin(channel(8)) + 0.0722 * lin(channel(4));
+      if (1.05 / (lum + 0.05) >= 4.5) break;
+    }
+    return `${l}%`;
+  }
+
   /* ---------------------------------------------------------------- map ---- */
 
   let el = $state(/** @type {HTMLElement | null} */ (null));
@@ -294,7 +324,7 @@
         <div class="rn__groups" role="group" aria-label="Station group">
           <button type="button" class="grp grp--all" aria-pressed={group === 'all'} onclick={() => (group = 'all')}>All</button>
           {#each groups as g (g)}
-            <button type="button" class="grp" style:--h={(g * 47) % 360} aria-pressed={group === g} onclick={() => (group = g)}>{g}</button>
+            <button type="button" class="grp" style:--h={(g * 47) % 360} style:--l={groupLightness((g * 47) % 360)} aria-pressed={group === g} onclick={() => (group = g)}>{g}</button>
           {/each}
         </div>
       </section>
@@ -500,7 +530,7 @@
     height: 2rem;
     border-radius: 50%;
     border: 2px solid transparent;
-    background: hsl(var(--h) 55% 45%);
+    background: hsl(var(--h) 55% var(--l));
     color: #fff;
     font: 600 0.75rem/1 var(--font-mono);
     cursor: pointer;
@@ -684,6 +714,17 @@
 
   .rn__legend .ln--thick {
     height: 5px;
+  }
+
+  /*
+   * Leaflet's attribution links (#0078a8) sit on a box of 80% white over the tiles,
+   * which gives about 3.3:1 over the dark map. This is the nearest shade that keeps
+   * 4.5:1 there and over light tiles. Leaflet takes the underline off these links,
+   * so it goes back on: colour alone would not mark them as links.
+   */
+  .rn__map :global(.leaflet-control-attribution a) {
+    color: #005f88;
+    text-decoration: underline;
   }
 
   @media (max-width: 900px) {

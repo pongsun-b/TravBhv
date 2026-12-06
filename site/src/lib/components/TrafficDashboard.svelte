@@ -298,9 +298,9 @@
   <section class="td__panel td__panel--acc">
     <header><h4>Model accuracy</h4><span class="tag">MAE · MAPE · RMSE</span></header>
     <div class="kpis">
-      <div class="kpi" style:--c="#3e6a8c"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
-      <div class="kpi" style:--c="#2e6b57"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : '—'}</strong><small>percent</small></div>
-      <div class="kpi" style:--c="#c8682a"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi" style:--c="var(--hue-2)"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi" style:--c="var(--hue-1)"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : '—'}</strong><small>percent</small></div>
+      <div class="kpi" style:--c="var(--hue-3)"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
     </div>
     {#if !result}<p class="empty empty--small">Show a prediction to score it.</p>{/if}
   </section>
@@ -355,6 +355,11 @@
     background: var(--accent);
     color: var(--paper);
     text-align: center;
+  }
+
+  /* The global strong rule sets ink, which fails on the accent fill; match the box text. */
+  .td__brand strong {
+    color: var(--paper);
   }
 
   .td__brand span {
@@ -515,6 +520,17 @@
     height: 0.6rem;
     border-radius: 50%;
     flex: none;
+  }
+
+  /*
+   * Leaflet's attribution links (#0078a8) sit on a box of 80% white over the tiles,
+   * which gives about 3.3:1 over the dark map. This is the nearest shade that keeps
+   * 4.5:1 there and over light tiles. Leaflet takes the underline off these links,
+   * so it goes back on: colour alone would not mark them as links.
+   */
+  .td__map :global(.leaflet-control-attribution a) {
+    color: #005f88;
+    text-decoration: underline;
   }
 
   :global(.td-pin span) {
