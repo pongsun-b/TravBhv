@@ -50,7 +50,6 @@
       {
         id: 'rail',
         name: 'Urban rail',
-        cls: 'm-rail',
         available: d >= 3,
         unavailableReason: 'Below 3 km a rail trip is slower than walking straight there.',
         cost: 17 + 2.2 * Math.max(0, d - 3),
@@ -65,7 +64,6 @@
       {
         id: 'car',
         name: 'Car',
-        cls: 'm-car',
         available: true,
         cost: 4.5 * d + 30,
         constant: 0.15,
@@ -74,7 +72,6 @@
       {
         id: 'bus',
         name: 'Bus',
-        cls: 'm-bus',
         available: true,
         cost: 8,
         constant: -0.35,
@@ -88,7 +85,6 @@
       {
         id: 'moto',
         name: 'Motorcycle taxi',
-        cls: 'm-moto',
         available: true,
         cost: 10 + 7 * Math.max(0, d - 1),
         constant: 0,
@@ -102,7 +98,6 @@
       {
         id: 'walk',
         name: 'Walk',
-        cls: 'm-walk',
         available: d <= 2.5,
         unavailableReason: 'Walking is treated as an option only up to 2.5 km.',
         cost: 0,

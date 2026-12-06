@@ -222,17 +222,6 @@ output { font-weight: 600; font-variant-numeric: tabular-nums; }
   .btn:active { transform: none; }
 }
 
-/* ---------- interim, until PRs 4 to 6 rewrite the markup; PR 6 deletes this group ---------- */
-/* These modifiers carry no style of their own, so they render as a plain .btn. */
-.btn--outline, .btn--ghost, .btn--sm {}
-.m-rail { background: var(--mode-rail); }
-.m-car { background: var(--mode-car); }
-.m-bus { background: var(--mode-bus); }
-.m-moto { background: var(--mode-moto); }
-.m-walk { background: var(--mode-walk); }
-/* The mode colours are the same in both themes; this label colour reaches 4.5:1 on all five. */
-.pct-label { font-size: 0.7rem; color: #141518; }
-
 /* ---------- wider content columns ---------- */
 @container (min-width: 48rem) {
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
