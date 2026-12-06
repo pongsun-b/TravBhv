@@ -138,6 +138,6 @@ which also runs on every pull request (`.github/workflows/checks.yml`).
 Site copy, people, publications and thesis titles come from the lab's previous public site.
 Walk-access geometry is derived from OpenStreetMap (ODbL). IBM Plex Sans and IBM Plex Sans Thai
 are licensed under the SIL Open Font License 1.1 and self-hosted; the logo ships as outlines and
-carries no font dependency.
+carries no font dependency. Icons are from IBM Carbon (@carbon/icons), Apache License 2.0.
 
 See `HANDOFF.md` for deployment, rollback, the enquiry ledger, the assumptions made, and follow-ups.

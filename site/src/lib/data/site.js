@@ -1,5 +1,7 @@
 /** @typedef {import('$app/types').Path} Path  a page of this site, written without the leading slash */
 /** @typedef {{ label: string, href: Path }} Link */
+/** @typedef {{ id: string, label: string, href: Path }} NavLink */
+/** @typedef {{ id: string, label: string, items: Link[] }} NavGroup */
 
 export const site = {
   name: 'TBRG',
@@ -20,22 +22,42 @@ export const site = {
     mapUrl: 'https://maps.app.goo.gl/Z5wdK469MZw9jFod9',
     scholar: 'https://scholar.google.com/citations?hl=en&user=oLV6IeQAAAAJ'
   },
-  nav: /** @satisfies {Link[]} */ ([
-    { label: 'Research', href: 'research/' },
-    { label: 'About', href: 'about/' },
-    { label: 'People', href: 'people/' },
-    { label: 'Publications', href: 'publications/' },
-    { label: 'Data', href: 'data/' },
-    { label: 'Access', href: 'access/' },
-    { label: 'Simulator', href: 'simulator/' },
-    { label: 'News', href: 'news/' }
+  /* The menu: Home and Data are plain links; About, Tools and Notes open a group. Words and order as the
+     owner set them on 3 December 2026. Header.svelte renders it, and nav.js marks the current page. */
+  nav: /** @satisfies {(NavLink | NavGroup)[]} */ ([
+    { id: 'home', label: 'Home', href: '/' },
+    {
+      id: 'about',
+      label: 'About',
+      items: [
+        { label: 'Our Group', href: 'about/' },
+        { label: 'Research', href: 'research/' },
+        { label: 'Projects', href: 'projects/' },
+        { label: 'Publications', href: 'publications/' },
+        { label: 'People', href: 'people/' }
+      ]
+    },
+    { id: 'data', label: 'Data', href: 'data/' },
+    {
+      id: 'tools',
+      label: 'Tools',
+      items: [
+        { label: 'Walk-access Map', href: 'access/' },
+        { label: 'Mode-choice Simulator', href: 'simulator/' }
+      ]
+    },
+    {
+      id: 'notes',
+      label: 'Notes',
+      items: [
+        { label: 'Articles', href: 'notes/' },
+        { label: 'News', href: 'news/' }
+      ]
+    }
   ]),
-  /* Routes that exist but sit one level down in the navigation. */
-  secondaryNav: /** @satisfies {Link[]} */ ([
-    { label: 'Projects', href: 'projects/' },
-    { label: 'Contact and join', href: 'contact/' }
-  ]),
-  cta: /** @satisfies {Link} */ ({ label: 'Contact', href: 'contact/' })
+  cta: /** @satisfies {Link} */ ({ label: 'Contact Us', href: 'contact/' }),
+  /* Links in the footer under the three columns. The footer shows the row only when it is not empty. */
+  footerNav: /** @type {Link[]} */ ([])
 };
 
 export const labWork = /** @satisfies {{ id: string, title: string, summary: string, href?: Path }[]} */ ([
