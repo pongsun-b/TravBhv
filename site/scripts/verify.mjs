@@ -5,40 +5,19 @@
  *
  *   node scripts/verify.mjs [baseUrl]
  *
- * Runs in Google Chrome when it is installed, as it is on GitHub's Ubuntu runners. Without Chrome it
- * falls back to Playwright's own Chromium; download that once with: npx playwright install chromium
+ * The routes and the base URL come from lib/routes.mjs, the browser from lib/browser.mjs (Google
+ * Chrome when it is installed, as it is on GitHub's Ubuntu runners, then Playwright's own Chromium;
+ * download that once with: npx playwright install chromium).
  */
-import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { launchBrowser } from './lib/browser.mjs';
+import { BASE, ROUTES } from './lib/routes.mjs';
 
-const BASE = process.argv[2] || 'http://localhost:4180';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 mkdirSync(join(root, 'reports'), { recursive: true });
-
-const ROUTES = [
-  '/',
-  '/about/',
-  '/research/',
-  '/projects/',
-  '/projects/holiday-highway-traffic/',
-  '/publications/',
-  '/people/',
-  '/data/',
-  '/access/',
-  '/simulator/',
-  '/news/',
-  '/notes/',
-  '/notes/access-compared-with-ptai/',
-  '/notes/primal-and-dual-walk-access/',
-  '/notes/walk-access-to-urban-rail/',
-  '/notes/the-group-is-underway/',
-  '/notes/highway-safety-collaboration/',
-  '/contact/',
-  '/terms/'
-];
 
 const WIDTHS = [
   { name: 'mobile', width: 390, height: 844 },
@@ -60,7 +39,7 @@ const report = {
 
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launchBrowser();
 
 /* ---------------------------------------------- console + a11y + perf ---- */
 

@@ -42,9 +42,10 @@ site/
 │   ├── media/                    poster, team photos, affiliation logo, social cards
 │   └── favicon.*, site.webmanifest
 ├── server/inquiries.mjs          enquiry endpoint and static server
-├── scripts/                      build-brand, build-assets, tokens-export, verify, report
+├── scripts/                      build-brand, build-assets, tokens-export, verify, check-*, report
+│   └── lib/                      browser launcher and the route list for the checks
 ├── brand/                        the exported identity asset pack
-├── reports/                      verification.json and the report
+├── reports/                      verification.json, the report, and shots/ from the checks (ignored)
 └── build/                        the deployable static site (generated)
 ```
 
@@ -132,24 +133,65 @@ in its git history.
 ## 7. Verification, and how to repeat it
 
 ```bash
+npm run check                   # types: 0 errors and 0 warnings
+npm run verify:colours          # color pairings in src/lib/tokens.css, no browser
 npm run build
-npm run serve &
-node scripts/verify.mjs         # writes reports/verification.json
+npm run verify:text             # dashes and final periods in build/, no browser
+npm run serve &                 # serves build/ at http://localhost:4180
+npm run verify:site             # scripts/verify.mjs, writes reports/verification.json
+npm run verify:motion
+npm run verify:rail
+npm run verify:contrast
 node scripts/report.mjs         # rewrites reports/performance-accessibility.md
 ```
 
-`verify.mjs` uses Google Chrome when it is installed. Without Chrome, run
-`npx playwright install chromium` once and it uses Playwright's own Chromium instead. It exits with
-code 1 when any check fails, and also when an axe rule crashes, because a crashed rule checks
-nothing. On map pages it turns off Leaflet's tile blending during the axe pass, since that blend
-mode crashes axe's colour contrast rule.
+What each check covers:
 
-The same suite runs on every pull request, after the guard, the type check and the build
-(`.github/workflows/checks.yml`); the run keeps `verification.json` as a download.
+- `verify:site` (`scripts/verify.mjs`): axe accessibility rules, console errors, sideways overflow
+  at 390, 834 and 1440 px, broken internal links, and the map, publications, simulator and contact
+  form interactions. It also fails when an axe rule crashes, because a crashed rule checks nothing.
+  On map pages it turns off Leaflet's tile blending during the axe pass, since that blend mode
+  crashes axe's color contrast rule.
+- `verify:motion` (`scripts/check-motion.mjs`): about 100 checks in both themes: the simulator's
+  result strip on phones and its Copy result button, the map's Find and Reset view moves and its
+  gestures, the phone header, the rail's swipe and groups, the desktop menus, the hero buttons, the
+  contact form's errors and result, and at most two full-width lines on every page. Screenshots go
+  to `reports/shots/motion/`.
+- `verify:rail` (`scripts/check-rail.mjs`): 52 checks of the phone menu rail in both themes.
+  Screenshots go to `reports/shots/rail/`.
+- `verify:contrast` (`scripts/check-contrast.mjs`): every text node on every route, in both themes,
+  at 1440 and 390 px, and with the menus open, the map's two views, a simulator preset, an empty
+  publications search and the contact form's errors and result. Text must meet WCAG AA contrast
+  and be 16 px or larger.
+- `verify:colours` (`scripts/check-colours.mjs`): the token pairings in both themes, 4.5:1 for
+  text and 3:1 for the panel button edge and the large numbers. It also lists the map bands against
+  the map, the mode colors against the panel and the holiday route colors that are hard to tell
+  apart, without failing on them.
+- `verify:text` (`scripts/check-text.mjs`): em dashes, en dashes and spaced hyphens in the built
+  pages, and headings, buttons, labels, legends, table headings, terms and navigation links that
+  end in a period.
 
-Last local run, on 6 December 2026: 18 pages, **0 accessibility violation nodes, 0 crashed
-accessibility rules, 0 console errors, 0 horizontal overflow at three widths, 0 broken internal
-links, 0 failed interaction checks**. The recorded numbers in `reports/performance-accessibility.md`
+The browser checks take the site address as their first argument or as `SITE_URL`, and default to
+`http://localhost:4180`. Through npm, pass it after `--`, as in
+`npm run verify:rail -- http://localhost:4185`. An address such as
+`https://<user>.github.io/TravBhv` tests a deploy under a base path. The routes are listed once, in
+`scripts/lib/routes.mjs`; add a new page there. `scripts/lib/browser.mjs` starts Google Chrome when
+it is installed, then Playwright's own Chromium (`npx playwright install chromium` downloads it),
+then the newest Chromium in Playwright's browser folder, then Microsoft Edge, and prints which one
+it used. Every check exits with code 1 when anything fails and prints each failure with what it
+measured.
+
+The same checks run on every pull request (`.github/workflows/checks.yml`): the guard, the type
+check, the color pairings, the build and the text rules, then the four browser checks against
+`npm run serve`. Each browser check runs even when the one before it failed. The run keeps
+`verification.json`, the screenshots and the server log as a download.
+
+Last local run, on 6 December 2026, over 19 pages. `verify:site`: **0 accessibility violation
+nodes, 0 crashed accessibility rules, 0 console errors, 0 horizontal overflow at three widths, 0
+broken internal links, 0 failed interaction checks**. `verify:motion`: 100 of 100 passed.
+`verify:rail`: 52 of 52 passed. `verify:contrast`: 11,450 text nodes in 110 states, no contrast or
+size problem, smallest text 16 px. `verify:colours`: 28 of 28 pairings passed. `verify:text`: no
+problem on the 20 built pages. The recorded numbers in `reports/performance-accessibility.md`
 come from an earlier run over 12 pages.
 
 ## 8. Assumptions made, and things to confirm

@@ -16,7 +16,13 @@
     "brand": "node scripts/tokens-export.mjs && node scripts/build-brand.mjs && node scripts/build-assets.mjs",
     "tokens": "node scripts/tokens-export.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
-    "verify:repo": "node scripts/check-repo-hygiene.mjs"
+    "verify:repo": "node scripts/check-repo-hygiene.mjs",
+    "verify:site": "node scripts/verify.mjs",
+    "verify:motion": "node scripts/check-motion.mjs",
+    "verify:rail": "node scripts/check-rail.mjs",
+    "verify:contrast": "node scripts/check-contrast.mjs",
+    "verify:colours": "node scripts/check-colours.mjs",
+    "verify:text": "node scripts/check-text.mjs"
   },
   "imports": {
     "#lib/*": "./src/lib/*"
