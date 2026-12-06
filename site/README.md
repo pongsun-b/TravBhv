@@ -120,7 +120,7 @@ verification tooling, and the exported identity pack.
 Recorded in `reports/performance-accessibility.md` and re-runnable with `node scripts/verify.mjs`,
 which also runs on every pull request (`.github/workflows/checks.yml`).
 
-- **Accessibility:** WCAG 2.2 AA via axe-core across all 17 pages, 0 violation nodes. Skip link,
+- **Accessibility:** WCAG 2.2 AA via axe-core across all 18 pages, 0 violation nodes. Skip link,
   visible focus, keyboard-operable map controls, labelled form fields with `aria-invalid` and
   `aria-describedby`, live regions on dynamic results, reduced-motion support throughout.
 - **Responsive:** verified at 390, 834 and 1440 px with 0 horizontal overflow.
