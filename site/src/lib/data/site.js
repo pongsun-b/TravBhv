@@ -54,7 +54,7 @@ export const site = {
   ]),
   cta: /** @satisfies {Link} */ ({ label: 'Contact Us', href: 'contact/' }),
   /* Links in the footer under the three columns. The footer shows the row only when it is not empty. */
-  footerNav: /** @type {Link[]} */ ([])
+  footerNav: /** @type {Link[]} */ ([{ label: 'Terms and Conditions', href: 'terms/' }])
 };
 
 export const labWork = /** @satisfies {{ id: string, title: string, summary: string, href?: Path }[]} */ ([

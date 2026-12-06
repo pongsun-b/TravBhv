@@ -36,7 +36,8 @@ const ROUTES = [
   '/notes/walk-access-to-urban-rail/',
   '/notes/the-group-is-underway/',
   '/notes/highway-safety-collaboration/',
-  '/contact/'
+  '/contact/',
+  '/terms/'
 ];
 
 const WIDTHS = [

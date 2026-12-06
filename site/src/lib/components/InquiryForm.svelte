@@ -12,6 +12,7 @@
    * field with an error.
    */
   import { tick } from 'svelte';
+  import { resolve } from '$app/paths';
 
   const STATIC_MODE = import.meta.env.VITE_ENQUIRY_MODE === 'mailto';
 
@@ -343,10 +344,13 @@
           type="checkbox"
           bind:checked={consent}
           aria-invalid={errors.consent ? 'true' : undefined}
-          aria-describedby="inq-consent-err"
+          aria-describedby="inq-consent-hint inq-consent-err"
         />
         <label for="inq-consent">{CONSENT_TEXT}</label>
         <p class="field__error" id="inq-consent-err" hidden={!errors.consent}>{errors.consent ?? ''}</p>
+        <p class="hint" id="inq-consent-hint">
+          What the form asks for is set out in the <a href={resolve('terms/')}>Terms and Conditions</a>.
+        </p>
       </div>
     {/if}
 
