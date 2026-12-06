@@ -1,6 +1,7 @@
 <script>
-  import ModeChoiceSimulator from '#lib/components/ModeChoiceSimulator.svelte';
   import { resolve } from '$app/paths';
+  import ModeChoiceSimulator from '#lib/components/ModeChoiceSimulator.svelte';
+  import PageHead from '#lib/components/PageHead.svelte';
   import SectionHead from '#lib/components/SectionHead.svelte';
 
   const inputs = [
@@ -40,15 +41,10 @@
   />
 </svelte:head>
 
-<section class="wrap page-head">
-  <p class="meta">Interactive tool</p>
-  <h1>Mode-choice Simulator</h1>
-  <p class="lede">
-    A small model of how one traveler might choose between five ways to make a trip (their mode
-    choice). Change the conditions and see how the trade-offs between time, money, access and
-    comfort shift.
-  </p>
-</section>
+<PageHead
+  title="Mode-choice Simulator"
+  lede="A small model of how one traveler might choose between five ways to make a trip (their mode choice). Change the conditions and see how the trade-offs between time, money, access and comfort shift."
+/>
 
 <section class="section">
   <div class="wrap">
@@ -57,35 +53,37 @@
 </section>
 
 <section class="section">
-  <div class="wrap two-col">
-    <div>
-      <SectionHead title="What each control does" level={3} />
-      <dl class="detail">
-        {#each inputs as item (item.name)}
-          <div>
-            <dt>{item.name}</dt>
-            <dd>{item.detail}</dd>
-          </div>
-        {/each}
-      </dl>
-    </div>
-    <div>
-      <SectionHead title="How each mode behaves" level={3} />
-      <dl class="detail">
-        {#each modes as mode (mode.name)}
-          <div>
-            <dt>{mode.name}</dt>
-            <dd>{mode.rule}</dd>
-          </div>
-        {/each}
-      </dl>
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <SectionHead title="What each control does" level={3} />
+        <dl class="defs defs--stack">
+          {#each inputs as item (item.name)}
+            <div>
+              <dt>{item.name}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
+      <div>
+        <SectionHead title="How each mode behaves" level={3} />
+        <dl class="defs defs--stack">
+          {#each modes as mode (mode.name)}
+            <div>
+              <dt>{mode.name}</dt>
+              <dd>{mode.rule}</dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="caveat">
+    <div class="prose">
       <h2>Limits of this model</h2>
       <p>
         The model is a multinomial logit on generalized cost. Generalized cost is travel time valued
@@ -102,68 +100,3 @@
     </div>
   </div>
 </section>
-
-<style>
-  .page-head {
-    padding-block: clamp(3rem, 6vw, 5rem) 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    align-items: flex-start;
-  }
-
-  .two-col {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.75rem, 4vw, 3.5rem);
-    align-items: start;
-  }
-
-  .detail {
-    margin: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .detail > div {
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .detail dt {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--ink);
-    margin-bottom: 0.3rem;
-  }
-
-  .detail dd {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--muted);
-    max-width: 52ch;
-  }
-
-  .caveat {
-    border: 1px solid var(--line);
-    border-radius: var(--r-surface);
-    background: var(--bg);
-    padding: 1.8rem 2rem;
-    max-width: 78ch;
-  }
-
-  .caveat h2 {
-    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-    margin-bottom: 0.9rem;
-  }
-
-  .caveat p {
-    font-size: 0.97rem;
-    color: var(--ink-2);
-  }
-
-  @media (max-width: 900px) {
-    .two-col {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

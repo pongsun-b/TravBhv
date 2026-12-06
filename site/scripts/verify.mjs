@@ -305,16 +305,48 @@ for (const w of WIDTHS) {
     ridership: ridershipCount.trim()
   };
 
-  /* Simulator reacts to a control change. */
+  /* Simulator: a weather change, a preset that animates the bar, the table, and Reset. */
   await page.goto(BASE + '/simulator/', { waitUntil: 'load' });
   const before = await page.textContent('.sim__summary');
-  await page.click('button:has-text("Heavy rain")').catch(async () => {
-    await page.click('label:has-text("Heavy rain")');
-  });
+  await page.click('label:has-text("Heavy rain")');
   await page.waitForTimeout(400);
   const after = await page.textContent('.sim__summary');
   if (before === after) failures.push('simulator did not update on weather change');
-  report.interactions.simulator = { before: before.trim(), after: after.trim() };
+
+  await page.click('[data-preset="rainy"]');
+  const presetMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (!presetMoving) failures.push('simulator bar did not animate for a preset');
+  const presetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!/At 12\.0 km, with 11 minutes of walking/.test(presetSummary)) {
+    failures.push('simulator preset summary: ' + presetSummary);
+  }
+  const tableRows = await page.locator('[data-rows] tr').count();
+  if (tableRows !== 5) failures.push('simulator table has ' + tableRows + ' rows, expected 5');
+  const segmentsAt12 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt12 !== 4) failures.push('simulator bar has ' + segmentsAt12 + ' segments at 12 km, expected 4');
+  await page.waitForTimeout(320);
+  const stillMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (stillMoving) failures.push('simulator bar kept its animation class');
+
+  await page.fill('#sim-distance', '2');
+  const segmentsAt2 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt2 !== 4) failures.push('simulator bar has ' + segmentsAt2 + ' segments at 2 km, expected 4');
+  await page.click('[data-sim] [data-reset]');
+  const resetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!resetSummary.startsWith('At 10.0 km, with 8 minutes of walking')) {
+    failures.push('simulator reset did not restore the defaults: ' + resetSummary);
+  }
+  report.interactions.simulator = {
+    before: before.trim(),
+    after: after.trim(),
+    presetMoving,
+    presetSummary,
+    tableRows,
+    segmentsAt12,
+    stillMoving,
+    segmentsAt2,
+    resetSummary
+  };
 
   /* Inquiry form: validation, then a submission. The server mode (npm run serve) asks for consent and
      records the inquiry; the static mode (VITE_ENQUIRY_MODE=mailto, as on GitHub Pages) shows the
