@@ -256,10 +256,14 @@
   $effect(() => {
     const el = boxEl;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
+    const measure = () => {
       const w = Math.max(280, Math.round(el.clientWidth));
       size = { w, h: Math.min(620, Math.max(320, Math.round(w * 0.56))) };
-    });
+    };
+    // Measure once now: the first observer callback can arrive after the layers load, and the
+    // one-time fit would then use the default 960 by 540 size.
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   });
