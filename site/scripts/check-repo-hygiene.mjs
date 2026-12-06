@@ -70,7 +70,6 @@ const REQUIRED = [
   'site/src/app.css',
   'site/src/lib/tokens.css',
   'site/src/lib/brand-paths.js',
-  'site/src/lib/actions/reveal.js',
   'site/src/lib/components/Header.svelte',
   'site/src/lib/components/Footer.svelte',
   'site/src/lib/components/Logo.svelte',

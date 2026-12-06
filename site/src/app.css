@@ -114,6 +114,8 @@ main { flex: 1 0 auto; container-type: inline-size; }
 .facts > div + div { margin-top: 0.75rem; }
 .facts dt { color: var(--text-2); }
 .on-surface.facts dt, .on-surface .facts dt { color: var(--surface-text-2); }
+/* A narrow term column, for short terms beside a form (Contact Us). */
+.facts--narrow > div { grid-template-columns: 5.5rem minmax(0, 1fr); }
 
 /* One list pattern: title, then a date or name line, then the summary. */
 .items { display: grid; gap: 2rem 3.5rem; }
@@ -168,6 +170,16 @@ output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .hp { position: absolute; left: -200vw; }
 .form__submit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 .form__submit .hint { flex: 1 1 14rem; }
+/* The form's result fades in and rises 8px over 240ms. People see it once, so a short entrance fits. */
+.form-result { max-width: 36rem; transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+@starting-style {
+  .form-result { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .form-result { transform: none; }
+  }
+}
 
 /* Joined rectangular buttons for a choice between a few options. No hover effect. */
 .seg { display: inline-flex; flex-wrap: wrap; }

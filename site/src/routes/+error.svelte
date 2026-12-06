@@ -1,37 +1,17 @@
 <script>
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
+  import PageHead from '#lib/components/PageHead.svelte';
 </script>
 
 <svelte:head>
   <title>Page not found · TBRG</title>
 </svelte:head>
 
-<section class="wrap err">
-  <p class="meta">Error {page.status}</p>
-  <h1>Page not found</h1>
-  <p class="lede">
-    {page.error?.message ?? 'The link may be out of date, or the page may have moved.'}
-  </p>
-  <div class="err__actions">
+<PageHead title="Page not found" lede="The link may be out of date, or the page may have moved.">
+  <p class="actions">
     <a class="btn btn--primary" href={resolve('/')}>Go to the home page</a>
-    <a class="btn btn--outline" href={resolve('publications/')}>Browse publications</a>
-  </div>
-</section>
-
-<style>
-  .err {
-    padding-block: clamp(4rem, 10vw, 8rem);
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    align-items: flex-start;
-  }
-
-  .err__actions {
-    display: flex;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-    margin-top: 0.8rem;
-  }
-</style>
+    <a class="btn" href={resolve('publications/')}>Browse publications</a>
+  </p>
+  <p class="meta">Error {page.status}</p>
+</PageHead>
