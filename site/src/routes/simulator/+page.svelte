@@ -146,7 +146,7 @@
   .caveat {
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     padding: 1.8rem 2rem;
     max-width: 78ch;
   }

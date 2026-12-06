@@ -241,7 +241,7 @@
     width: 100%;
     border-radius: var(--r-surface);
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
     box-shadow: var(--shadow-2);
   }
 
@@ -256,7 +256,7 @@
   .band {
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .stats {
@@ -330,7 +330,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
     padding: var(--space-xl);

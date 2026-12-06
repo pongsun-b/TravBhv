@@ -198,7 +198,7 @@
     font-family: var(--font-body);
     font-size: var(--fs-sm);
     color: var(--ink);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
     padding: 0.5rem 0.7rem;
@@ -270,7 +270,7 @@
   .empty {
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     padding: var(--space-xl);
     max-width: 60ch;
   }

@@ -337,7 +337,7 @@
     const ctx = c.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = cssv('--surface', '#fff');
+    ctx.fillStyle = cssv('--bg', '#fff');
     ctx.fillRect(0, 0, w, h);
 
     if (!base || !bounds) return;
@@ -440,7 +440,7 @@
       const sy = item.p[1] * k + ty;
       ctx.beginPath();
       ctx.arc(sx, sy, r, 0, TAU);
-      ctx.fillStyle = cssv('--surface', '#fff');
+      ctx.fillStyle = cssv('--bg', '#fff');
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = colour;
@@ -455,7 +455,7 @@
       const wdt = ctx.measureText(label).width + 18;
       const bx = Math.min(Math.max(8, sx + 12), w - wdt - 8);
       const by = Math.max(8, sy - 34);
-      ctx.fillStyle = cssv('--surface', '#fff');
+      ctx.fillStyle = cssv('--bg', '#fff');
       ctx.strokeStyle = cssv('--line-strong', '#ccc');
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -782,7 +782,7 @@
   .map-panel {
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     overflow: hidden;
     box-shadow: var(--shadow-1);
   }
@@ -802,7 +802,7 @@
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
     overflow: hidden;
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .seg.is-off {
@@ -870,7 +870,7 @@
     place-items: center;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     font-size: 1rem;
     cursor: pointer;
@@ -906,7 +906,7 @@
     font-family: var(--font-body);
     font-size: var(--fs-caption);
     color: var(--ink);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
     padding: 0.45rem 0.6rem;
@@ -922,7 +922,7 @@
   .canvas-box {
     position: relative;
     margin: 0;
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .pan {
@@ -953,7 +953,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
     font-size: var(--fs-sm);
     color: var(--muted);
   }

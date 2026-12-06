@@ -74,7 +74,7 @@
     margin-top: auto;
     border-top: 1px solid var(--line);
     padding-block: var(--space-2xl) var(--space-lg);
-    background: var(--surface);
+    background: var(--bg);
   }
 
   .footer-grid {

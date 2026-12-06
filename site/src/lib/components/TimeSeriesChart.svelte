@@ -170,7 +170,7 @@
   }
 
   .dot {
-    fill: var(--surface);
+    fill: var(--bg);
     stroke: var(--accent);
     stroke-width: 2;
     cursor: default;
@@ -185,7 +185,7 @@
   }
 
   .tip text {
-    fill: var(--surface);
+    fill: var(--bg);
     font-family: var(--font-mono);
     font-size: 13px;
   }

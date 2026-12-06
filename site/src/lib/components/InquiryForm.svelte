@@ -378,11 +378,11 @@
     font-family: var(--font-body);
     font-size: var(--fs-sm);
     color: var(--ink);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
     padding: 0.65rem 0.75rem;
-    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+    transition: border-color var(--dur-fast) var(--ease);
   }
 
   textarea {
@@ -393,9 +393,7 @@
   input:focus,
   select:focus,
   textarea:focus {
-    outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
   input[aria-invalid='true'],
@@ -454,7 +452,7 @@
   .notice code {
     font-family: var(--font-mono);
     font-size: var(--fs-caption);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--radius-xs);
     padding: 0.1rem 0.35rem;
@@ -484,7 +482,7 @@
   }
 
   .done {
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--accent-line);
     border-radius: var(--r-surface);
     padding: var(--space-lg);

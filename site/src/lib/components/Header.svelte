@@ -249,7 +249,7 @@
     height: 38px;
     border-radius: var(--r-control);
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
     cursor: pointer;
     transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
@@ -266,7 +266,7 @@
 
   .drawer {
     border-top: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
     padding-block: var(--space-xs) var(--space-md);
     max-height: calc(100dvh - 70px);
     overflow-y: auto;

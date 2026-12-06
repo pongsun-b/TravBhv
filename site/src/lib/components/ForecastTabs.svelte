@@ -204,14 +204,14 @@
     padding: 0.4rem 0.6rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
   }
 
   .card {
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     padding: var(--space-lg);
   }
 

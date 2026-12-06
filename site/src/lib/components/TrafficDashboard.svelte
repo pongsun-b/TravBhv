@@ -298,9 +298,9 @@
   <section class="td__panel td__panel--acc">
     <header><h4>Model accuracy</h4><span class="tag">MAE · MAPE · RMSE</span></header>
     <div class="kpis">
-      <div class="kpi" style:--c="var(--hue-2)"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
-      <div class="kpi" style:--c="var(--hue-1)"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : '—'}</strong><small>percent</small></div>
-      <div class="kpi" style:--c="var(--hue-3)"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : '—'}</strong><small>percent</small></div>
+      <div class="kpi"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
     </div>
     {#if !result}<p class="empty empty--small">Show a prediction to score it.</p>{/if}
   </section>
@@ -333,7 +333,7 @@
       'side vol acc pat';
     border: 1px solid var(--line);
     border-radius: var(--r-surface);
-    background: var(--surface);
+    background: var(--bg);
     overflow: hidden;
   }
 
@@ -395,7 +395,7 @@
     padding: 0.45rem 0.6rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-control);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--ink);
   }
 
@@ -456,7 +456,7 @@
   .td__legend {
     position: absolute;
     z-index: 500;
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-control);
     box-shadow: var(--shadow-1);
@@ -615,7 +615,6 @@
     gap: 0.2rem;
     padding: 0.7rem 0.3rem;
     border: 1px solid var(--line);
-    border-top: 3px solid var(--c);
     border-radius: var(--r-control);
     text-align: center;
   }
@@ -624,7 +623,6 @@
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
     font-weight: 600;
-    color: var(--c);
   }
 
   .kpi strong {
