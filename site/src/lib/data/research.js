@@ -1,5 +1,4 @@
 export const researchIntro = {
-  kicker: 'How movement becomes evidence',
   lede: 'The group is part of the Transportation Engineering division of the Department of Civil Engineering at Chulalongkorn University. We survey and model how people travel, and engineers and planners use the results.'
 };
 

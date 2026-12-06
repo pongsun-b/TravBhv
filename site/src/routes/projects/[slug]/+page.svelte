@@ -45,14 +45,14 @@
 <!-- 2. Maps: the national network, then the forecast dashboard around Bangkok -->
 <section class="section section--flush">
   <div class="wrap">
-    <SectionHead title="PER stations and road sections" meta="Interactive map" />
+    <SectionHead title="PER stations and road sections" />
     <RoadNetworkMap />
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Traffic dashboard" meta="Interactive map" />
+    <SectionHead title="Traffic dashboard" />
     <TrafficDashboard />
   </div>
 </section>
@@ -60,7 +60,7 @@
 <!-- 3. Time series -->
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Forecast against actual" meta="Time series" />
+    <SectionHead title="Forecast against actual" />
     <ForecastTabs />
   </div>
 </section>
