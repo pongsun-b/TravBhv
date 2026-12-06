@@ -1,0 +1,47 @@
+/* Leaflet additions and palette overrides, loaded right after Leaflet's own CSS (src/lib/leaflet.js).
+   Leaflet 1.9.4 draws its controls with alpha shadows, a touch border, 12 px text and a monospace
+   zoom font; these rules give them the site's solid colours, main font and 16 px minimum. */
+
+.leaflet-container { font: inherit; font-size: 1rem; line-height: 1.5; background: var(--bg); }
+.leaflet-container a { color: inherit; -webkit-tap-highlight-color: transparent; }
+/* The global canvas rule would squash Leaflet's canvas renderer, which overhangs its pane. */
+.leaflet-container canvas { max-width: none; }
+
+/* Basemaps: muted grey so the data carries the map, inverted in dark mode. The tiles are a real image. */
+.basemap-muted .leaflet-tile-pane { filter: grayscale(1) brightness(1.04) contrast(0.88); }
+[data-theme='dark'] .basemap-muted .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(0.9) contrast(0.85); }
+
+/* Zoom buttons: separate squares with the control outline, and no shadow or touch border. */
+.leaflet-bar, .leaflet-touch .leaflet-bar { display: grid; gap: 0.5rem; border: 0; border-radius: 0; box-shadow: none; }
+.leaflet-bar a, .leaflet-touch .leaflet-bar a {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: var(--bg); color: var(--text);
+}
+.leaflet-bar a, .leaflet-bar a:first-child, .leaflet-bar a:last-child,
+.leaflet-touch .leaflet-bar a:first-child, .leaflet-touch .leaflet-bar a:last-child {
+  border: 2px solid var(--text); border-radius: 4px;
+}
+.leaflet-control-zoom-in, .leaflet-control-zoom-out,
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out {
+  font: 600 1.25rem/1 var(--font); text-indent: 0;
+}
+.leaflet-bar a:hover, .leaflet-bar a:focus { background: var(--bg); color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  .leaflet-container .leaflet-bar a:hover { background: var(--hover-bg); border-color: var(--hover-bg); color: var(--hover-text); }
+}
+.leaflet-container .leaflet-bar a.leaflet-disabled { border-color: var(--text-2); background: var(--bg); color: var(--text-2); }
+
+/* Attribution: solid ground and secondary text at the 16 px minimum. The OpenStreetMap credit stays. */
+.leaflet-container .leaflet-control-attribution {
+  padding: 0.1rem 0.5rem; background: var(--bg); color: var(--text-2); font-size: 1rem; line-height: 1.5;
+}
+.leaflet-control-attribution a, .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus {
+  text-decoration: underline;
+}
+
+/* Tooltips are popovers: the panel colours and the one menu shadow, without the arrow. */
+.leaflet-tooltip {
+  padding: 0.35rem 0.65rem; border: 0; border-radius: 4px; background: var(--surface); color: var(--surface-text);
+  box-shadow: var(--menu-shadow); font-size: 1rem; line-height: 1.4;
+}
+.leaflet-tooltip-top::before, .leaflet-tooltip-bottom::before,
+.leaflet-tooltip-left::before, .leaflet-tooltip-right::before { display: none; }

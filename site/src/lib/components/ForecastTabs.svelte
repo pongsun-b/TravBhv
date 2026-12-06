@@ -1,6 +1,6 @@
 <script>
   /**
-   * Model forecasts against actual counts, one model per tab. The Combined tab
+   * Model forecasts against actual counts, one model at a time. The Combined view
    * opens only when both models cover the same festival, route and direction;
    * it compares daily error in percent, since the two models report on
    * different scales.
@@ -13,12 +13,15 @@
   /** @typedef {{ tf: Forecast, rf: Forecast }} ForecastPair  the Transformer and Random Forest forecasts for one festival, route and direction */
   /** @typedef {{ name: string, values: number[], kind: 'actual' | 'pred' | 'baseline', color: string }} ChartLine  one line drawn by ForecastChart */
 
+  /* Series colours: chart data, readable on both grounds. */
   const colors = {
-    actual: 'var(--ink)',
+    actual: 'var(--text)',
     transformer: 'var(--accent)',
-    randomForest: '#c8682a',
-    baseline: 'var(--muted)'
+    randomForest: 'var(--mode-car)',
+    baseline: 'var(--text-2)'
   };
+
+  const uid = $props.id();
 
   let festival = $state('songkran');
   let direction = $state('inbound');
@@ -31,6 +34,8 @@
   const rf = $derived(find('randomForest'));
   /* Same route as well, so a combined chart never mixes two different roads. */
   const both = $derived(tf && rf && tf.route === rf.route ? { tf, rf } : null);
+  /* Combined falls back to the Transformer when a filter change leaves only one model. */
+  const view = $derived(tab === 'combined' && !both ? 'transformer' : tab);
 
   /** @param {Forecast} f */
   const mape = (f) =>
@@ -71,206 +76,102 @@
   const where = $derived(`${festivalNames[festival]}, ${direction}`);
 </script>
 
-<div class="filters">
-  <label>
-    <span>Festival</span>
-    <select bind:value={festival}>
+<div class="ft__filters">
+  <div class="field">
+    <label for="{uid}-festival">Festival</label>
+    <select id="{uid}-festival" bind:value={festival}>
       <option value="songkran">Songkran</option>
       <option value="newYear">New Year</option>
     </select>
-  </label>
-  <label>
-    <span>Direction</span>
-    <select bind:value={direction}>
+  </div>
+  <div class="field">
+    <label for="{uid}-direction">Direction</label>
+    <select id="{uid}-direction" bind:value={direction}>
       <option value="inbound">Inbound</option>
       <option value="outbound">Outbound</option>
     </select>
-  </label>
+  </div>
 </div>
 
 {#snippet modelCard(/** @type {ModelKey} */ model, /** @type {Forecast | undefined} */ f)}
-  <article class="card">
-    <header class="card__head">
-      <h3><i class="dot" style:background={colors[model]}></i>{modelNames[model]}</h3>
-      {#if f}<span class="card__mape">MAPE {mape(f).toFixed(1)}%</span>{/if}
-    </header>
+  <article class="ft__card">
+    <h3>{modelNames[model]}</h3>
     {#if f}
+      <p class="meta tabular">MAPE {mape(f).toFixed(1)}%</p>
       <ForecastChart labels={f.labels} lines={linesFor(f)} unit={f.unit} height={260} caption={title(f)} />
-      <p class="src">{f.source}</p>
+      <p class="meta">{f.source}</p>
     {:else}
-      <p class="empty">No {modelNames[model]} forecast is published for {where}.</p>
+      <p class="hint">No {modelNames[model]} forecast is published for {where}.</p>
     {/if}
   </article>
 {/snippet}
 
-{#snippet combined()}
-  {#if both}
-    <article class="card card--wide">
-      <header class="card__head"><h3>Both models, same festival</h3></header>
-      <ForecastChart
-        labels={both.tf.labels.length === both.rf.labels.length ? both.tf.labels : both.rf.labels}
-        lines={errorLines(both)}
-        percent
-        height={260}
-        caption="Daily error of each model, {where}"
-      />
-    </article>
-  {:else}
-    <p class="hold">
-      <strong>Combined view.</strong> Shown once both models have a forecast for the same festival,
-      route and direction. For {where} there is {tf ? 'a Transformer' : rf ? 'a Random Forest' : 'no'}
-      forecast only{tf || rf ? '' : ' yet'}.
-    </p>
-  {/if}
+{#snippet combined(/** @type {ForecastPair} */ pair)}
+  <article class="ft__card">
+    <h3>Both models, same festival</h3>
+    <ForecastChart
+      labels={pair.tf.labels.length === pair.rf.labels.length ? pair.tf.labels : pair.rf.labels}
+      lines={errorLines(pair)}
+      percent
+      height={260}
+      caption="Daily error of each model, {where}"
+    />
+  </article>
 {/snippet}
 
-<div class="tabs" role="tablist" aria-label="Model">
-  <button type="button" role="tab" aria-selected={tab === 'transformer'} onclick={() => (tab = 'transformer')}>Transformer</button>
-  <button type="button" role="tab" aria-selected={tab === 'randomForest'} onclick={() => (tab = 'randomForest')}>Random Forest</button>
+<div class="seg ft__models" role="group" aria-label="Model">
+  <button type="button" aria-pressed={view === 'transformer'} onclick={() => (tab = 'transformer')}>Transformer</button>
+  <button type="button" aria-pressed={view === 'randomForest'} onclick={() => (tab = 'randomForest')}>Random Forest</button>
   <button
     type="button"
-    role="tab"
-    aria-selected={tab === 'combined'}
-    aria-disabled={!both}
-    title={both ? '' : 'Needs both models for the same festival'}
+    aria-pressed={view === 'combined'}
+    aria-disabled={both ? undefined : 'true'}
+    aria-describedby={both ? undefined : `${uid}-combined`}
     onclick={() => both && (tab = 'combined')}
   >Combined</button>
 </div>
-{#if tab === 'combined' && both}
-  {@render combined()}
-{:else if tab === 'randomForest'}
+{#if !both}
+  <p class="hint ft__hint" id="{uid}-combined">
+    Combined view: shown once both models have a forecast for the same festival, route and direction.
+  </p>
+{/if}
+
+{#if view === 'combined' && both}
+  {@render combined(both)}
+{:else if view === 'randomForest'}
   {@render modelCard('randomForest', rf)}
 {:else}
   {@render modelCard('transformer', tf)}
 {/if}
 
 <style>
-  .tabs {
+  .ft__filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem;
+    gap: 1rem 1.5rem;
   }
 
-  .tabs button {
-    font: inherit;
-    font-size: var(--fs-sm);
-    padding: 0.4rem 0.85rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    background: transparent;
-    color: var(--ink-2);
-    cursor: pointer;
+  .ft__filters .field {
+    flex: 0 1 14rem;
   }
 
-  .tabs button[aria-selected='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent-line);
-    color: var(--accent-ink);
-    font-weight: 500;
+  .ft__models {
+    margin-top: 1.5rem;
   }
 
-  .tabs {
-    margin-bottom: var(--space-md);
+  .ft__hint {
+    margin-top: 0.75rem;
   }
 
-  .tabs button[aria-disabled='true'] {
-    opacity: 0.55;
-    cursor: not-allowed;
+  .ft__card {
+    margin-top: 2rem;
   }
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    margin-bottom: var(--space-lg);
+  .ft__card > * + * {
+    margin-top: 1rem;
   }
 
-  .filters label {
-    display: grid;
-    gap: 0.3rem;
+  .ft__card > h3 + .meta {
+    margin-top: 0.25rem;
   }
-
-  .filters span {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .filters select {
-    font: inherit;
-    font-size: var(--fs-sm);
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-control);
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .card {
-    border: 1px solid var(--line);
-    border-radius: var(--r-surface);
-    background: var(--bg);
-    padding: var(--space-lg);
-  }
-
-  .card--wide {
-    margin-top: var(--space-lg);
-  }
-
-  .tabs + .card,
-  .tabs + .card--wide {
-    margin-top: 0;
-  }
-
-  .card__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-md);
-  }
-
-  .card__head h3 {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .dot {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-  }
-
-  .card__mape {
-    font-family: var(--font-mono);
-    font-size: var(--fs-caption);
-    color: var(--ink-2);
-  }
-
-  .src {
-    margin: var(--space-xs) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--muted);
-  }
-
-  .empty,
-  .hold {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-  }
-
-  .hold {
-    margin-top: var(--space-lg);
-    padding: var(--space-md) var(--space-lg);
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--r-surface);
-    max-width: var(--measure);
-  }
-
 </style>
