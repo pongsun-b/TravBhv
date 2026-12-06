@@ -139,14 +139,17 @@ node scripts/report.mjs         # rewrites reports/performance-accessibility.md
 
 `verify.mjs` uses Google Chrome when it is installed. Without Chrome, run
 `npx playwright install chromium` once and it uses Playwright's own Chromium instead. It exits with
-code 1 when any check fails.
+code 1 when any check fails, and also when an axe rule crashes, because a crashed rule checks
+nothing. On map pages it turns off Leaflet's tile blending during the axe pass, since that blend
+mode crashes axe's colour contrast rule.
 
 The same suite runs on every pull request, after the guard, the type check and the build
 (`.github/workflows/checks.yml`); the run keeps `verification.json` as a download.
 
-Last local run, on 5 December 2026: 17 pages, **0 accessibility violation nodes, 0 console errors,
-0 horizontal overflow at three widths, 0 broken internal links, 0 failed interaction checks**. The
-recorded numbers in `reports/performance-accessibility.md` come from an earlier run over 12 pages.
+Last local run, on 6 December 2026: 18 pages, **0 accessibility violation nodes, 0 crashed
+accessibility rules, 0 console errors, 0 horizontal overflow at three widths, 0 broken internal
+links, 0 failed interaction checks**. The recorded numbers in `reports/performance-accessibility.md`
+come from an earlier run over 12 pages.
 
 ## 8. Assumptions made, and things to confirm
 

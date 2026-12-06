@@ -23,6 +23,7 @@ const ROUTES = [
   '/about/',
   '/research/',
   '/projects/',
+  '/projects/holiday-highway-traffic/',
   '/publications/',
   '/people/',
   '/data/',
@@ -91,6 +92,12 @@ for (const route of ROUTES) {
   });
   await page.waitForTimeout(700);
 
+  /*
+   * Leaflet draws tiles with mix-blend-mode: plus-lighter, which makes axe's
+   * colour-contrast rule throw and skip the page. Plain blending is used for the
+   * check only; the site keeps Leaflet's style.
+   */
+  await page.addStyleTag({ content: '.leaflet-tile { mix-blend-mode: normal !important; }' });
   await page.addScriptTag({ content: axeSource });
   const axe = await page.evaluate(async () => {
     const r = await window.axe.run(document, {
@@ -104,7 +111,9 @@ for (const route of ROUTES) {
         help: v.help
       })),
       passes: r.passes.length,
-      incomplete: r.incomplete.length
+      incomplete: r.incomplete.length,
+      // A rule that throws lands in incomplete with an error and checks nothing.
+      ruleErrors: r.incomplete.filter((i) => i.error).map((i) => i.id)
     };
   });
 
@@ -126,7 +135,8 @@ for (const route of ROUTES) {
     violations: axe.violations,
     violationCount: axe.violations.reduce((n, v) => n + v.nodes, 0),
     passes: axe.passes,
-    incomplete: axe.incomplete
+    incomplete: axe.incomplete,
+    ruleErrors: axe.ruleErrors
   });
   report.console.push({ route, errors });
   report.performance.push({ route, ...perf, measuredLoadMs: loadMs });
@@ -150,7 +160,8 @@ for (const w of WIDTHS) {
         const r = el.getBoundingClientRect();
         if (r.width > widest && r.width > de.clientWidth + 1) {
           widest = Math.round(r.width);
-          culprit = el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '');
+          const cls = el.getAttribute('class');
+          culprit = el.tagName.toLowerCase() + (cls ? '.' + cls.split(' ')[0] : '');
         }
       }
       return { overflow, widest, culprit };
@@ -305,6 +316,7 @@ report.summary = {
   routes: ROUTES.length,
   a11yViolationNodes: worstA11y.reduce((n, a) => n + a.nodes, 0),
   a11yRoutesWithViolations: worstA11y.filter((a) => a.nodes > 0).length,
+  a11yRuleErrors: report.a11y.reduce((n, a) => n + a.ruleErrors.length, 0),
   consoleErrors: consoleErrors.length,
   responsiveOverflow: overflow.length,
   brokenInternalLinks: badLinks.length,
@@ -318,6 +330,8 @@ console.log('\n=== VERIFICATION SUMMARY ===');
 console.log(JSON.stringify(report.summary, null, 2));
 console.log('\nA11y violations by route:');
 for (const a of worstA11y) console.log('  ' + a.route.padEnd(16) + a.nodes + '  ' + a.ids.join(', '));
+console.log('\nA11y rules that crashed and checked nothing:');
+for (const a of report.a11y) if (a.ruleErrors.length) console.log('  ' + a.route.padEnd(16) + a.ruleErrors.join(', '));
 console.log('\nConsole errors:');
 for (const c of consoleErrors) console.log('  ' + c.route + ': ' + c.errors.join(' | '));
 console.log('\nResponsive overflow:');
@@ -331,7 +345,7 @@ for (const p of report.performance) console.log('  ' + p.route.padEnd(16) + p.tr
 
 // Performance is reported for reading, not judged. Everything else must be zero.
 const s = report.summary;
-const failed = s.a11yViolationNodes + s.consoleErrors + s.responsiveOverflow + s.brokenInternalLinks + s.interactionFailures;
+const failed = s.a11yViolationNodes + s.a11yRuleErrors + s.consoleErrors + s.responsiveOverflow + s.brokenInternalLinks + s.interactionFailures;
 if (failed) {
   console.log('\nVerification failed: see the sections above.');
   process.exitCode = 1;

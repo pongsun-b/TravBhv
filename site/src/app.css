@@ -466,3 +466,24 @@ hr {
   white-space: nowrap;
   border: 0;
 }
+
+/* -------------------------------------------------------------- maps */
+
+/* Leaflet basemaps: muted grey so the data carries the map, inverted in dark mode. */
+.basemap-muted .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.04) contrast(0.88);
+}
+
+[data-theme='dark'] .basemap-muted .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) brightness(0.9) contrast(0.85);
+}
+
+/* The global `canvas { max-width: 100% }` squashes Leaflet's canvas renderer, which overhangs its pane. */
+.leaflet-container canvas {
+  max-width: none;
+}
+
+.leaflet-container {
+  font-family: var(--font-body);
+  background: var(--surface-2);
+}
