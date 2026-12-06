@@ -4,7 +4,7 @@ export const featured = /** @satisfies {{ title: string, summary: string, link: 
   {
     title: 'Walk access to urban rail',
     summary:
-      'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
+      'Maps of the area within a 5, 10 and 15 minute walk of each rail station exit (isochrones). Walks follow the OpenStreetMap walking network at a typical 4.0 km/h. River and canal boat piers are an extra layer.',
     link: { label: 'Open the map data', href: 'data/' },
     image: 'media/walk-access-16x9.jpg',
     imageAlt:
@@ -13,8 +13,8 @@ export const featured = /** @satisfies {{ title: string, summary: string, link: 
   {
     title: 'Public Transport Accessibility Index (PTAI)',
     summary:
-      'A related lab project measuring demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts.',
-    link: { label: 'Enquire about PTAI', href: 'contact/' },
+      'A related project of the group. It measures demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts.',
+    link: { label: 'Ask about PTAI', href: 'contact/' },
     image: null
   },
   {

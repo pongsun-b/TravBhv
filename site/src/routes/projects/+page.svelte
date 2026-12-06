@@ -10,23 +10,23 @@
   <title>Projects · TBRG</title>
   <meta
     name="description"
-    content="Active and completed research at the Travel Behavior Research Group, from travel behavior surveys and mobile data analysis to planning tools for Bangkok and Thailand."
+    content="Current and completed research at the Travel Behavior Research Group: travel behavior surveys, mobile data analysis and planning tools for Bangkok and Thailand."
   />
 </svelte:head>
 
 <section class="wrap page-head">
   <p class="meta">Work in progress</p>
-  <h1>What the group is working on</h1>
+  <h1>Projects</h1>
   <p class="lede">
-    Work runs from travel behavior surveys and mobile data analysis to planning tools for Bangkok
-    and Thailand. Thesis topics below are listed with their researchers; current topics come from
-    the group's active students.
+    Our work covers travel behavior surveys, mobile data analysis and planning tools for Bangkok and
+    Thailand. Each thesis below is listed with its researcher; current topics belong to the group's
+    active students.
   </p>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Featured" />
+    <SectionHead title="Featured projects" />
     <div class="featured">
       {#each featured as item, i (item.title)}
         <article class="project" class:project--text={!item.image} use:reveal={i * 80}>

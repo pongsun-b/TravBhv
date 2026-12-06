@@ -9,25 +9,26 @@
     { value: accessMeta.stations, label: 'urban-rail stations' },
     { value: accessMeta.exits, label: 'mapped station exits' },
     { value: accessMeta.feeders, label: 'boat piers' },
-    { value: accessMeta.study.split(' plus ')[0], label: 'districts in the study area', wide: true }
+    { value: accessMeta.districts, label: 'Bangkok districts in the study area', wide: true }
   ];
 </script>
 
 <svelte:head>
-  <title>Walk access to urban rail · TBRG</title>
+  <title>Walk-access Map · TBRG</title>
   <meta
     name="description"
-    content="Interactive map of walk access to urban rail in Bangkok: 5, 10 and 15 minutes from a station exit at 3.6, 4.0 and 4.5 km/h, built on the OpenStreetMap walk graph."
+    content="Interactive map of the areas within a 5, 10 and 15 minute walk of an urban-rail station exit in Bangkok, at 3.6, 4.0 and 4.5 km/h, built from the OpenStreetMap walking network."
   />
 </svelte:head>
 
 <section class="wrap page-head">
   <p class="meta">Interactive map</p>
-  <h1>How far is the walk to urban rail?</h1>
+  <h1>Walk-access Map</h1>
   <p class="lede">
-    Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a
-    typical 4.0 km/h, with river and canal boat piers as an extra layer. Drag to pan, scroll to zoom,
-    and switch the walking speed to see how quickly reach shrinks.
+    This map shows the areas within a 5, 10 and 15 minute walk of an urban-rail station exit
+    (isochrones). Walks follow the OpenStreetMap walking network at a typical 4.0 km/h. River and
+    canal boat piers are an extra layer. Drag to move the map, scroll to zoom, and change the walking
+    speed to see how quickly reach shrinks.
   </p>
 </section>
 
@@ -52,15 +53,15 @@
       </div>
     </div>
     <p class="note">
-      OpenStreetMap last pulled {accessMeta.osmPulled}. Layers are {accessMeta.crs}. Study area:
-      {accessMeta.study}. Lines: {accessMeta.lines}.
+      OpenStreetMap data was last downloaded on {accessMeta.osmPulled}. Layers use the {accessMeta.crs}
+      coordinate system. Study area: {accessMeta.study}. Lines: {accessMeta.lines}.
     </p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="How it is built" action={{ label: 'The dataset', href: 'data/' }} />
+    <SectionHead title="How the map is built" action={{ label: 'Open the dataset', href: 'data/' }} />
     <dl class="method">
       {#each walkAccessMethod as item (item.term)}
         <div>
@@ -75,13 +76,13 @@
 <section class="section">
   <div class="wrap">
     <div class="related">
-      <h2>Related lab work</h2>
+      <h2>Related work by the group</h2>
       <p>{ptaNote}</p>
       <p class="note">
         Cite the map as: {dataset.citation}
       </p>
       <div class="related__actions">
-        <a class="btn btn--outline" href={resolve('data/')}>Download the layers</a>
+        <a class="btn btn--outline" href={resolve('data/')}>Download the data</a>
         <a class="btn btn--ghost" href={resolve('research/')}>Read the research</a>
       </div>
     </div>

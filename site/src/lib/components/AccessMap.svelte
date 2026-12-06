@@ -695,7 +695,7 @@
       <label class="toggle"><input type="checkbox" bind:checked={boat} /> Boat piers</label>
       <label class="toggle"><input type="checkbox" bind:checked={showRail} /> Rail lines</label>
       <label class="toggle"><input type="checkbox" bind:checked={showDistricts} /> Districts</label>
-      <label class="toggle"><input type="checkbox" bind:checked={showCatchments} /> Station catchments</label>
+      <label class="toggle"><input type="checkbox" bind:checked={showCatchments} /> Station walk areas</label>
     </div>
 
     <div class="tools">
@@ -708,7 +708,7 @@
       <button type="button" class="icon-btn" onclick={() => zoom(1.3)} aria-label="Zoom in">+</button>
       <button type="button" class="icon-btn" onclick={() => zoom(1 / 1.3)} aria-label="Zoom out">−</button>
       <button type="button" class="btn btn--outline btn--sm" onclick={resetView}>Reset</button>
-      <button type="button" class="btn btn--outline btn--sm" onclick={downloadPng}>Download PNG</button>
+      <button type="button" class="btn btn--outline btn--sm" onclick={downloadPng}>Download image (PNG)</button>
     </div>
   </div>
 

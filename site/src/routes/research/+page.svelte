@@ -5,7 +5,6 @@
   import {
     researchIntro,
     facultyInterests,
-    walkAccessFeature,
     walkAccessMethod,
     ptaNote
   } from '#lib/data/research.js';
@@ -17,20 +16,20 @@
   <title>Research · TBRG</title>
   <meta
     name="description"
-    content="How movement becomes evidence: travel behavior surveys and analysis, transportation engineering, planning, and first-mile walk access to urban rail in Bangkok."
+    content="Research overview of the Travel Behavior Research Group: transportation engineering, travel behavior surveys and analysis, transportation planning, and walk access to rail stations in Bangkok."
   />
 </svelte:head>
 
 <section class="wrap page-head">
   <p class="meta">{researchIntro.kicker}</p>
-  <h1>How movement becomes evidence</h1>
+  <h1>Research overview</h1>
   <p class="lede">{researchIntro.lede}</p>
 </section>
 
 <section class="section">
   <div class="wrap two-col">
     <div>
-      <h2>Lines of work</h2>
+      <h2>Research areas</h2>
       <ul class="lines">
         {#each labWork as line (line.id)}
           <li>
@@ -50,7 +49,7 @@
         decoding="async"
       />
       <figcaption>
-        Working vocabulary for the group. Not every project uses every method in the diagram.
+        The methods the group works with. Each project uses some of them.
       </figcaption>
     </figure>
   </div>
@@ -59,8 +58,8 @@
 <section class="section">
   <div class="wrap">
     <SectionHead
-      title="How the walk-access layers are built"
-      action={{ label: 'Open the map', href: 'access/' }}
+      title="How the walk-access map is built"
+      action={{ label: 'Open the walk-access map', href: 'access/' }}
     />
     <dl class="deflist">
       {#each walkAccessMethod as item (item.term)}
@@ -80,8 +79,8 @@
       <div>
         <h2>Faculty research</h2>
         <p>
-          From the department staff page for Asst. Prof. Pongsun Bunditsakulchai, the standing
-          research interests behind the group's teaching and supervision.
+          The research interests of Asst. Prof. Pongsun Bunditsakulchai, as listed on the
+          department staff page. They underlie the group's teaching and supervision.
         </p>
       </div>
       <ul class="interests">
@@ -101,7 +100,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Notes" action={{ label: 'All news and notes', href: 'news/' }} />
+    <SectionHead title="Articles" action={{ label: 'Read the articles', href: 'notes/' }} />
     <ol class="notes">
       {#each researchNotes as note (note.slug)}
         <li>

@@ -22,19 +22,19 @@
     { value: accessMeta.stations, label: 'urban-rail stations mapped' },
     { value: students.length, label: 'graduate researchers' },
     { value: pubTotal, label: 'papers and chapters' },
-    { value: '3.6 to 4.5', label: 'km/h walk speeds modelled' }
+    { value: '3.6 to 4.5', label: 'km/h walk speeds modeled' }
   ];
 
   const tools = /** @satisfies {{ title: string, body: string, href: import('$app/types').Path, cta: string }[]} */ ([
     {
       title: 'Walk access to urban rail',
-      body: 'Pan and zoom the isochrones, change the walking speed, and see how fast reach collapses beyond 15 minutes.',
+      body: 'Pan and zoom the map, change the walking speed, and see how quickly reach drops beyond 15 minutes.',
       href: 'access/',
-      cta: 'Open the access map'
+      cta: 'Open the walk-access map'
     },
     {
-      title: 'Mode-choice simulator',
-      body: 'Set distance, first-mile walk, weather and value of time, and watch the share move between rail, bus, motorcycle taxi, car and walking.',
+      title: 'Mode-choice Simulator',
+      body: "Set the trip distance, the walk to the station, the weather and the value of time. Then watch each mode's share of trips change: rail, bus, motorcycle taxi, car and walking.",
       href: 'simulator/',
       cta: 'Open the simulator'
     }
@@ -45,24 +45,24 @@
   <title>TBRG · Travel Behavior Research Group</title>
   <meta
     name="description"
-    content="TBRG studies how people move through Bangkok and what those choices mean for transport systems, planning, and policy."
+    content="TBRG studies how people in Bangkok choose to travel and what those choices mean for transport systems, planning and policy."
   />
 </svelte:head>
 
 <section class="hero">
   <div class="wrap">
     <p class="meta">{site.fullName} · Department of Civil Engineering, Chulalongkorn University</p>
-    <h1>Bangkok moves by a million small decisions.</h1>
+    <h1>Travel behavior research for Bangkok</h1>
 
     <div class="hero__split">
       <div class="hero__text">
         <p class="lede">
-          We study how people choose to travel, and what those choices mean for the city and the
-          systems that serve it.
+          We study how people choose to travel, and what those choices mean for the city and its
+          transport systems.
         </p>
         <div class="hero__actions">
           <a class="btn btn--primary" href={resolve('research/')}>Explore the research</a>
-          <a class="btn btn--outline" href={resolve('access/')}>Open the access map</a>
+          <a class="btn btn--outline" href={resolve('access/')}>Open the walk-access map</a>
         </div>
       </div>
 
@@ -77,8 +77,8 @@
           decoding="async"
         />
         <figcaption>
-          Walk access to urban rail at 4.0 km/h: 5, 10 and 15 minutes from a station exit.
-          <a href={resolve('access/')}>Open the interactive version</a>.
+          Areas within a 5, 10 and 15 minute walk of a rail station exit, at 4.0 km/h.
+          <a href={resolve('access/')}>Open the walk-access map</a>.
         </figcaption>
       </figure>
       {/if}
@@ -101,7 +101,7 @@
 
 <section class="section section--flush">
   <div class="wrap">
-    <SectionHead title="Lines of work" action={{ label: 'All research', href: 'research/' }} />
+    <SectionHead title="Research areas" action={{ label: 'All research', href: 'research/' }} />
     <div class="pillars">
       {#each labWork as pillar, i (pillar.id)}
         <article class="pillar" use:reveal={i * 70}>
@@ -121,7 +121,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Two things you can move yourself" />
+    <SectionHead title="Two tools to try" />
     <div class="tools">
       {#each tools as tool, i (tool.href)}
         <article class="tool" use:reveal={i * 90}>
@@ -153,7 +153,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="People" action={{ label: 'Full directory', href: 'people/' }} />
+    <SectionHead title="People" action={{ label: 'All people', href: 'people/' }} />
     <div class="people">
       <article class="person" use:reveal>
         <img
@@ -174,9 +174,9 @@
       </article>
       <div class="people__note">
         <p>
-          Eight current graduate researchers and six completed theses sit behind the work on this
-          site, from mobile-data origin-destination estimation to bus service quality and flood
-          exposure on the transit network.
+          The work on this site comes from eight current graduate researchers and six completed
+          theses. Their topics include trip origins and destinations estimated from mobile data, bus
+          service quality, and flood exposure on the transit network.
         </p>
         <a class="btn btn--outline" href={resolve('people/')}>Meet the group</a>
       </div>
@@ -186,7 +186,7 @@
 
 <section class="section">
   <div class="wrap">
-    <SectionHead title="News and notes" action={{ label: 'All news', href: 'news/' }} />
+    <SectionHead title="Articles" action={{ label: 'Read the articles', href: 'notes/' }} />
     <ol class="news">
       {#each notes as note, i (note.title)}
         <li use:reveal={i * 70}>

@@ -9,12 +9,12 @@
 
 <section class="wrap err">
   <p class="meta">Error {page.status}</p>
-  <h1>That page is not on the network.</h1>
+  <h1>Page not found</h1>
   <p class="lede">
     {page.error?.message ?? 'The link may be out of date, or the page may have moved.'}
   </p>
   <div class="err__actions">
-    <a class="btn btn--primary" href={resolve('/')}>Back to the home page</a>
+    <a class="btn btn--primary" href={resolve('/')}>Go to the home page</a>
     <a class="btn btn--outline" href={resolve('publications/')}>Browse publications</a>
   </div>
 </section>
