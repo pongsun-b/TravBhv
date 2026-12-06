@@ -1,12 +1,18 @@
 <script>
   /**
-   * Node-and-line tree that follows the reader's focus. At rest the root is the
-   * one large node and everything else is small and faded. Clicking a node makes
-   * it the focus: it grows, the row it links to grows a step and comes clear, the
+   * Model accuracy in two views of the same data, Tree first; the choice is not stored.
+   *
+   * Tree: a node-and-line tree that follows the reader's focus. At rest the root is
+   * the one large node and everything else is a small disc. Clicking a node makes it
+   * the focus: it grows, the row it links to grows a step and shows its values, the
    * links into that row turn solid, and the nodes behind it shrink and step left.
-   * Rows further on stay small and faded until they are focused in turn.
+   * Branches that are not open shrink to grey dots. States differ by size and colour
+   * only, and all text is drawn at 16 px without scaling; on a narrow page the tree
+   * scrolls sideways in its own box.
+   *
+   * Table: each model's measures as bars on a 0 to 25% scale.
    */
-  import { Tween } from 'svelte/motion';
+  import { Tween, prefersReducedMotion } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
 
   /** @typedef {import('#lib/data/holiday-traffic.js').AccuracyNode} AccuracyNode */
@@ -15,16 +21,24 @@
    *   a data node with its place in the tree; id is the path of child indexes, such as '0.1.0'
    */
   /** @typedef {{ from: TreeNode, to: TreeNode }} Link */
+  /** @typedef {'focus' | 'next' | 'behind' | 'rest' | 'aside'} Role */
 
   /** @type {{ tree: AccuracyNode, unit?: string }} */
   let { tree, unit = '%' } = $props();
 
-  const ROW = 78; // a leaf row inside the open branch
+  let view = $state(/** @type {'tree' | 'table'} */ ('tree'));
+
+  const ROW = 84; // a leaf row inside the open branch
+  const EDGE = 72; // between a leaf of the open branch and a leaf outside it
   const SQUEEZE = 30; // a leaf row in a branch that is not open
-  const COL = 190;
+  const COL = 180;
   const STEP_BACK = 36; // how far nodes behind the focus retreat to the left
-  const PAD = { t: 44, l: 72 };
-  const SCALE = { focus: 1.75, next: 1.25, behind: 0.7, rest: 0.72, aside: 0.5 };
+  /* The left pad keeps the root's label inside the picture when the root steps back. */
+  const PAD = { t: 48, b: 64, l: 100, r: 100 };
+  /** @type {Record<Role, number>} ball radius in pixels for each role */
+  const RADIUS = { focus: 32, next: 26, behind: 14, rest: 14, aside: 8 };
+  /* A ball shows its value once it is large enough to hold 16 px text. */
+  const TEXT_MIN_R = 22;
 
   /* Structure only: ids, depths, parents and links. Positions come from place(). */
   /** @param {AccuracyNode} root */
@@ -54,8 +68,8 @@
 
   const shape = $derived(build(tree));
   const maxDepth = $derived(Math.max(...shape.nodes.map((n) => n.depth)));
-  const height = $derived(PAD.t * 2 + (shape.leaves - 1) * ROW);
-  const width = $derived(PAD.l + maxDepth * COL + 170);
+  const height = $derived(PAD.t + PAD.b + (shape.leaves - 1) * ROW);
+  const width = $derived(PAD.l + maxDepth * COL + PAD.r);
 
   // Cast the initial value: an annotated null would narrow to null in the $derived below.
   let focusId = $state(/** @type {string | null} */ (null));
@@ -83,6 +97,18 @@
     return ids;
   });
 
+  /**
+   * @param {TreeNode} n
+   * @returns {Role}
+   */
+  function role(n) {
+    if (n.id === lead.id) return 'focus';
+    if (focus && n.parent?.id === focus.id) return 'next';
+    if (ancestors.has(n.id)) return 'behind';
+    if (focus && !branch.has(n.id)) return 'aside';
+    return 'rest';
+  }
+
   /*
    * Positions for the current focus. Columns never move, so a node keeps its x
    * when it is focused; only the nodes behind it step back to the left. Leaves
@@ -105,8 +131,11 @@
         pos.set(n.id, { y: (first + last) / 2 });
         return;
       }
-      // Full spacing only between two leaves of the open branch.
-      if (prev) y += branch.has(prev.id) && branch.has(n.id) ? ROW : SQUEEZE;
+      // Full spacing between two leaves of the open branch, room for a caption at its edges.
+      if (prev) {
+        const inside = Number(branch.has(prev.id)) + Number(branch.has(n.id));
+        y += inside === 2 ? ROW : inside === 1 ? EDGE : SQUEEZE;
+      }
       pos.set(n.id, { y });
       prev = n;
     };
@@ -116,12 +145,12 @@
     const top = Math.min(...ys);
     const bottom = Math.max(...ys);
     const want = height / 2 - /** @type {{ y: number }} */ (pos.get(lead.id)).y;
-    const shift = Math.min(Math.max(want, PAD.t - top), height - PAD.t - bottom);
+    const shift = Math.min(Math.max(want, PAD.t - top), height - PAD.b - bottom);
 
     const out = [];
     for (const n of shape.nodes) {
       const x = PAD.l + n.depth * COL - (ancestors.has(n.id) ? STEP_BACK : 0);
-      out.push(x, /** @type {{ y: number }} */ (pos.get(n.id)).y + shift);
+      out.push(x, /** @type {{ y: number }} */ (pos.get(n.id)).y + shift, RADIUS[role(n)]);
     }
     return out;
   }
@@ -143,32 +172,27 @@
       } else ys.set(n.id, PAD.t + row++ * ROW);
     };
     walk(shape.nodes[0]);
-    for (const n of shape.nodes) out.push(PAD.l + n.depth * COL, /** @type {number} */ (ys.get(n.id)));
+    for (const n of shape.nodes) out.push(PAD.l + n.depth * COL, /** @type {number} */ (ys.get(n.id)), RADIUS[role(n)]);
     return out;
   }
 
-  const xy = new Tween(rest(), { duration: 560, easing: cubicOut });
+  /* x, y and radius of every node, moved together; no move takes longer than 300 ms. */
+  const xyr = new Tween(rest(), { duration: 300, easing: cubicOut });
   $effect(() => {
     const next = focus ? place() : rest();
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    xy.set(next, still ? { duration: 0 } : undefined);
+    xyr.set(next, prefersReducedMotion.current ? { duration: 0 } : undefined);
   });
 
   const index = $derived(new Map(shape.nodes.map((n, i) => [n.id, i])));
   // index holds every node in shape, so the lookups cast away undefined.
   /** @param {TreeNode} n */
-  const nx = (n) => xy.current[/** @type {number} */ (index.get(n.id)) * 2];
+  const at = (n) => /** @type {number} */ (index.get(n.id)) * 3;
   /** @param {TreeNode} n */
-  const ny = (n) => xy.current[/** @type {number} */ (index.get(n.id)) * 2 + 1];
-
+  const nx = (n) => xyr.current[at(n)];
   /** @param {TreeNode} n */
-  function role(n) {
-    if (n.id === lead.id) return 'focus';
-    if (focus && n.parent?.id === focus.id) return 'next';
-    if (ancestors.has(n.id)) return 'behind';
-    if (focus && !branch.has(n.id)) return 'aside';
-    return 'rest';
-  }
+  const ny = (n) => xyr.current[at(n) + 1];
+  /** @param {TreeNode} n */
+  const nr = (n) => xyr.current[at(n) + 2];
 
   /** @param {Link} l */
   function linkRole(l) {
@@ -221,300 +245,329 @@
       pick(n);
     }
   };
+
+  /* ------------------------------------------------------------ table view */
+
+  /** @typedef {{ label: string, value: number, depth: number }} BarRow */
+  const SCALE_MAX = 25; // percent at the full bar width
+
+  /**
+   * @param {AccuracyNode[]} nodes
+   * @param {number} depth
+   * @returns {BarRow[]}
+   */
+  function rows(nodes, depth) {
+    return nodes.flatMap((n) => [
+      ...(typeof n.value === 'number' ? [{ label: n.label, value: n.value, depth }] : []),
+      ...rows(n.children ?? [], depth + 1)
+    ]);
+  }
+
+  /* One group per model and test year: "Transformer, test 2023". */
+  const groups = $derived(
+    (tree.children ?? []).map((g) => ({
+      title: g.note ? `${g.label}, ${g.note.charAt(0).toLowerCase()}${g.note.slice(1)}` : g.label,
+      rows: rows(g.children ?? [], 0)
+    }))
+  );
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="tree-scroll" role="region" aria-label="Model accuracy breakdown" tabindex="0">
-  <svg viewBox="0 0 {width} {height}" style:min-width="{width * 0.85}px">
-    {#each shape.links as l (l.to.id)}
-      <path class="link link--{linkRole(l)}" d={linkPath(l)} />
-    {/each}
-
-    {#each shape.nodes as n (n.id)}
-      {@const r = role(n)}
-      <!--
-        The name lists the words the node shows in DOM order: the caption, then the
-        ball. The caption sits below the ball, so putting it first draws the same
-        picture. The spaces draw nothing; they keep the words apart in the text.
-      -->
-      <g
-        class="node node--{kind(n)} is-{r}"
-        transform="translate({nx(n)},{ny(n)})"
-        role="button"
-        tabindex="0"
-        aria-pressed={n.id === focusId}
-        aria-label="{n.label}{n.note ? `, ${n.note}` : ''}: {inside(n)}{typeof n.value === 'number' ? unit : ''}"
-        onclick={() => pick(n)}
-        onkeydown={(e) => onKey(e, n)}
-      >
-        <g class="caption" style:--dy="{20 * SCALE[r] + 16}px">
-          <text class="label" text-anchor="middle">{n.label}</text>{' '}
-          {#if n.note}<text class="note" y="14" text-anchor="middle">{n.note}</text>{/if}
-        </g>{' '}
-        <g class="ball" style:--s={SCALE[r]}>
-          <circle r="20" />
-          <text class="ball__text" text-anchor="middle" dominant-baseline="central">{inside(n)}</text>
-        </g>
-      </g>
-    {/each}
-  </svg>
+<div class="seg acc__views">
+  <button type="button" aria-pressed={view === 'tree'} onclick={() => (view = 'tree')}>Tree</button>
+  <button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>
 </div>
 
-<p class="trail" aria-live="polite">
-  {#if focus}
-    {#each trail as n, i (n.id)}
-      {#if i}<span class="trail__sep">→</span>{/if}
-      <span class:trail__end={i === trail.length - 1}>
-        {n.label}{n.note ? ` (${n.note})` : ''}{typeof n.value === 'number' ? ` ${n.value.toFixed(2)}${unit}` : ''}
-      </span>
-    {/each}
-  {:else}
-    Click a node to open its branch. Click it again to step back.
-  {/if}
-</p>
+{#if view === 'tree'}
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="tree-scroll" role="region" aria-label="Model accuracy breakdown" tabindex="0">
+    <svg {width} {height} viewBox="0 0 {width} {height}">
+      {#each shape.links as l (l.to.id)}
+        <path class="link link--{linkRole(l)}" d={linkPath(l)} />
+      {/each}
 
-<ul class="key" aria-label="Color key">
-  <li><i class="k k--good"></i>Under 10%</li>
-  <li><i class="k k--mid"></i>10 to 20%</li>
-  <li><i class="k k--high"></i>20% and over</li>
-</ul>
+      {#each shape.nodes as n (n.id)}
+        {@const r = nr(n)}
+        <!--
+          The name lists the words the node shows in DOM order: the caption, then the
+          ball. The caption sits below the ball, so putting it first draws the same
+          picture. The spaces draw nothing; they keep the words apart in the text.
+        -->
+        <g
+          class="node node--{kind(n)} is-{role(n)}"
+          transform="translate({nx(n)},{ny(n)})"
+          role="button"
+          tabindex="0"
+          aria-pressed={n.id === focusId}
+          aria-label="{n.label}{n.note ? `, ${n.note}` : ''}: {inside(n)}{typeof n.value === 'number' ? unit : ''}"
+          onclick={() => pick(n)}
+          onkeydown={(e) => onKey(e, n)}
+        >
+          <g class="caption">
+            <text class="label" y={r + 18} text-anchor="middle">{n.label}</text>{' '}
+            {#if n.note}<text class="note" y={r + 38} text-anchor="middle">{n.note}</text>{/if}
+          </g>{' '}
+          <circle class="ring" r={r + 5} />
+          <circle class="ball" {r} />
+          {#if r >= TEXT_MIN_R}
+            <text class="ball__text" text-anchor="middle" dominant-baseline="central">{inside(n)}</text>
+          {/if}
+        </g>
+      {/each}
+    </svg>
+  </div>
+
+  <p class="trail" aria-live="polite">
+    {#if focus}
+      {#each trail as n, i (n.id)}
+        {#if i}{', '}{/if}<span class:trail__end={i === trail.length - 1}
+          >{n.label}{n.note ? ` (${n.note})` : ''}{typeof n.value === 'number' ? ` ${n.value.toFixed(2)}${unit}` : ''}</span
+        >
+      {/each}
+    {:else}
+      Click a node to open its branch. Click it again to step back.
+    {/if}
+  </p>
+
+  <ul class="key" aria-label="Color key">
+    <li><span class="k k--good"></span>Under 10%</li>
+    <li><span class="k k--mid"></span>10 to 20%</li>
+    <li><span class="k k--high"></span>20% and over</li>
+  </ul>
+{:else}
+  <div class="acc-table">
+    {#each groups as g, gi (gi)}
+      <div class="acc-group">
+        <h4>{g.title}</h4>
+        <ul>
+          {#each g.rows as row, ri (ri)}
+            <li class:child={row.depth > 0}>
+              <span class="acc-row__label">{row.label}</span>
+              <span class="acc-row__bar" aria-hidden="true">
+                <span style:width="{(Math.min(row.value, SCALE_MAX) / SCALE_MAX) * 100}%"></span>
+              </span>
+              <span class="acc-row__value">{row.value.toFixed(2)}{unit}</span>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/each}
+  </div>
+{/if}
 
 <style>
   .tree-scroll {
+    margin-top: 1.5rem;
     overflow-x: auto;
   }
 
+  /* Drawn at its own size, so the text stays at 16 px; the box scrolls when the page is narrower. */
   svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    overflow: visible;
+    max-width: none;
   }
 
   /* ----- links ----- */
 
   .link {
     fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1.4;
+    stroke: var(--text-2);
+    stroke-width: 1.5;
     stroke-dasharray: 4 5;
-    opacity: 0.55;
-    transition:
-      stroke 0.3s,
-      stroke-width 0.3s,
-      opacity 0.3s;
+  }
+
+  .link--aside {
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
   }
 
   .link--trail {
-    stroke: var(--muted);
+    stroke-width: 2;
     stroke-dasharray: none;
-    opacity: 0.8;
   }
 
   .link--open {
     stroke: var(--accent);
-    stroke-width: 3.2;
+    stroke-width: 3;
     stroke-dasharray: none;
-    opacity: 1;
   }
 
-  /* ----- nodes ----- */
+  /* ----- nodes: one solid fill per kind; faded states are smaller and grey ----- */
 
+  /* Chrome outlines a clicked SVG group as well; the ring below marks keyboard focus instead. */
   .node {
     cursor: pointer;
     outline: none;
-    transition: opacity 0.3s;
   }
 
-  .ball {
-    transform: scale(var(--s));
-    transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
-  }
-
-  .caption {
-    transform: translateY(var(--dy));
-    transition:
-      transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1),
-      opacity 0.3s;
-  }
-
-  .is-rest,
-  .is-behind {
-    opacity: 0.38;
-  }
-
-  .is-behind {
-    opacity: 0.6;
-  }
-
-  /* Branches that are not open shrink and fade, labels and all. */
-  .is-aside {
-    opacity: 0.28;
-  }
-
-  .is-aside .caption {
-    opacity: 0;
-  }
-
-  .link--aside {
-    opacity: 0.3;
-  }
-
-  /* Faded nodes come clear when the pointer or keyboard reaches them. */
-  .node:hover,
-  .node:focus-visible,
-  .node:hover .caption,
-  .node:focus-visible .caption {
-    opacity: 1;
-  }
-
-  .is-rest .caption {
-    opacity: 0.85;
-  }
-
-  .node circle {
-    stroke-width: 1.5;
-  }
-
-  .is-focus circle {
-    stroke-width: 2.5;
-  }
-
-  .node:focus-visible circle {
-    stroke: var(--accent);
+  /* The focus outline, drawn as a ring because an outline on an SVG group is not reliable. */
+  .ring {
+    display: none;
+    fill: none;
+    stroke: var(--focus);
     stroke-width: 3;
   }
 
-  .node--root circle {
-    fill: var(--ink);
-    stroke: var(--ink);
+  .node:focus-visible .ring {
+    display: inline;
+  }
+
+  .node--root .ball {
+    fill: var(--text);
+  }
+
+  .node--group .ball {
+    fill: var(--accent);
+  }
+
+  /* Accuracy bands: chart data colours, the same in both themes. */
+  .node--good .ball,
+  .k--good {
+    fill: #22a55b;
+    background: #22a55b;
+  }
+
+  .node--mid .ball,
+  .k--mid {
+    fill: #f2c14e;
+    background: #f2c14e;
+  }
+
+  .node--high .ball,
+  .k--high {
+    fill: #c8443a;
+    background: #c8443a;
+  }
+
+  .is-aside .ball {
+    fill: var(--text-2);
+  }
+
+  .ball__text {
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    fill: #23262b;
   }
 
   .node--root .ball__text {
     fill: var(--bg);
   }
 
-  .node--group circle {
-    fill: var(--accent-soft);
-    stroke: var(--accent-line);
-  }
-
   .node--group .ball__text {
-    fill: var(--accent-ink);
-  }
-
-  .node--good circle {
-    fill: #e2efe9;
-    stroke: #7fb39b;
-  }
-
-  .node--mid circle {
-    fill: #fbf0d4;
-    stroke: #d9b24f;
-  }
-
-  .node--high circle {
-    fill: #f9e0dd;
-    stroke: #d9776c;
-  }
-
-  .node--good .ball__text {
-    fill: #235444;
-  }
-
-  .node--mid .ball__text {
-    fill: #7a5a10;
+    fill: var(--accent-text);
   }
 
   .node--high .ball__text {
-    fill: #8f2b22;
+    fill: #ffffff;
   }
 
-  .ball__text {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
+  .label,
+  .note {
+    font-size: 16px;
   }
 
   .label {
-    font-size: 13px;
-    fill: var(--ink);
+    fill: var(--text);
   }
 
   .is-focus .label {
     font-weight: 600;
   }
 
+  .is-rest .label,
+  .is-behind .label,
   .note {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    fill: var(--muted);
+    fill: var(--text-2);
+  }
+
+  /* Branches that are not open drop their captions until the pointer or keyboard reaches them. */
+  .is-aside .caption {
+    visibility: hidden;
+  }
+
+  .node:focus-visible .caption {
+    visibility: visible;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .node:hover .caption {
+      visibility: visible;
+    }
   }
 
   /* ----- trail and key ----- */
 
   .trail {
     min-height: 1.6rem;
-    margin: var(--space-md) 0 0;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-  }
-
-  .trail__sep {
-    margin: 0 0.4rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-2);
   }
 
   .trail__end {
-    color: var(--ink);
-    font-weight: 500;
+    color: var(--text);
+    font-weight: 600;
   }
 
   .key {
-    list-style: none;
-    margin: var(--space-sm) 0 0;
-    padding: 0;
     display: flex;
-    gap: var(--space-lg);
     flex-wrap: wrap;
-    font-size: var(--fs-caption);
-    color: var(--muted);
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .key li {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .k {
-    width: 0.8rem;
-    height: 0.8rem;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
     border-radius: 50%;
-    border: 1px solid;
   }
 
-  .k--good {
-    background: #e2efe9;
-    border-color: #7fb39b;
+  /* ----- table view ----- */
+
+  .acc-table {
+    display: grid;
+    gap: 2rem;
+    max-width: 40rem;
+    margin-top: 1.5rem;
   }
 
-  .k--mid {
-    background: #fbf0d4;
-    border-color: #d9b24f;
+  .acc-group ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
   }
 
-  .k--high {
-    background: #f9e0dd;
-    border-color: #d9776c;
+  .acc-group li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ball,
-    .caption,
-    .link,
-    .node {
-      transition: none;
-    }
+  .acc-group li.child .acc-row__label {
+    padding-left: 1rem;
+  }
+
+  .acc-row__bar span {
+    display: block;
+    height: 1rem;
+    background: var(--accent);
+  }
+
+  .acc-row__value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 </style>
