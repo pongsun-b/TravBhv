@@ -121,6 +121,16 @@ main { flex: 1 0 auto; container-type: inline-size; }
 .items .meta { margin-top: 0.3rem; }
 .items .meta + p, .items p + p { margin-top: 0.5rem; }
 
+/* Research areas (WorkList) and the parts of a project: two columns on a wide page, or one with --stack. */
+.work { display: grid; gap: 2rem 3.5rem; }
+.work h3 { margin-bottom: 0.4rem; }
+.work.work--stack { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 48rem) {
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.portrait { flex: none; width: 7.5rem; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.back-link { margin-top: 3rem; font-weight: 600; }
+
 /* ---------- tables: rows are ruled ---------- */
 .data-table, .prose table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .data-table caption { padding-bottom: 0.6rem; text-align: left; font-size: 1rem; line-height: 1.5; color: var(--text-2); }
@@ -210,14 +220,6 @@ output { font-weight: 600; font-variant-numeric: tabular-nums; }
 .m-walk { background: var(--mode-walk); }
 /* The mode colours are the same in both themes; this label colour reaches 4.5:1 on all five. */
 .pct-label { font-size: 0.7rem; color: #141518; }
-
-/* ---------- maps; PR 4 moves this block to src/lib/leaflet.css ---------- */
-/* Leaflet basemaps: muted grey so the data carries the map, inverted in dark mode. */
-.basemap-muted .leaflet-tile-pane { filter: grayscale(1) brightness(1.04) contrast(0.88); }
-[data-theme='dark'] .basemap-muted .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(0.9) contrast(0.85); }
-/* The global canvas rule would squash Leaflet's canvas renderer, which overhangs its pane. */
-.leaflet-container canvas { max-width: none; }
-.leaflet-container { font-family: var(--font); background: var(--bg); }
 
 /* ---------- wider content columns ---------- */
 @container (min-width: 48rem) {

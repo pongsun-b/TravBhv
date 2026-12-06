@@ -9,7 +9,7 @@
    */
   import { onMount } from 'svelte';
   import { asset } from '$app/paths';
-  import { loadLeaflet, addBasemap, THAILAND } from '#lib/leaflet.js';
+  import { loadLeaflet, addBasemap, tooltipText, cssColor, onThemeChange, flight, THAILAND } from '#lib/leaflet.js';
   import { onlineBands, volumeBands, roadClasses, sectionYears } from '#lib/data/holiday-traffic.js';
 
   /** @typedef {import('#lib/data/holiday-traffic.js').OnlineBand} OnlineBand */
@@ -33,6 +33,7 @@
 
   const NO_DATA = { label: 'No data', color: '#8a8f8c' };
   const volumeBreaks = [5000, 20000, 60000, 120000];
+  const uid = $props.id();
 
   let year = $state('all');
   let direction = $state('both'); // both | in | out
@@ -110,36 +111,6 @@
   /** @param {number} v kilometres */
   const km = (v) => `${Math.floor(v)}+${String(Math.round((v % 1) * 1000)).padStart(3, '0')}`;
 
-  /*
-   * Group buttons put white text on hsl(hue 55% l). A hue keeps l = 45% when that
-   * gives 4.5:1 against white (WCAG AA for small text). Yellows, oranges, greens
-   * and light blues fall short there, so they step darker half a point at a time until they
-   * reach it. Channels are rounded to 8 bits, as the browser paints them.
-   */
-  /**
-   * @param {number} h hue in degrees
-   * @returns {string} lightness as a CSS percentage
-   */
-  function groupLightness(h) {
-    /** @param {number} v an sRGB channel from 0 to 1 */
-    const lin = (v) => {
-      const c = Math.round(v * 255) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    };
-    let l = 45;
-    for (; l > 0; l -= 0.5) {
-      const a = 0.55 * Math.min(l / 100, 1 - l / 100);
-      /** @param {number} n */
-      const channel = (n) => {
-        const k = (n + h / 30) % 12;
-        return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-      };
-      const lum = 0.2126 * lin(channel(0)) + 0.7152 * lin(channel(8)) + 0.0722 * lin(channel(4));
-      if (1.05 / (lum + 0.05) >= 4.5) break;
-    }
-    return `${l}%`;
-  }
-
   /* ---------------------------------------------------------------- map ---- */
 
   let el = $state(/** @type {HTMLElement | null} */ (null));
@@ -162,8 +133,21 @@
   /** @type {import('leaflet').GeoJSON | null} */
   let pickLayer;
 
+  /*
+   * The canvas renderer cannot read CSS variables: the pick line and the station rings
+   * take the resolved colours, and take them again when the theme changes.
+   */
+  const pickStyle = () => ({ color: cssColor('--text'), weight: 7 });
+  const ringColor = () => cssColor('--map-point-ring');
+  function recolor() {
+    pickLayer?.setStyle(pickStyle());
+    const color = ringColor();
+    stationLayer?.eachLayer((m) => /** @type {import('leaflet').CircleMarker} */ (m).setStyle({ color }));
+  }
+
   onMount(() => {
     let cancelled = false;
+    const stopWatching = onThemeChange(recolor);
     Promise.all([
       loadLeaflet(),
       fetch(asset('geo/holiday/per-stations.geojson')).then((r) => r.json()),
@@ -183,6 +167,7 @@
       .catch(() => (status = 'error'));
     return () => {
       cancelled = true;
+      stopWatching();
       map?.remove();
     };
   });
@@ -198,9 +183,9 @@
       /** @type {SectionCollection} */ ({ type: 'FeatureCollection', features: feats }),
       /** @type {SectionLayerOptions} */ ({
         renderer,
-        style: (/** @type {SectionFeature} */ f) => ({ color: classOf(f.properties).color, weight: f.properties.cls === 1 ? 2.6 : 1.6, opacity: 0.85 }),
+        style: (/** @type {SectionFeature} */ f) => ({ color: classOf(f.properties).color, weight: f.properties.cls === 1 ? 2.6 : 1.6 }),
         onEachFeature: (f, layer) =>
-          layer.bindTooltip(`Route ${f.properties.route} · ${f.properties.name}`, { sticky: true })
+          layer.bindTooltip(tooltipText(`Route ${f.properties.route} · ${f.properties.name}`), { sticky: true })
       })
     ).addTo(map);
   });
@@ -218,11 +203,11 @@
         renderer,
         style: (/** @type {SectionFeature} */ f) => {
           const v = f.properties.volume;
-          return { color: volumeColor(v), weight: 2 + Math.min(6, v / 20000), opacity: 0.9 };
+          return { color: volumeColor(v), weight: 2 + Math.min(6, v / 20000) };
         },
         onEachFeature: (f, layer) =>
           layer.bindTooltip(
-            `Route ${f.properties.route} · ${f.properties.volume.toLocaleString('en-US')} veh/day`,
+            tooltipText(`Route ${f.properties.route} · ${f.properties.volume.toLocaleString('en-US')} veh/day`),
             { sticky: true }
           )
       })
@@ -236,6 +221,7 @@
     stationLayer?.remove();
     stationLayer = null;
     if (!showStations) return;
+    const ring = ringColor();
     stationLayer = L.layerGroup(
       rows.map(({ f, pct }) => {
         const [lon, lat] = f.geometry.coordinates;
@@ -243,11 +229,12 @@
           renderer,
           radius: 5,
           weight: 1.2,
-          color: '#fff',
+          color: ring,
           fillColor: bandOf(pct).color,
-          fillOpacity: 0.95
+          // Leaflet's default fill is see-through; the stations are solid.
+          fillOpacity: 1
         }).bindTooltip(
-          `${f.properties.id} · Route ${f.properties.route} · ${pct == null ? 'no data' : pct.toFixed(1) + '% online'}`
+          tooltipText(`${f.properties.id} · Route ${f.properties.route} · ${pct == null ? 'no data' : pct.toFixed(1) + '% online'}`)
         );
       })
     ).addTo(map);
@@ -260,25 +247,25 @@
     picked = null;
     roadNo = 'all';
     if (g === 'all') {
-      map.flyToBounds(THAILAND, { duration: 0.6 });
+      map.flyToBounds(THAILAND, flight());
       return;
     }
     // status is 'ready' only after stationFc is set.
     /** @type {import('leaflet').LatLngTuple[]} */
     const pts = /** @type {StationCollection} */ (stationFc).features.filter((f) => f.properties.group === g).map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]);
-    if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.25), { duration: 0.6, maxZoom: 11 });
+    if (pts.length) map.flyToBounds(L.latLngBounds(pts).pad(0.25), { ...flight(), maxZoom: 11 });
   });
 
-  /* Highlight one road section from the list. */
+  /* Highlight one road section from the list: a solid line under the stations. */
   $effect(() => {
     if (status !== 'ready') return;
     pickLayer?.remove();
     pickLayer = null;
     if (!picked) return;
-    pickLayer = L.geoJSON(picked, /** @type {SectionLayerOptions} */ ({ renderer, style: { color: '#111', weight: 7, opacity: 0.55 } })).addTo(map);
+    pickLayer = L.geoJSON(picked, /** @type {SectionLayerOptions} */ ({ renderer, style: pickStyle() })).addTo(map);
     pickLayer.bringToFront();
     stationLayer?.eachLayer((m) => /** @type {import('leaflet').CircleMarker} */ (m).bringToFront());
-    map.flyToBounds(pickLayer.getBounds().pad(0.4), { duration: 0.6, maxZoom: 12 });
+    map.flyToBounds(pickLayer.getBounds().pad(0.4), { ...flight(), maxZoom: 12 });
   });
 
   const counts = $derived({
@@ -289,42 +276,43 @@
 </script>
 
 <div class="rn">
-  <header class="rn__bar">
-    <h3>PER station and road section map</h3>
-    <div class="rn__layers" role="group" aria-label="Map layers">
-      <button type="button" aria-pressed={showStations} onclick={() => (showStations = !showStations)}>● PER stations</button>
+  <div class="rn__bar">
+    <div class="seg" role="group" aria-label="Map layers">
+      <button type="button" aria-pressed={showStations} onclick={() => (showStations = !showStations)}>PER stations</button>
       <button type="button" aria-pressed={showRoads} onclick={() => (showRoads = !showRoads)}>Road shapes</button>
-      <button type="button" aria-pressed={showHeat} onclick={() => (showHeat = !showHeat)}>▤ Traffic heatmap</button>
+      <button type="button" aria-pressed={showHeat} onclick={() => (showHeat = !showHeat)}>Traffic heatmap</button>
     </div>
-    <p class="rn__counts">
+    <p class="meta tabular">
       PER <b>{counts.per}</b> · Routes <b>{counts.routes}</b> · Sections <b>{counts.sections.toLocaleString('en-US')}</b>
     </p>
-  </header>
+  </div>
 
   <div class="rn__body">
     <aside class="rn__side">
       <div class="rn__filters">
-        <label><span>Year</span>
-          <select bind:value={year}>
+        <div class="field">
+          <label for="{uid}-year">Year</label>
+          <select id="{uid}-year" bind:value={year}>
             <option value="all">All years</option>
             {#each sectionYears as y (y)}<option value={String(y)}>{y}</option>{/each}
           </select>
-        </label>
-        <label><span>Direction</span>
-          <select bind:value={direction}>
+        </div>
+        <div class="field">
+          <label for="{uid}-direction">Direction</label>
+          <select id="{uid}-direction" bind:value={direction}>
             <option value="both">Both</option>
             <option value="in">Inbound</option>
             <option value="out">Outbound</option>
           </select>
-        </label>
+        </div>
       </div>
 
       <section>
         <h4>Sections</h4>
-        <div class="rn__groups" role="group" aria-label="Station group">
-          <button type="button" class="grp grp--all" aria-pressed={group === 'all'} onclick={() => (group = 'all')}>All</button>
+        <div class="seg" role="group" aria-label="Station group">
+          <button type="button" aria-pressed={group === 'all'} onclick={() => (group = 'all')}>All</button>
           {#each groups as g (g)}
-            <button type="button" class="grp" style:--h={(g * 47) % 360} style:--l={groupLightness((g * 47) % 360)} aria-pressed={group === g} onclick={() => (group = g)}>{g}</button>
+            <button type="button" class="tabular" aria-pressed={group === g} onclick={() => (group = g)}>{g}</button>
           {/each}
         </div>
       </section>
@@ -334,332 +322,233 @@
         <ul class="rn__summary">
           {#each summary as r (r.label)}
             <li>
-              <i style:background={r.color}></i>
+              <span class="dot" style:background={r.color}></span>
               <span>{r.label}</span>
               <span class="bar"><span style:width="{r.w}%" style:background={r.color}></span></span>
               <b>{r.n}</b>
             </li>
           {/each}
         </ul>
-        <p class="rn__meta">{stationsShown.length} stations · {year === 'all' ? 'all years' : year} · {direction === 'both' ? 'both directions' : direction === 'in' ? 'inbound' : 'outbound'}</p>
+        <p class="meta">{stationsShown.length} stations · {year === 'all' ? 'all years' : year} · {direction === 'both' ? 'both directions' : direction === 'in' ? 'inbound' : 'outbound'}</p>
       </section>
 
-      <section class="rn__sections">
-        <h4>Road sections reference</h4>
-        <input type="search" bind:value={query} placeholder="Search route, section or name" aria-label="Search road sections" />
-        <label class="rn__roadno"><span>Road no.</span>
-          <select bind:value={roadNo}>
+      <section>
+        <h4 id="{uid}-sections">Road sections reference</h4>
+        <div class="field">
+          <label for="{uid}-search">Search road sections</label>
+          <input id="{uid}-search" type="search" bind:value={query} placeholder="Search route, section or name" />
+        </div>
+        <div class="field">
+          <label for="{uid}-road">Road number</label>
+          <select id="{uid}-road" bind:value={roadNo}>
             <option value="all">All roads</option>
             {#each roadNos as r (r)}<option value={r}>Route {r}</option>{/each}
           </select>
-        </label>
-        <p class="rn__meta">{sectionList.length.toLocaleString('en-US')} of {sectionsInGroup.length.toLocaleString('en-US')} sections</p>
-        <ul class="rn__list">
-          {#each sectionList.slice(0, LIST_MAX) as f (f.properties.id)}
-            <li class:on={picked === f}>
-              <div class="rn__row">
-                <span class="rn__rt">Rt.{f.properties.route}</span>
-                <span class="mono">{f.properties.id}</span>
-                <button type="button" onclick={() => (picked = f)}>Map</button>
-              </div>
-              <p>{f.properties.name}</p>
-              <p class="rn__km mono">{km(f.properties.km_from)} to {km(f.properties.km_to)} · {f.properties.length_km.toFixed(2)} km</p>
-            </li>
-          {/each}
-        </ul>
+        </div>
+        <p class="meta tabular">{sectionList.length.toLocaleString('en-US')} of {sectionsInGroup.length.toLocaleString('en-US')} sections</p>
+        <!-- The list scrolls in its own box, so it takes keyboard focus to scroll without a mouse. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div class="rn__list" role="region" aria-labelledby="{uid}-sections" tabindex="0">
+          <ul>
+            {#each sectionList.slice(0, LIST_MAX) as f (f.properties.id)}
+              <li>
+                <div class="rn__row">
+                  <span class="rn__rt">Route {f.properties.route}</span>
+                  <span class="tabular">{f.properties.id}</span>
+                  <button type="button" class="btn rn__pick" aria-pressed={picked === f} onclick={() => (picked = f)}>Map</button>
+                </div>
+                <p>{f.properties.name}</p>
+                <p class="meta tabular">{km(f.properties.km_from)} to {km(f.properties.km_to)} · {f.properties.length_km.toFixed(2)} km</p>
+              </li>
+            {/each}
+          </ul>
+        </div>
         {#if sectionList.length > LIST_MAX}
-          <p class="rn__meta">Showing the first {LIST_MAX}. Search or pick a road to narrow the list.</p>
+          <p class="meta">Showing the first {LIST_MAX}. Search or pick a road to narrow the list.</p>
         {/if}
       </section>
     </aside>
 
-    <div class="rn__map basemap-muted" bind:this={el} role="region" aria-label="Map of PER stations and road sections in Thailand">
-      {#if status === 'loading'}<p class="rn__msg">Loading map…</p>{/if}
-      {#if status === 'error'}<p class="rn__msg">The map could not load. Check the connection and reload.</p>{/if}
-      <div class="rn__legend">
-        {#if showStations}
-          <h4>PER online %</h4>
-          <ul>
-            {#each [...onlineBands, NO_DATA] as b (b.label)}<li><i class="dot" style:background={b.color}></i>{b.label}</li>{/each}
-          </ul>
-        {/if}
-        {#if showRoads}
-          <h4>Road class</h4>
-          <ul>
-            {#each roadClasses as c (c.label)}<li><i class="ln" style:background={c.color}></i>{c.label}</li>{/each}
-          </ul>
-        {/if}
-        {#if showHeat}
-          <h4>Volume, veh/day</h4>
-          <ul>
-            {#each volumeBands as b (b.label)}<li><i class="ln ln--thick" style:background={b.color}></i>{b.label}</li>{/each}
-          </ul>
-        {/if}
+    <div class="rn__view">
+      <div class="rn__map basemap-muted" bind:this={el} role="region" aria-label="Map of PER stations and road sections in Thailand">
+        {#if status === 'loading'}<p class="rn__msg">Loading map…</p>{/if}
+        {#if status === 'error'}<p class="rn__msg">The map could not load. Check the connection and reload.</p>{/if}
       </div>
+      {#if showStations || showRoads || showHeat}
+        <div class="legends">
+          {#if showStations}
+            <div class="legend">
+              <p class="legend__title">PER online %</p>
+              <ul class="keys">
+                {#each [...onlineBands, NO_DATA] as b (b.label)}<li><span class="dot" style:background={b.color}></span>{b.label}</li>{/each}
+              </ul>
+            </div>
+          {/if}
+          {#if showRoads}
+            <div class="legend">
+              <p class="legend__title">Road class</p>
+              <ul class="keys">
+                {#each roadClasses as c (c.label)}<li><span class="ln" style:background={c.color}></span>{c.label}</li>{/each}
+              </ul>
+            </div>
+          {/if}
+          {#if showHeat}
+            <div class="legend">
+              <p class="legend__title">Volume, veh/day</p>
+              <ul class="keys">
+                {#each volumeBands as b (b.label)}<li><span class="ln ln--thick" style:background={b.color}></span>{b.label}</li>{/each}
+              </ul>
+            </div>
+          {/if}
+        </div>
+      {/if}
     </div>
   </div>
 </div>
 
 <style>
   .rn {
-    border: 1px solid var(--line);
-    border-radius: var(--r-surface);
-    background: var(--bg);
-    overflow: hidden;
+    display: grid;
+    gap: 1.5rem;
   }
 
   .rn__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-sm) var(--space-lg);
-    padding: 0.6rem var(--space-md);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-2);
+    justify-content: space-between;
+    gap: 1rem 2rem;
   }
 
-  .rn__bar h3 {
-    margin: 0;
-    font-size: var(--fs-sm);
-  }
-
-  .rn__layers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .rn__layers button {
-    font: inherit;
-    font-size: var(--fs-caption);
-    padding: 0.3rem 0.7rem;
-    border-radius: var(--r-control);
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
-    color: var(--ink-2);
-    cursor: pointer;
-  }
-
-  .rn__layers button[aria-pressed='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--paper);
-  }
-
-  .rn__counts {
-    margin: 0 0 0 auto;
-    font-family: var(--font-mono);
-    font-size: var(--fs-caption);
-    color: var(--muted);
-  }
-
-  .rn__counts b {
-    color: var(--ink);
+  /* Two layers can be on at once; a line in the ground colour keeps two filled buttons apart. */
+  .rn__bar .seg > button[aria-pressed='true'] + button[aria-pressed='true'] {
+    border-left-color: var(--bg);
   }
 
   .rn__body {
     display: grid;
-    grid-template-columns: 19rem minmax(0, 1fr);
-    height: 40rem;
+    gap: 1.5rem 2rem;
   }
 
+  /* Below 56rem the map comes first and the controls follow it. */
+  .rn__view {
+    order: -1;
+    min-width: 0;
+  }
+
+  /*
+   * The side panel scrolls in its own box. Its padding and negative margin leave room
+   * for the focus outlines of the controls at its edges, which the scroll box would clip.
+   */
   .rn__side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-md);
-    border-right: 1px solid var(--line);
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+    max-height: 40rem;
     overflow-y: auto;
-    min-height: 0;
+    margin: -0.4rem;
+    padding: 0.4rem;
   }
 
   .rn__side section {
     display: grid;
-    gap: 0.45rem;
-  }
-
-  h4 {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 500;
+    gap: 0.75rem;
   }
 
   .rn__filters {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 
-  label {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  label > span {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  select,
-  input[type='search'] {
-    font: inherit;
-    font-size: var(--fs-caption);
-    padding: 0.4rem 0.55rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-control);
-    background: var(--bg);
-    color: var(--ink);
-    min-width: 0;
-  }
-
-  .rn__groups {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
-  .grp {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: hsl(var(--h) 55% var(--l));
-    color: #fff;
-    font: 600 0.75rem/1 var(--font-mono);
-    cursor: pointer;
-  }
-
-  .grp--all {
-    width: 2.4rem;
-    background: var(--bg);
-    color: var(--ink);
-    border-color: var(--line-strong);
-  }
-
-  .grp[aria-pressed='true'] {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
+  /* The label column takes the longest label, so "80% or more" stays on one line. */
   .rn__summary {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: grid;
-    gap: 0.3rem;
-    font-size: var(--fs-caption);
+    grid-template-columns: 0.875rem max-content minmax(0, 1fr) 2.5rem;
+    gap: 0.4rem 0.6rem;
   }
 
   .rn__summary li {
     display: grid;
-    grid-template-columns: 0.7rem 4.2rem 1fr 2rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 0.45rem;
-  }
-
-  .rn__summary i,
-  .rn__legend .dot {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
+    font-size: 1rem;
+    line-height: 1.4;
   }
 
   .rn__summary b {
     text-align: right;
-    font-family: var(--font-mono);
-    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dot {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
   }
 
   .bar {
-    height: 0.45rem;
-    border-radius: 99px;
-    background: var(--surface-3);
-    overflow: hidden;
+    height: 0.75rem;
   }
 
   .bar span {
     display: block;
     height: 100%;
-    border-radius: 99px;
-  }
-
-  .rn__meta {
-    margin: 0;
-    font-size: var(--fs-meta);
-    color: var(--muted);
-  }
-
-  .rn__roadno {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 0.5rem;
   }
 
   .rn__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
+    max-height: 24rem;
+    overflow-y: auto;
+    margin-inline: -0.4rem;
+    padding: 0.4rem;
+  }
+
+  .rn__list:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .rn__list ul {
+    display: grid;
+    gap: 0.75rem;
   }
 
   .rn__list li {
-    padding: 0.5rem 0.25rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-caption);
-  }
-
-  .rn__list li.on {
-    background: var(--accent-soft);
-  }
-
-  .rn__list p {
-    margin: 0.15rem 0 0;
-    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .rn__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem 0.75rem;
   }
 
   .rn__rt {
     font-weight: 600;
-    color: var(--danger);
   }
 
-  .rn__row button {
+  /* A compact button; pressed, it takes the text colour, as a .seg choice does. */
+  .rn__pick {
+    min-height: 2.75rem;
     margin-left: auto;
-    font: inherit;
-    font-size: 0.7rem;
-    padding: 0.1rem 0.5rem;
-    border-radius: 99px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
-    color: var(--ink);
-    cursor: pointer;
+    padding: 0.25rem 0.75rem;
+    font-size: 1rem;
   }
 
-  .rn__km {
-    color: var(--muted) !important;
-  }
-
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+  .rn__pick[aria-pressed='true'] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
   }
 
   .rn__map {
     position: relative;
     z-index: 0;
-    background: var(--surface-2);
+    height: 26rem;
+    background: var(--bg);
   }
 
   .rn__msg {
@@ -667,90 +556,57 @@
     inset: 0;
     display: grid;
     place-items: center;
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--fs-sm);
+    max-width: none;
+    color: var(--text-2);
   }
 
-  .rn__legend {
-    position: absolute;
-    right: 0.75rem;
-    bottom: 1.75rem;
-    z-index: 500;
+  .legends {
     display: grid;
-    gap: 0.35rem;
-    padding: 0.65rem 0.8rem;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    box-shadow: var(--shadow-1);
-    font-size: var(--fs-caption);
+    gap: 1.25rem;
+    margin-top: 1.25rem;
   }
 
-  .rn__legend:empty {
-    display: none;
+  .legend__title {
+    font-weight: 600;
   }
 
-  .rn__legend ul {
-    list-style: none;
-    margin: 0 0 0.2rem;
-    padding: 0;
-    display: grid;
-    gap: 0.2rem;
-  }
-
-  .rn__legend li {
+  .keys {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .keys li {
+    display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    color: var(--ink-2);
+    gap: 0.5rem;
   }
 
-  .rn__legend .ln {
-    width: 1.2rem;
+  .ln {
+    flex: none;
+    width: 1.25rem;
     height: 3px;
-    border-radius: 2px;
   }
 
-  .rn__legend .ln--thick {
+  .ln--thick {
     height: 5px;
   }
 
-  /*
-   * Leaflet's attribution links (#0078a8) sit on a box of 80% white over the tiles,
-   * which gives about 3.3:1 over the dark map. This is the nearest shade that keeps
-   * 4.5:1 there and over light tiles. Leaflet takes the underline off these links,
-   * so it goes back on: colour alone would not mark them as links.
-   */
-  .rn__map :global(.leaflet-control-attribution a) {
-    color: #005f88;
-    text-decoration: underline;
-  }
-
-  @media (max-width: 900px) {
+  @container (min-width: 56rem) {
     .rn__body {
-      grid-template-columns: 1fr;
-      grid-template-rows: 26rem auto;
-      height: auto;
+      grid-template-columns: 19rem minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .rn__view {
+      order: 0;
     }
 
     .rn__map {
-      order: -1;
-    }
-
-    .rn__side {
-      border-right: 0;
-      border-top: 1px solid var(--line);
-      max-height: 32rem;
-    }
-
-    .rn__counts {
-      margin-left: 0;
-    }
-
-    /* Too big for a phone-width map; the side panel's summary carries the station colours. */
-    .rn__legend {
-      display: none;
+      height: 34rem;
     }
   }
 </style>

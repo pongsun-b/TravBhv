@@ -9,7 +9,7 @@
    */
   import { onMount } from 'svelte';
   import { asset } from '$app/paths';
-  import { loadLeaflet, addBasemap } from '#lib/leaflet.js';
+  import { loadLeaflet, addBasemap, tooltipText, flight } from '#lib/leaflet.js';
   import ForecastChart from '#lib/components/ForecastChart.svelte';
   import {
     stations,
@@ -27,6 +27,8 @@
   /** @typedef {{ route: string }} RoadProps  the one property this page reads from road-sections.geojson */
   /** @typedef {import('geojson').Feature<import('geojson').Geometry, RoadProps>} RoadFeature */
   /** @typedef {import('geojson').FeatureCollection<import('geojson').Geometry, RoadProps>} RoadSections */
+
+  const uid = $props.id();
 
   let model = $state('transformer');
   let stationId = $state('all');
@@ -90,6 +92,9 @@
     return { mae, mape, rmse };
   });
 
+  /* MAE and RMSE share the forecast's unit, without "mean". */
+  const kpiUnit = $derived(result ? result.unit.replace(/^mean /, '') : '');
+
   /** @param {number} v */
   const fmtNum = (v) => (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1));
 
@@ -121,18 +126,22 @@
   let routeLayer = null;
   const markers = /** @type {Map<string, import('leaflet').Marker>} */ (new Map());
 
+  /*
+   * A pin is a disc in the route colour with no text: white or charcoal text at 16 px
+   * falls short of 4.5:1 on some route colours, so the route number stays in the
+   * tooltip and the station list. The icon box fits the selected size, and the
+   * selected pin grows through a class, so a pin keeps keyboard focus when it is picked.
+   */
   /**
    * @param {Station} s
-   * @param {boolean} on whether the station is the selected one
    * @returns {import('leaflet').DivIcon}
    */
-  function icon(s, on) {
-    const size = on ? 34 : 26;
+  function icon(s) {
     return L.divIcon({
       className: 'td-pin',
-      html: `<span style="--c:${routeColors[s.route]};width:${size}px;height:${size}px">${s.route}</span>`,
-      iconSize: [size, size],
-      iconAnchor: [size / 2, size / 2]
+      html: `<span style="--c:${routeColors[s.route]}"></span>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
     });
   }
 
@@ -140,7 +149,7 @@
   function focusStation(id) {
     stationId = id;
     const s = stations.find((x) => x.id === id);
-    if (s && map) map.flyTo([s.lat, s.lon], 11, { duration: 0.6 });
+    if (s && map) map.flyTo([s.lat, s.lon], 11, flight());
   }
 
   onMount(() => {
@@ -152,9 +161,9 @@
         map = L.map(/** @type {HTMLElement} */ (el), { scrollWheelZoom: false }).setView([13.95, 100.55], 9);
         addBasemap(L, map);
         for (const s of stations) {
-          const m = L.marker([s.lat, s.lon], { icon: icon(s, false), keyboard: true, title: s.id })
+          const m = L.marker([s.lat, s.lon], { icon: icon(s), keyboard: true, title: s.id })
             .addTo(map)
-            .bindTooltip(`${s.id} · Route ${s.route} ${routeName(s.route)}`);
+            .bindTooltip(tooltipText(`${s.id} · Route ${s.route} ${routeName(s.route)}`));
           m.on('click', () => focusStation(s.id));
           markers.set(s.id, m);
         }
@@ -171,7 +180,12 @@
 
   $effect(() => {
     if (status !== 'ready') return;
-    for (const s of stations) markers.get(s.id)?.setIcon(icon(s, s.id === stationId));
+    for (const s of stations) {
+      const m = markers.get(s.id);
+      const on = s.id === stationId;
+      m?.getElement()?.classList.toggle('td-pin--on', on);
+      m?.setZIndexOffset(on ? 1000 : 0);
+    }
   });
 
   $effect(() => {
@@ -193,8 +207,9 @@
           /** @type {RoadSections} */ ({ type: 'FeatureCollection', features: fc.features.filter((f) => study.has(f.properties.route)) }),
           {
             /* Leaflet's types make the feature optional, but it always passes the layer's feature. */
-            style: (f) => ({ color: routeColors[/** @type {RoadFeature} */ (f).properties.route], weight: 3.5, opacity: 0.85 }),
-            onEachFeature: (/** @type {RoadFeature} */ f, layer) => layer.bindTooltip(`Route ${f.properties.route} ${routeName(f.properties.route)}`)
+            style: (f) => ({ color: routeColors[/** @type {RoadFeature} */ (f).properties.route], weight: 3.5 }),
+            onEachFeature: (/** @type {RoadFeature} */ f, layer) =>
+              layer.bindTooltip(tooltipText(`Route ${f.properties.route} ${routeName(f.properties.route)}`))
           }
         ).addTo(/** @type {LeafletMap} */ (map));
         routeLayer.bringToBack();
@@ -204,242 +219,190 @@
 </script>
 
 <div class="td">
-  <aside class="td__side">
-    <div class="td__brand">
-      <strong>PER traffic dashboard</strong>
-      <span>Holiday traffic prediction</span>
+  <div class="td__top">
+    <div class="td__side">
+      <div class="td__fields">
+        <div class="field">
+          <label for="{uid}-model">Prediction model</label>
+          <select id="{uid}-model" bind:value={model}>
+            <option value="transformer">Transformer time series</option>
+            <option value="randomForest">Random Forest</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="{uid}-station">PER station</label>
+          <select id="{uid}-station" bind:value={stationId} onchange={() => stationId !== 'all' && focusStation(stationId)}>
+            <option value="all">All PERs</option>
+            {#each stations as s (s.id)}
+              <option value={s.id}>{s.id} · Route {s.route}</option>
+            {/each}
+          </select>
+        </div>
+        <div class="field">
+          <label for="{uid}-direction">Direction</label>
+          <select id="{uid}-direction" bind:value={direction}>
+            <option value="inbound">Inbound</option>
+            <option value="outbound">Outbound</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="{uid}-event">Event</label>
+          <select id="{uid}-event" bind:value={festival}>
+            <option value="none">No event</option>
+            <option value="songkran">Songkran</option>
+            <option value="newYear">New Year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="{uid}-year">Year</label>
+          <select id="{uid}-year" bind:value={year} disabled={festival === 'none'}>
+            {#each years as y (y)}
+              <option value={y}>{y}</option>
+            {/each}
+          </select>
+        </div>
+      </div>
+
+      <label class="td__check">
+        <input type="checkbox" bind:checked={showRoutes} />
+        Show the study highways
+      </label>
+
+      <div>
+        <button type="button" class="btn btn--primary" onclick={run}>Show prediction</button>
+        <p class="hint td__notice" role="status">{notice}</p>
+      </div>
     </div>
 
-    <fieldset>
-      <legend><b>1</b> Prediction model</legend>
-      <select bind:value={model} aria-label="Prediction model">
-        <option value="transformer">Transformer time series</option>
-        <option value="randomForest">Random Forest</option>
-      </select>
-    </fieldset>
-
-    <fieldset>
-      <legend><b>2</b> PER station</legend>
-      <select bind:value={stationId} onchange={() => stationId !== 'all' && focusStation(stationId)} aria-label="PER station">
-        <option value="all">All PERs</option>
+    <div class="td__view">
+      <div class="td__map basemap-muted" bind:this={el} role="region" aria-label="Map of the PER reference stations around Bangkok">
+        {#if status === 'loading'}<p class="td__msg">Loading map…</p>{/if}
+        {#if status === 'error'}<p class="td__msg">The map could not load. Check the connection and reload.</p>{/if}
+      </div>
+      <p class="td__label" id="{uid}-stations">PER stations</p>
+      <div class="seg td__stations" role="group" aria-labelledby="{uid}-stations">
         {#each stations as s (s.id)}
-          <option value={s.id}>{s.id} · Route {s.route}</option>
+          <button type="button" aria-pressed={s.id === stationId} onclick={() => focusStation(s.id)}>
+            <span class="dot" style:background={routeColors[s.route]}></span>{s.id}, Route {s.route}
+          </button>
         {/each}
-      </select>
-      <select bind:value={direction} aria-label="Direction">
-        <option value="inbound">→ Inbound</option>
-        <option value="outbound">← Outbound</option>
-      </select>
-    </fieldset>
-
-    <fieldset>
-      <legend><b>3</b> Event</legend>
-      <select bind:value={festival} aria-label="Event">
-        <option value="none">No event</option>
-        <option value="songkran">Songkran</option>
-        <option value="newYear">New Year</option>
-      </select>
-      <select bind:value={year} aria-label="Year" disabled={festival === 'none'}>
-        {#each years as y (y)}
-          <option value={y}>{y}</option>
-        {/each}
-      </select>
-    </fieldset>
-
-    <fieldset>
-      <legend><b>4</b> Route display</legend>
-      <label class="switch">
-        <input type="checkbox" bind:checked={showRoutes} />
-        <span>Show the study highways</span>
-      </label>
-    </fieldset>
-
-    <button type="button" class="td__run" onclick={run}>▶ Show prediction</button>
-    {#if notice}<p class="td__notice" role="status">{notice}</p>{/if}
-  </aside>
-
-  <div class="td__map basemap-muted" bind:this={el} role="region" aria-label="Map of the PER reference stations around Bangkok">
-    {#if status === 'loading'}<p class="td__msg">Loading map…</p>{/if}
-    {#if status === 'error'}<p class="td__msg">The map could not load. Check the connection and reload.</p>{/if}
-    <div class="td__chip">Model: {modelNames[model]}</div>
-    <div class="td__legend">
-      <h4>PER stations</h4>
-      <ul>
-        {#each stations as s (s.id)}
-          <li>
-            <button type="button" class:on={s.id === stationId} onclick={() => focusStation(s.id)}>
-              <i style:background={routeColors[s.route]}></i>{s.id} · Rt.{s.route}
-            </button>
-          </li>
-        {/each}
-      </ul>
+      </div>
     </div>
   </div>
 
-  <section class="td__panel td__panel--volume">
-    <header><h4>Traffic volume</h4><span class="tag">{result ? `${festivalNames[result.festival]} ${result.year}` : 'No data'}</span></header>
-    {#if result}
-      <ForecastChart
-        labels={result.labels}
-        lines={[
-          { name: 'Actual', values: result.actual, kind: 'actual', color: 'var(--ink)' },
-          { name: `${modelNames[result.model]} forecast`, values: result.predicted, kind: 'pred', color: 'var(--accent)' },
-          ...(result.baseline ? [{ name: 'Baseline', values: result.baseline, kind: 'baseline', color: 'var(--muted)' }] : [])
-        ]}
-        unit={result.unit}
-        height={220}
-        caption={`Route ${result.route} ${result.direction}, ${result.source}`}
-      />
-    {:else}
-      <p class="empty">Pick an event and show a prediction.</p>
-    {/if}
-  </section>
+  <div class="td__results">
+    <section class="td__panel td__panel--volume">
+      <h3>Traffic volume</h3>
+      {#if result}
+        <p class="meta">{festivalNames[result.festival]} {result.year}</p>
+        <ForecastChart
+          labels={result.labels}
+          lines={[
+            { name: 'Actual', values: result.actual, kind: 'actual', color: 'var(--text)' },
+            { name: `${modelNames[result.model]} forecast`, values: result.predicted, kind: 'pred', color: 'var(--accent)' },
+            ...(result.baseline ? [{ name: 'Baseline', values: result.baseline, kind: 'baseline', color: 'var(--text-2)' }] : [])
+          ]}
+          unit={result.unit}
+          height={220}
+          caption={`Route ${result.route} ${result.direction}, ${result.source}`}
+        />
+      {:else}
+        <p class="hint">Pick an event and show a prediction.</p>
+      {/if}
+    </section>
 
-  <section class="td__panel td__panel--acc">
-    <header><h4>Model accuracy</h4><span class="tag">MAE · MAPE · RMSE</span></header>
-    <div class="kpis">
-      <div class="kpi"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : 'No data'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
-      <div class="kpi"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : 'No data'}</strong><small>percent</small></div>
-      <div class="kpi"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : 'No data'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
-    </div>
-    {#if !result}<p class="empty empty--small">Show a prediction to score it.</p>{/if}
-  </section>
+    <section class="td__panel td__panel--acc">
+      <h3>Model accuracy</h3>
+      {#if metrics}
+        <dl class="stats stats--compact">
+          <div><dt>{fmtNum(metrics.mae)}</dt><dd>MAE, {kpiUnit}</dd></div>
+          <div><dt>{metrics.mape.toFixed(1)}</dt><dd>MAPE, percent</dd></div>
+          <div><dt>{fmtNum(metrics.rmse)}</dt><dd>RMSE, {kpiUnit}</dd></div>
+        </dl>
+      {:else}
+        <p class="hint">Show a prediction to score it.</p>
+      {/if}
+    </section>
 
-  <section class="td__panel td__panel--pat">
-    <header><h4>Traffic pattern</h4><span class="tag">Daily volume</span></header>
-    {#if pattern}
-      <ol class="bars" aria-label="Daily volume, {pattern.unit}">
-        {#each pattern.values as v, i (i)}
-          <li>
-            <span class="bars__bar" style:height="{(v / patternMax) * 100}%" title="{pattern.labels[i]}: {fmtNum(v)}"></span>
-            <span class="bars__lab">{pattern.labels[i]}</span>
-          </li>
-        {/each}
-      </ol>
-      <p class="unit">{pattern.unit}</p>
-    {:else}
-      <p class="empty">Daily volume appears with a prediction.</p>
-    {/if}
-  </section>
+    <section class="td__panel td__panel--pat">
+      <h3>Traffic pattern</h3>
+      {#if pattern}
+        <ol class="bars" aria-label="Daily volume, {pattern.unit}">
+          {#each pattern.values as v, i (i)}
+            <li>
+              <span class="bars__bar" style:height="{(v / patternMax) * 100}%"></span>
+              <span class="bars__lab" aria-hidden="true">{pattern.labels[i]}</span>
+              <span class="visually-hidden">{pattern.labels[i]}: {fmtNum(v)}</span>
+            </li>
+          {/each}
+        </ol>
+        <p class="meta">{pattern.unit}</p>
+      {:else}
+        <p class="hint">Daily volume appears with a prediction.</p>
+      {/if}
+    </section>
+  </div>
 </div>
 
 <style>
   .td {
     display: grid;
-    grid-template-columns: 16rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: 34rem auto;
-    grid-template-areas:
-      'side map map map'
-      'side vol acc pat';
-    border: 1px solid var(--line);
-    border-radius: var(--r-surface);
-    background: var(--bg);
-    overflow: hidden;
+    gap: 3rem;
+  }
+
+  .td__top {
+    display: grid;
+    gap: 1.5rem;
   }
 
   .td__side {
-    grid-area: side;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-md);
-    background: var(--surface-2);
-    border-right: 1px solid var(--line);
-  }
-
-  .td__brand {
     display: grid;
-    gap: 0.15rem;
-    padding: 0.75rem;
-    border-radius: var(--r-control);
-    background: var(--accent);
-    color: var(--paper);
-    text-align: center;
+    align-content: start;
+    gap: 1.25rem;
   }
 
-  /* The global strong rule sets ink, which fails on the accent fill; match the box text. */
-  .td__brand strong {
-    color: var(--paper);
-  }
-
-  .td__brand span {
-    font-size: var(--fs-caption);
-    opacity: 0.85;
-  }
-
-  fieldset {
-    border: 0;
-    margin: 0;
-    padding: 0;
+  .td__fields {
     display: grid;
-    gap: 0.4rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: 1.25rem 1.5rem;
   }
 
-  legend {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.4rem;
+  /* The browser fades a disabled select; it takes the secondary text colour instead. */
+  select:disabled {
+    border-color: var(--text-2);
+    color: var(--text-2);
+    opacity: 1;
   }
 
-  legend b {
-    color: var(--accent-ink);
-    margin-right: 0.35rem;
-  }
-
-  select {
-    font: inherit;
-    font-size: var(--fs-sm);
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-control);
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .switch {
+  .td__check {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: var(--fs-sm);
-    color: var(--ink-2);
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    font-weight: 400;
     cursor: pointer;
   }
 
-  .switch input {
-    accent-color: var(--accent);
-    width: 16px;
-    height: 16px;
-  }
-
-  .td__run {
-    font: inherit;
-    font-weight: 600;
-    padding: 0.7rem;
-    border: 0;
-    border-radius: var(--r-control);
-    background: var(--ink);
-    color: var(--paper);
-    cursor: pointer;
-  }
-
-  .td__run:hover {
-    background: var(--accent);
+  .td__check input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
   }
 
   .td__notice {
-    margin: 0;
-    font-size: var(--fs-caption);
-    color: var(--ink-2);
+    margin-top: 0.75rem;
+  }
+
+  .td__view {
+    min-width: 0;
   }
 
   .td__map {
-    grid-area: map;
     position: relative;
     z-index: 0;
-    background: var(--surface-2);
+    height: 26rem;
+    background: var(--bg);
   }
 
   .td__msg {
@@ -447,254 +410,120 @@
     inset: 0;
     display: grid;
     place-items: center;
-    margin: 0;
-    color: var(--muted);
-    font-size: var(--fs-sm);
+    max-width: none;
+    color: var(--text-2);
   }
 
-  .td__chip,
-  .td__legend {
-    position: absolute;
-    z-index: 500;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    box-shadow: var(--shadow-1);
-  }
-
-  .td__chip {
-    top: 0.75rem;
-    left: 3.5rem;
-    padding: 0.3rem 0.6rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--ink-2);
-  }
-
-  .td__legend {
-    top: 0.75rem;
-    right: 0.75rem;
-    padding: 0.6rem 0.7rem;
-    max-height: calc(100% - 1.5rem);
-    overflow-y: auto;
-  }
-
-  .td__legend h4 {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .td__legend ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .td__legend button {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    width: 100%;
-    padding: 0.15rem 0.3rem;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--ink-2);
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .td__legend button.on {
-    background: var(--accent-soft);
-    color: var(--ink);
-  }
-
-  .td__legend i {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    flex: none;
-  }
-
-  /*
-   * Leaflet's attribution links (#0078a8) sit on a box of 80% white over the tiles,
-   * which gives about 3.3:1 over the dark map. This is the nearest shade that keeps
-   * 4.5:1 there and over light tiles. Leaflet takes the underline off these links,
-   * so it goes back on: colour alone would not mark them as links.
-   */
-  .td__map :global(.leaflet-control-attribution a) {
-    color: #005f88;
-    text-decoration: underline;
-  }
-
-  :global(.td-pin span) {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--c);
-    color: #fff;
-    border: 2px solid #fff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    font: 600 0.68rem/1 var(--font-mono);
-  }
-
-  .td__panel {
-    border-top: 1px solid var(--line);
-    padding: var(--space-md);
-    min-height: 15rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .td__panel + .td__panel {
-    border-left: 1px solid var(--line);
-  }
-
-  .td__panel--volume {
-    grid-area: vol;
-  }
-
-  .td__panel--acc {
-    grid-area: acc;
-  }
-
-  .td__panel--pat {
-    grid-area: pat;
-  }
-
-  .td__panel header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .td__panel h4 {
-    margin: 0;
-    font-size: var(--fs-sm);
-  }
-
-  .tag {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    padding: 0.15rem 0.45rem;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .empty {
-    margin: auto;
-    text-align: center;
-    font-size: var(--fs-caption);
-    color: var(--muted);
-  }
-
-  .empty--small {
-    margin: 0;
-  }
-
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-block: auto;
-  }
-
-  .kpi {
-    display: grid;
-    justify-items: center;
-    gap: 0.2rem;
-    padding: 0.7rem 0.3rem;
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    text-align: center;
-  }
-
-  .kpi span {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
+  .td__label {
+    margin-top: 1.25rem;
     font-weight: 600;
   }
 
-  .kpi strong {
-    font-size: 1.15rem;
+  /* Equal columns, so the joined buttons form a tidy block at every width. */
+  .td__stations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+    margin-top: 0.75rem;
+  }
+
+  .td__stations button {
+    gap: 0.5rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .kpi small {
-    font-size: 0.68rem;
-    color: var(--muted);
+  .dot {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+  }
+
+  /* Pins: a disc in the route colour with a white ring; the selected one is larger and outlined. */
+  :global(.td-pin) {
+    display: grid;
+    place-items: center;
+  }
+
+  :global(.td-pin span) {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  :global(.td-pin--on span) {
+    width: 1.75rem;
+    height: 1.75rem;
+    outline: 2px solid var(--map-point);
+  }
+
+  .td__results {
+    display: grid;
+    gap: 2rem 3.5rem;
+  }
+
+  .td__panel {
+    min-width: 0;
+  }
+
+  .td__panel > * + * {
+    margin-top: 1rem;
+  }
+
+  .td__panel > h3 + .meta {
+    margin-top: 0.25rem;
   }
 
   .bars {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    flex: 1;
-    min-height: 9rem;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0.35rem;
     align-items: end;
+    height: 12rem;
   }
 
   .bars li {
-    height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
     gap: 0.3rem;
+    height: 100%;
   }
 
   .bars__bar {
     width: 100%;
-    max-width: 2rem;
+    max-width: 2.5rem;
     background: var(--accent);
-    border-radius: 3px 3px 0 0;
   }
 
   .bars__lab {
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    color: var(--muted);
-    white-space: nowrap;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
-  .unit {
-    margin: 0;
-    font-size: var(--fs-caption);
-    color: var(--muted);
+  @container (min-width: 48rem) {
+    .td__results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .td__panel--volume {
+      grid-column: 1 / -1;
+    }
   }
 
-  @media (max-width: 1000px) {
-    .td {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto 26rem auto auto auto;
-      grid-template-areas: 'side' 'map' 'vol' 'acc' 'pat';
+  @container (min-width: 60rem) {
+    .td__top {
+      grid-template-columns: 17rem minmax(0, 1fr);
     }
 
-    .td__side {
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .td__panel + .td__panel {
-      border-left: 0;
-    }
-
-    .td__legend {
-      display: none;
+    .td__map {
+      height: 34rem;
     }
   }
 </style>

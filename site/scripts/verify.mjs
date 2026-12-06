@@ -241,7 +241,7 @@ for (const w of WIDTHS) {
   const allCount = await page.textContent('#pub-count');
   await page.fill('#pub-search', 'zzzz-no-such-term');
   await page.waitForTimeout(250);
-  const emptyVisible = await page.isVisible('.empty');
+  const emptyVisible = await page.isVisible('[data-empty]');
   await page.fill('#pub-search', 'ridership');
   await page.waitForTimeout(250);
   const ridershipCount = await page.textContent('#pub-count');

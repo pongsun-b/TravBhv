@@ -22,13 +22,21 @@
    */
   let { labels, lines, unit = '', height = 300, percent = false, caption = '' } = $props();
 
-  const W = 720;
-  const pad = { t: 14, r: 14, b: 34, l: 60 };
+  /*
+   * The SVG is drawn at the width of its figure, one unit to one pixel, so the axis
+   * text stays at 16 px on a phone. 720 is the width before the figure is measured.
+   */
+  let figureWidth = $state(0);
+  const W = $derived(figureWidth || 720);
+  /* The right pad leaves room for half of the last day label. */
+  const pad = { t: 14, r: 30, b: 36, l: 60 };
 
   const all = $derived(lines.flatMap((l) => l.values));
   const step = $derived(niceStep(Math.max(...all)));
   const yMax = $derived(Math.ceil(Math.max(...all) / step) * step);
   const ticks = $derived(Array.from({ length: Math.round(yMax / step) + 1 }, (_, i) => i * step));
+  /* Every second day label when the full set would crowd the axis. */
+  const labelEvery = $derived(W / labels.length < 56 ? 2 : 1);
 
   /**
    * @param {number} max the largest value on the chart
@@ -55,20 +63,28 @@
   let hover = $state(-1);
 </script>
 
-<figure class="fc">
+{#snippet swatch(/** @type {ChartLine} */ l)}
+  <svg class="sw sw--{l.kind}" style:--c={l.color} width="36" height="12" viewBox="0 0 36 12" aria-hidden="true">
+    <line x1="0" x2="36" y1="6" y2="6" />
+  </svg>
+{/snippet}
+
+<figure class="fc" bind:clientWidth={figureWidth}>
   <ul class="fc__legend">
     {#each lines as l (l.name)}
-      <li><i class="sw sw--{l.kind}" style:--c={l.color}></i>{l.name}</li>
+      <li>{@render swatch(l)}{l.name}</li>
     {/each}
   </ul>
 
-  <svg viewBox="0 0 {W} {height}" role="img" aria-label={caption}>
+  <svg class="fc__plot" viewBox="0 0 {W} {height}" role="img" aria-label={caption}>
     {#each ticks as t (t)}
       <line class="grid" x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} />
       <text class="axis" x={pad.l - 10} y={y(t)} text-anchor="end" dominant-baseline="middle">{tick(t)}</text>
     {/each}
     {#each labels as lab, i (lab)}
-      <text class="axis" x={x(i)} y={height - pad.b + 20} text-anchor="middle">{lab}</text>
+      {#if i % labelEvery === 0}
+        <text class="axis" x={x(i)} y={height - pad.b + 22} text-anchor="middle">{lab}</text>
+      {/if}
       <rect
         class="hit"
         x={x(i) - (W - pad.l - pad.r) / labels.length / 2}
@@ -97,7 +113,7 @@
     <div class="fc__readout" aria-live="polite">
       <strong>{labels[hover]}</strong>
       {#each lines as l (l.name)}
-        <span><i class="sw sw--{l.kind}" style:--c={l.color}></i>{l.name} {fmt(l.values[hover])}</span>
+        <span>{@render swatch(l)}{l.name} {fmt(l.values[hover])}</span>
       {/each}
     </div>
   {:else}
@@ -108,7 +124,7 @@
     A table keeps its content width whatever width it is given, so the hidden
     table pushed phones into sideways scroll. The 1px wrapper clips it instead.
   -->
-  <div class="sr-only">
+  <div class="visually-hidden">
     <table>
       <caption>{caption}</caption>
       <thead><tr><th scope="col">Day</th>{#each lines as l (l.name)}<th scope="col">{l.name}</th>{/each}</tr></thead>
@@ -126,61 +142,56 @@
 </figure>
 
 <style>
-  .fc {
-    margin: 0;
-  }
-
   .fc__legend {
-    list-style: none;
-    margin: 0 0 var(--space-sm);
-    padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.1rem;
-    font-size: var(--fs-caption);
-    color: var(--ink-2);
+    gap: 0.4rem 1.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .fc__legend li,
   .fc__readout span {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .sw {
-    width: 1.2rem;
-    height: 0;
-    border-top: 2.5px solid var(--c);
+    flex: none;
   }
 
-  .sw--baseline {
-    border-top-style: dashed;
-    border-top-width: 1.5px;
+  .sw line {
+    stroke: var(--c);
+    stroke-width: 2.5;
   }
 
-  svg {
+  .sw--baseline line {
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .fc__plot {
     width: 100%;
     height: auto;
-    display: block;
   }
 
-  .grid {
-    stroke: var(--line);
+  .grid,
+  .cursor {
+    stroke: var(--text-2);
+    stroke-width: 1;
   }
 
   .axis {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    fill: var(--muted);
+    font-family: var(--font);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--text-2);
   }
 
   .hit {
     fill: transparent;
-  }
-
-  .cursor {
-    stroke: var(--line-strong);
   }
 
   .ln {
@@ -205,30 +216,15 @@
   .fc__readout {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 1rem;
+    gap: 0.3rem 1.25rem;
     min-height: 1.6rem;
-    margin-top: var(--space-xs);
-    font-family: var(--font-mono);
-    font-size: var(--fs-caption);
-    color: var(--ink-2);
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
   }
 
   .fc__readout--idle {
-    color: var(--muted);
-  }
-
-  figcaption {
-    margin-top: var(--space-xs);
-    font-size: var(--fs-caption);
-    color: var(--muted);
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    color: var(--text-2);
   }
 </style>
