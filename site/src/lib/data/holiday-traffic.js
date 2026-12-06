@@ -13,8 +13,8 @@
 export const mock = true;
 
 export const brief = [
-  'Bangkok and its metropolitan region are the centre of Thailand’s economy. Over long holidays many residents travel home to the provinces, and the highways fill in both directions: over Songkran alone, about 6.84 million vehicles travel in and out of Bangkok on 11 major highways.',
-  'It builds a database of traffic counts from Department of Highways detectors, then forecasts daily inbound and outbound volume on the main highways, especially over long holidays such as New Year and Songkran, so traffic can be managed before the rush.'
+  'Bangkok and its metropolitan region are the center of Thailand’s economy. Over long holidays many residents travel home to the provinces, and the highways fill in both directions: over Songkran alone, about 6.84 million vehicles travel in and out of Bangkok on 11 major highways.',
+  'The project builds a database of traffic counts from Department of Highways detectors, then forecasts daily inbound and outbound volume on the main highways, especially over long holidays such as New Year and Songkran, so traffic can be managed before the rush.'
 ];
 
 /** @typedef {{ no: string, name: string }} Route  a study highway: its route number and DOH name */
@@ -25,13 +25,13 @@ export const routes = [
   { no: '1', name: 'Phahonyothin' },
   { no: '4', name: 'Phetkasem' },
   { no: '32', name: 'Asian Highway' },
-  { no: '34', name: 'Bang Na–Trat' },
+  { no: '34', name: 'Bang Na-Trat' },
   { no: '35', name: 'Rama II' },
-  { no: '304', name: 'Min Buri–Kabin Buri' },
-  { no: '305', name: 'Rangsit–Nakhon Nayok' },
-  { no: '340', name: 'Bang Bua Thong–Chai Nat' },
+  { no: '304', name: 'Min Buri-Kabin Buri' },
+  { no: '305', name: 'Rangsit-Nakhon Nayok' },
+  { no: '340', name: 'Bang Bua Thong-Chai Nat' },
   { no: '347', name: 'Ayutthaya bypass' },
-  { no: 'M7', name: 'Bangkok–Chon Buri–Pattaya–Map Ta Phut motorway' }
+  { no: 'M7', name: 'Bangkok-Chon Buri-Pattaya-Map Ta Phut motorway' }
 ];
 
 /*
@@ -76,20 +76,20 @@ export const stations = [
 /* Bands used on the map for station online rate and for road volume (slide 29). */
 /** @type {OnlineBand[]} */
 export const onlineBands = [
-  { min: 80, label: '≥ 80%', color: '#22a55b' },
-  { min: 50, label: '50–79%', color: '#8cc63f' },
-  { min: 25, label: '25–49%', color: '#e6b422' },
-  { min: 10, label: '10–24%', color: '#ee7d2b' },
-  { min: 0, label: '< 10%', color: '#e0443e' }
+  { min: 80, label: '80% or more', color: '#22a55b' },
+  { min: 50, label: '50 to 79%', color: '#8cc63f' },
+  { min: 25, label: '25 to 49%', color: '#e6b422' },
+  { min: 10, label: '10 to 24%', color: '#ee7d2b' },
+  { min: 0, label: 'Under 10%', color: '#e0443e' }
 ];
 
 /* DOH road classes by route number; `cls` in road-sections.geojson indexes this list from 1. */
 /** @type {RoadClass[]} */
 export const roadClasses = [
-  { label: 'National (1–99)', color: '#e0443e' },
-  { label: 'Primary (100–999)', color: '#ee7d2b' },
-  { label: 'Secondary (1000–3999)', color: '#e6b422' },
-  { label: 'Local (4000+)', color: '#5a9a3c' }
+  { label: 'National (1 to 99)', color: '#e0443e' },
+  { label: 'Primary (100 to 999)', color: '#ee7d2b' },
+  { label: 'Secondary (1000 to 3999)', color: '#e6b422' },
+  { label: 'Local (4000 and above)', color: '#5a9a3c' }
 ];
 
 /* Years with station online rates in per-stations.geojson. */
@@ -98,11 +98,11 @@ export const sectionYears = [2021, 2022, 2023, 2024, 2025];
 
 /** @type {VolumeBand[]} */
 export const volumeBands = [
-  { label: '< 5,000', color: '#6f9cf0' },
-  { label: '5k–20k', color: '#2fc496' },
-  { label: '20k–60k', color: '#e6c229' },
-  { label: '60k–120k', color: '#ee7d2b' },
-  { label: '> 120,000', color: '#e0443e' }
+  { label: 'Under 5,000', color: '#6f9cf0' },
+  { label: '5,000 to 20,000', color: '#2fc496' },
+  { label: '20,000 to 60,000', color: '#e6c229' },
+  { label: '60,000 to 120,000', color: '#ee7d2b' },
+  { label: 'Over 120,000', color: '#e0443e' }
 ];
 
 /*
@@ -115,7 +115,7 @@ export const volumeBands = [
 /** @type {HolidaySeries} */
 export const songkranRoute1 = {
   title: 'Route 1 inbound over Songkran',
-  where: 'Pratu Nam Phra In–Nong Khae, km 60+650',
+  where: 'Pratu Nam Phra In to Nong Khae, km 60+650',
   unit: 'vehicles per day',
   days: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
   series: [
@@ -138,8 +138,8 @@ export const songkranRoute1 = {
 export const keyFacts = [
   { label: 'Highways', value: '10', note: 'Routes 1, 4, 32, 34, 35, 304, 305, 340, 347 and Motorway 7' },
   { label: 'PER stations', value: '331', note: 'Matched to 3,044 road sections' },
-  { label: 'Holiday data', value: '2016–2025', note: 'Seven high-risk days, New Year and Songkran' },
-  { label: '15-min data', value: '2021–2023', note: 'Continuous counts, averaged to days' },
+  { label: 'Holiday data', value: '2016 to 2025', note: 'Seven high-risk days, New Year and Songkran' },
+  { label: '15-min data', value: '2021 to 2023', note: 'Continuous counts, averaged to days' },
   { label: 'Source', value: 'DOH', note: 'Microwave radar sensors, Bureau of Highway Safety' },
   { label: 'References', value: '3', note: 'Studies reviewed for the model choice' }
 ];
@@ -306,12 +306,12 @@ export const howItIsBuilt = [
   {
     term: 'Transformer',
     detail:
-      'Time series first, economic variables in support. It predicts the ratio of a day to its 7-day rolling mean, then multiplies by the previous day’s volume. Data is split by date into train, validation and test; the Songkran test runs March to June 2023, the New Year test November 2022 to January 2023.'
+      'The time series is the main input, and economic variables support it. It predicts the ratio of a day to its 7-day rolling mean, then multiplies by the previous day’s volume. Data is split by date into train, validation and test; the Songkran test runs March to June 2023, the New Year test November 2022 to January 2023.'
   },
   {
     term: 'Random Forest',
     detail:
-      'Three stages: forecast each route’s 7-day total from economic and road variables, split it into daily shares from calendar and holiday variables, then sum to a network total. Trained on 2016–2022 to test 2023, and on 2016–2024 to test 2025.'
+      'Three stages: forecast each route’s 7-day total from economic and road variables, split it into daily shares from calendar and holiday variables, then sum to a network total. It is trained on 2016 to 2022 and tested on 2023, then trained on 2016 to 2024 and tested on 2025.'
   },
   {
     term: 'Evaluation',
@@ -372,7 +372,7 @@ export const references = {
   ],
   data: [
     'Department of Highways, Bureau of Highway Safety: traffic counts from microwave radar sensors.',
-    'Ministry of Transport: Songkran 2025 travel and traffic summary, 11–17 April 2025.',
+    'Ministry of Transport: Songkran 2025 travel and traffic summary, 11 to 17 April 2025.',
     'Department of Disaster Prevention and Mitigation: Songkran 2025 road-accident statistics.',
     'National Statistical Office: Population Migration Survey 2023.'
   ]

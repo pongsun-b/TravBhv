@@ -298,9 +298,9 @@
   <section class="td__panel td__panel--acc">
     <header><h4>Model accuracy</h4><span class="tag">MAE · MAPE · RMSE</span></header>
     <div class="kpis">
-      <div class="kpi"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
-      <div class="kpi"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : '—'}</strong><small>percent</small></div>
-      <div class="kpi"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : '—'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi"><span>MAE</span><strong>{metrics ? fmtNum(metrics.mae) : 'No data'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
+      <div class="kpi"><span>MAPE</span><strong>{metrics ? metrics.mape.toFixed(1) : 'No data'}</strong><small>percent</small></div>
+      <div class="kpi"><span>RMSE</span><strong>{metrics ? fmtNum(metrics.rmse) : 'No data'}</strong><small>{result ? result.unit.replace(/^mean /, '') : 'vehicles'}</small></div>
     </div>
     {#if !result}<p class="empty empty--small">Show a prediction to score it.</p>{/if}
   </section>

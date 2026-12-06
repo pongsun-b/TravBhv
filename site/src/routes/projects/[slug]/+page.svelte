@@ -87,7 +87,7 @@
 <!-- 5. How it is built -->
 <section class="section">
   <div class="wrap">
-    <SectionHead title="How it is built" />
+    <SectionHead title="How the forecasts are built" />
     <dl class="method">
       {#each c.howItIsBuilt as item (item.term)}
         <div>
@@ -102,7 +102,7 @@
 <!-- 6. Lines of work -->
 <section class="section">
   <div class="wrap">
-    <SectionHead title="Lines of work" />
+    <SectionHead title="Parts of the project" />
     <ol class="lines">
       {#each c.linesOfWork as line (line.title)}
         <li>

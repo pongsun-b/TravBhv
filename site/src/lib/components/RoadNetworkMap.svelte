@@ -290,10 +290,10 @@
 
 <div class="rn">
   <header class="rn__bar">
-    <h3>PER station &amp; road section map</h3>
+    <h3>PER station and road section map</h3>
     <div class="rn__layers" role="group" aria-label="Map layers">
       <button type="button" aria-pressed={showStations} onclick={() => (showStations = !showStations)}>● PER stations</button>
-      <button type="button" aria-pressed={showRoads} onclick={() => (showRoads = !showRoads)}>— Road shapes</button>
+      <button type="button" aria-pressed={showRoads} onclick={() => (showRoads = !showRoads)}>Road shapes</button>
       <button type="button" aria-pressed={showHeat} onclick={() => (showHeat = !showHeat)}>▤ Traffic heatmap</button>
     </div>
     <p class="rn__counts">
@@ -363,7 +363,7 @@
                 <button type="button" onclick={() => (picked = f)}>Map</button>
               </div>
               <p>{f.properties.name}</p>
-              <p class="rn__km mono">{km(f.properties.km_from)}–{km(f.properties.km_to)} · {f.properties.length_km.toFixed(2)} km</p>
+              <p class="rn__km mono">{km(f.properties.km_from)} to {km(f.properties.km_to)} · {f.properties.length_km.toFixed(2)} km</p>
             </li>
           {/each}
         </ul>

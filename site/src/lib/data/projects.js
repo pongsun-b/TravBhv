@@ -21,7 +21,7 @@ export const featured = /** @satisfies {{ title: string, summary: string, link: 
     title:
       'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
     summary:
-      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from detector counts by site, route and direction.',
+      'Forecasting daily traffic on the major highways into and out of Bangkok over long holidays, from detector counts by site, route and direction.',
     link: { label: 'Open the project', href: 'projects/holiday-highway-traffic/' },
     image: null
   }
@@ -79,7 +79,7 @@ export const projectPages = [
       'Traffic Volume Forecasting Model for Major Highways Entering and Exiting Bangkok Metropolitan Area',
     shortTitle: 'Holiday highway traffic forecasting',
     summary:
-      'Forecasting daily traffic on the major highways into and out of Bangkok over continuous holidays, from Department of Highways detector counts.',
+      'Forecasting daily traffic on the major highways into and out of Bangkok over long holidays, from Department of Highways detector counts.',
     access: 'restricted',
     content: holidayTraffic
   }

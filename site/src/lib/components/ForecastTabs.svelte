@@ -134,7 +134,7 @@
     aria-disabled={!both}
     title={both ? '' : 'Needs both models for the same festival'}
     onclick={() => both && (tab = 'combined')}
-  >Combined{both ? '' : ' 🔒'}</button>
+  >Combined</button>
 </div>
 {#if tab === 'combined' && both}
   {@render combined()}
