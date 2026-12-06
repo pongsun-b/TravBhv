@@ -9,8 +9,8 @@
    */
   import { onMount } from 'svelte';
   import { asset } from '$app/paths';
-  import { loadLeaflet, addBasemap } from '$lib/leaflet.js';
-  import ForecastChart from '$lib/components/ForecastChart.svelte';
+  import { loadLeaflet, addBasemap } from '#lib/leaflet.js';
+  import ForecastChart from '#lib/components/ForecastChart.svelte';
   import {
     stations,
     routes,
@@ -19,7 +19,7 @@
     festivalNames,
     songkranRoute1,
     routeColors
-  } from '$lib/data/holiday-traffic.js';
+  } from '#lib/data/holiday-traffic.js';
 
   let model = $state('transformer');
   let stationId = $state('all');
@@ -162,7 +162,7 @@
       return;
     }
     const study = new Set(routes.map((r) => r.no));
-    fetch(asset('/geo/holiday/road-sections.geojson'))
+    fetch(asset('geo/holiday/road-sections.geojson'))
       .then((r) => r.json())
       .then((fc) => {
         if (!showRoutes) return;

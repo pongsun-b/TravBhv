@@ -1,11 +1,11 @@
 <script>
   import { resolve } from '$app/paths';
-  import { site } from '$lib/data/site.js';
-  import SectionHead from '$lib/components/SectionHead.svelte';
-  import RoadNetworkMap from '$lib/components/RoadNetworkMap.svelte';
-  import TrafficDashboard from '$lib/components/TrafficDashboard.svelte';
-  import ForecastTabs from '$lib/components/ForecastTabs.svelte';
-  import AccuracyTree from '$lib/components/AccuracyTree.svelte';
+  import { site } from '#lib/data/site.js';
+  import SectionHead from '#lib/components/SectionHead.svelte';
+  import RoadNetworkMap from '#lib/components/RoadNetworkMap.svelte';
+  import TrafficDashboard from '#lib/components/TrafficDashboard.svelte';
+  import ForecastTabs from '#lib/components/ForecastTabs.svelte';
+  import AccuracyTree from '#lib/components/AccuracyTree.svelte';
 
   let { data } = $props();
   const project = $derived(data.project);
@@ -23,7 +23,7 @@
 
 <!-- 1. Brief -->
 <section class="wrap page-head">
-  <p class="crumb"><a href={resolve('/projects/')}>Projects</a></p>
+  <p class="crumb"><a href={resolve('projects/')}>Projects</a></p>
   {#if restricted}
     <p class="badge">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -143,7 +143,7 @@
         </p>
         <div class="gate__actions">
           <a class="btn btn--primary" href={requestHref}>Request access</a>
-          <a class="btn btn--ghost" href={resolve('/data/')}>See open data</a>
+          <a class="btn btn--ghost" href={resolve('data/')}>See open data</a>
         </div>
       </div>
     {/if}

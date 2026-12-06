@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { projectPages, projectBySlug } from '$lib/data/projects.js';
+import { projectPages, projectBySlug } from '#lib/data/projects.js';
 
 /** Enumerate every project so each one is prerendered to its own folder. */
 export const entries = () => projectPages.map((project) => ({ slug: project.slug }));

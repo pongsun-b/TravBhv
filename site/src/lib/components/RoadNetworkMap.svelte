@@ -9,8 +9,8 @@
    */
   import { onMount } from 'svelte';
   import { asset } from '$app/paths';
-  import { loadLeaflet, addBasemap, THAILAND } from '$lib/leaflet.js';
-  import { onlineBands, volumeBands, roadClasses, sectionYears } from '$lib/data/holiday-traffic.js';
+  import { loadLeaflet, addBasemap, THAILAND } from '#lib/leaflet.js';
+  import { onlineBands, volumeBands, roadClasses, sectionYears } from '#lib/data/holiday-traffic.js';
 
   const NO_DATA = { label: 'No data', color: '#8a8f8c' };
   const volumeBreaks = [5000, 20000, 60000, 120000];
@@ -94,8 +94,8 @@
     let cancelled = false;
     Promise.all([
       loadLeaflet(),
-      fetch(asset('/geo/holiday/per-stations.geojson')).then((r) => r.json()),
-      fetch(asset('/geo/holiday/road-sections.geojson')).then((r) => r.json())
+      fetch(asset('geo/holiday/per-stations.geojson')).then((r) => r.json()),
+      fetch(asset('geo/holiday/road-sections.geojson')).then((r) => r.json())
     ])
       .then(([lib, st, sec]) => {
         if (cancelled) return;

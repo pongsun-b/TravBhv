@@ -5,8 +5,8 @@
    * it compares daily error in percent, since the two models report on
    * different scales.
    */
-  import ForecastChart from '$lib/components/ForecastChart.svelte';
-  import { forecasts, modelNames, festivalNames } from '$lib/data/holiday-traffic.js';
+  import ForecastChart from '#lib/components/ForecastChart.svelte';
+  import { forecasts, modelNames, festivalNames } from '#lib/data/holiday-traffic.js';
 
   const colors = {
     actual: 'var(--ink)',
