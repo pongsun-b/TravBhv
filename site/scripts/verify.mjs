@@ -206,14 +206,17 @@ for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
   const failures = [];
 
-  /* Access map: canvas actually paints, and station search works. */
+  /* Walk-access map: the layers draw with every rail line in its own colour, the rail and view
+     switches work, and Find moves to a station. */
   await page.goto(BASE + '/access/', { waitUntil: 'load' });
-  await page.waitForSelector('canvas', { timeout: 20000 });
-  await page.waitForTimeout(3500);
+  const mapReady = await page
+    .waitForSelector('[data-map][data-state="ready"]', { timeout: 20000 })
+    .then(() => true, () => false);
+  if (!mapReady) failures.push('access map never reached the ready state');
+  await page.waitForTimeout(700);
   const painted = await page.evaluate(() => {
-    const c = document.querySelector('canvas');
-    const ctx = c.getContext('2d');
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const c = document.querySelector('.map__canvas canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     const set = new Set();
     for (let i = 0; i < d.length; i += 4 * 97) {
       set.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
@@ -223,19 +226,65 @@ for (const w of WIDTHS) {
   });
   if (painted.distinctColours < 6) failures.push('access map canvas looks blank');
 
-  await page.fill('#station-find', 'Ari');
-  await page.click('form.finder button[type="submit"]');
-  await page.waitForTimeout(400);
-  const findMsg = await page.textContent('.finder__msg').catch(() => '');
-  if (!findMsg || /no station/i.test(findMsg)) failures.push('station search did not resolve Ari');
+  // How many canvas pixels carry exactly this colour.
+  const countColour = (hex) =>
+    page.evaluate((h) => {
+      const c = document.querySelector('.map__canvas canvas');
+      const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const want = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i] === want[0] && px[i + 1] === want[1] && px[i + 2] === want[2]) n++;
+      }
+      return n;
+    }, hex);
+  const lineColours = {
+    'BTS Sukhumvit': '#76b729',
+    'BTS Silom': '#02817d',
+    Gold: '#d4af37',
+    'MRT Blue': '#1964b7',
+    'MRT Purple': '#660066',
+    'MRT Yellow': '#f4da01',
+    'MRT Pink': '#ce5981'
+  };
+  const missingLines = [];
+  for (const [line, hex] of Object.entries(lineColours)) {
+    if (!(await countColour(hex))) missingLines.push(line);
+  }
+  if (missingLines.length) failures.push('access map draws no pixels for ' + missingLines.join(', '));
+  const lineKeys = await page.locator('[data-lines] .keys li').count();
+  if (lineKeys !== 8) failures.push(`rail legend lists ${lineKeys} keys, not the seven lines and other track`);
 
-  /* Layered views: switch to the station-count view. */
-  await page.click('button:has-text("Stations in 15 min")');
+  await page.uncheck('[data-toggle="rail"]');
+  const railLegendHidden = await page.locator('[data-lines]').isHidden();
+  const blueAfterRailOff = await countColour(lineColours['MRT Blue']);
+  if (!railLegendHidden) failures.push('rail legend stayed when rail lines were switched off');
+  if (blueAfterRailOff) failures.push('rail lines still drawn after switching them off');
+  await page.check('[data-toggle="rail"]');
+
+  await page.click('[data-view="stations15"]');
   await page.waitForTimeout(1200);
-  const legendSwitch = await page.textContent('.legend').catch(() => '');
-  if (!/4 or more/.test(legendSwitch)) failures.push('station-count view legend did not switch');
+  const stationsLegend = await page.locator('[data-legend="stations15"]').isVisible();
+  const stationsLegendText = (await page.textContent('[data-legend="stations15"]').catch(() => '')) ?? '';
+  const speedDisabled = await page.locator('[data-speed="4"]').isDisabled();
+  if (!stationsLegend || !/4 or more/.test(stationsLegendText)) failures.push('station-count view legend did not switch');
+  if (!speedDisabled) failures.push('walking speed stayed enabled in the station-count view');
 
-  report.interactions.accessMap = { painted, stationSearch: findMsg.trim(), viewSwitch: /4 or more/.test(legendSwitch) };
+  await page.fill('#station-find', 'Asok');
+  await page.click('[data-find] button[type="submit"]');
+  await page.waitForTimeout(700);
+  const findMsg = ((await page.textContent('[data-find-msg]').catch(() => '')) ?? '').trim();
+  if (!/asok/i.test(findMsg)) failures.push('station search did not find Asok');
+
+  report.interactions.accessMap = {
+    ready: mapReady,
+    painted,
+    missingLines,
+    lineKeys,
+    railOff: { legendHidden: railLegendHidden, blueLinePixels: blueAfterRailOff },
+    stations15: { legendShown: stationsLegend, speedDisabled },
+    stationSearch: findMsg
+  };
 
   /* Publications filter. */
   await page.goto(BASE + '/publications/', { waitUntil: 'load' });

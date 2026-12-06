@@ -34,7 +34,7 @@ export const walkAccessMethod = [
   {
     term: 'Primal and dual',
     detail:
-      'These terms come from Cui and Levinson (2020). Primal access counts the opportunities within a cost limit. Dual access is the cost of reaching a given number of opportunities. The default map shows dual access to one station: the minutes to the nearest one. "Stations in 15 min" shows primal access: how many urban-rail stations are within a 15-minute walk at 4.0 km/h. Here the opportunities are rail stations. The speed setting does not change that layer.'
+      'These terms come from Cui and Levinson (2020). Primal access counts the opportunities within a cost limit. Dual access is the cost of reaching a given number of opportunities. The default map shows dual access to one station: the minutes to the nearest one. "Number of stations in 15 minutes" shows primal access: how many urban-rail stations are within a 15-minute walk at 4.0 km/h. Here the opportunities are rail stations. The speed setting does not change that layer.'
   },
   {
     term: 'Study area',
