@@ -1,12 +1,11 @@
 /** @typedef {import('$app/types').Path} Path  a page of this site, written without the leading slash */
 /** @typedef {{ label: string, href: Path }} Link */
+/** @typedef {{ id: string, label: string, href: Path }} NavLink */
+/** @typedef {{ id: string, label: string, items: Link[] }} NavGroup */
 
 export const site = {
   name: 'TBRG',
   fullName: 'Travel Behavior Research Group',
-  tagline: 'How a city moves, one decision at a time.',
-  description:
-    'TBRG is the Travel Behavior Research Group. We study how people move through Bangkok and what those choices mean for transport systems, planning, and policy.',
   affiliation: {
     dept: 'Department of Civil Engineering',
     university: 'Chulalongkorn University',
@@ -20,22 +19,42 @@ export const site = {
     mapUrl: 'https://maps.app.goo.gl/Z5wdK469MZw9jFod9',
     scholar: 'https://scholar.google.com/citations?hl=en&user=oLV6IeQAAAAJ'
   },
-  nav: /** @satisfies {Link[]} */ ([
-    { label: 'Research', href: 'research/' },
-    { label: 'About', href: 'about/' },
-    { label: 'People', href: 'people/' },
-    { label: 'Publications', href: 'publications/' },
-    { label: 'Data', href: 'data/' },
-    { label: 'Access', href: 'access/' },
-    { label: 'Simulator', href: 'simulator/' },
-    { label: 'News', href: 'news/' }
+  /* The menu: Home and Data are plain links; About, Tools and Notes open a group. Words and order as the
+     owner set them on 3 December 2026. Header.svelte renders it, and nav.js marks the current page. */
+  nav: /** @satisfies {(NavLink | NavGroup)[]} */ ([
+    { id: 'home', label: 'Home', href: '/' },
+    {
+      id: 'about',
+      label: 'About',
+      items: [
+        { label: 'Our Group', href: 'about/' },
+        { label: 'Research', href: 'research/' },
+        { label: 'Projects', href: 'projects/' },
+        { label: 'Publications', href: 'publications/' },
+        { label: 'People', href: 'people/' }
+      ]
+    },
+    { id: 'data', label: 'Data', href: 'data/' },
+    {
+      id: 'tools',
+      label: 'Tools',
+      items: [
+        { label: 'Walk-access Map', href: 'access/' },
+        { label: 'Mode-choice Simulator', href: 'simulator/' }
+      ]
+    },
+    {
+      id: 'notes',
+      label: 'Notes',
+      items: [
+        { label: 'Articles', href: 'notes/' },
+        { label: 'News', href: 'news/' }
+      ]
+    }
   ]),
-  /* Routes that exist but sit one level down in the navigation. */
-  secondaryNav: /** @satisfies {Link[]} */ ([
-    { label: 'Projects', href: 'projects/' },
-    { label: 'Contact and join', href: 'contact/' }
-  ]),
-  cta: /** @satisfies {Link} */ ({ label: 'Contact', href: 'contact/' })
+  cta: /** @satisfies {Link} */ ({ label: 'Contact Us', href: 'contact/' }),
+  /* Links in the footer under the three columns. The footer shows the row only when it is not empty. */
+  footerNav: /** @type {Link[]} */ ([{ label: 'Terms and Conditions', href: 'terms/' }])
 };
 
 export const labWork = /** @satisfies {{ id: string, title: string, summary: string, href?: Path }[]} */ ([
@@ -43,23 +62,23 @@ export const labWork = /** @satisfies {{ id: string, title: string, summary: str
     id: 'transportation-engineering',
     title: 'Transportation engineering',
     summary:
-      'Safe, efficient movement of people and goods, and the systems that carry that movement.'
+      'How to move people and goods safely and efficiently, and the systems that carry them.'
   },
   {
     id: 'travel-behavior',
     title: 'Travel behavior surveys and analysis',
-    summary: 'Mode, time, purpose, and the preferences behind those choices.'
+    summary: 'How, when and why people travel, and the preferences behind those choices.'
   },
   {
     id: 'transportation-planning',
     title: 'Transportation planning',
-    summary: 'What the network needs next, from current use to future demand.'
+    summary: 'What the transport network needs next, based on current use and future demand.'
   },
   {
     id: 'first-mile-access',
-    title: 'First-mile walk access',
+    title: 'Walk access to rail stations',
     summary:
-      'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
+      'Maps of the area within a 5, 10 and 15 minute walk of each rail station exit (isochrones). Walks follow the OpenStreetMap walking network at a typical 4.0 km/h. River and canal boat piers are an extra layer.',
     href: 'access/'
   }
 ]);

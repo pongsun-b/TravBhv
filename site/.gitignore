@@ -5,6 +5,8 @@ node_modules
 # Enquiry ledger - stays on the server, never committed
 /data
 /.openclaw-tmp
+# Screenshots written by the check scripts
+/reports/shots
 .env
 .env.*
 !.env.example

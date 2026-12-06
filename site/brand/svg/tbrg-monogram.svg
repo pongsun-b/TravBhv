@@ -1,3 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.60 -76.00 70.40 80.00" role="img" aria-label="TBRG monogram">
-  <path fill="currentColor" d="M41.30 0L25.90 0L25.90-60.20L2.40-60.20L2.40-72L64.80-72L64.80-60.20L41.30-60.20"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="TBRG monogram" role="img" viewBox="-1.6 -76 70.4 80"><path fill="currentColor" d="M41.3 0H25.9v-60.2H2.4V-72h62.4v11.8H41.3"/></svg>

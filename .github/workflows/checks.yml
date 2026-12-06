@@ -19,7 +19,7 @@ jobs:
   site:
     name: Build and verify the site
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: site
@@ -37,8 +37,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
         env:
-          # verify.mjs runs in the Google Chrome that GitHub's Ubuntu runners already have.
+          # The browser checks run in the Google Chrome that GitHub's Ubuntu runners already have.
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          # @carbon/icons runs IBM's telemetry script on install; this turns it off.
+          IBM_TELEMETRY_DISABLED: "true"
 
       - name: Repository guard
         run: npm run verify:repo
@@ -46,23 +48,53 @@ jobs:
       - name: Type check
         run: npm run check
 
+      - name: Color pairings
+        run: node scripts/check-colours.mjs
+
       - name: Build
-        # The default enquiry mode, so the form test below can submit to the local endpoint.
+        # The default enquiry mode, so the form checks below can submit to the local endpoint.
         run: npm run build
 
-      - name: Accessibility, links, layout and interactions
+      - name: Text rules
+        run: node scripts/check-text.mjs
+
+      - name: Start the site
+        id: server
+        # The server keeps running in the background for the steps below, until the job ends.
         run: |
-          npm run serve &
+          npm run serve > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 30); do
-            curl -fs http://localhost:4180/ > /dev/null && break
+            curl -fs http://localhost:4180/ > /dev/null && exit 0
             sleep 1
           done
-          node scripts/verify.mjs
+          echo "::error::The site server did not answer on port 4180 within 30 seconds."
+          cat "$RUNNER_TEMP/server.log"
+          exit 1
 
-      - name: Keep the verification report
+      # Each browser check runs even when the one before it failed, so one run shows every failure.
+      - name: Accessibility, links, layout and interactions
+        if: (success() || failure()) && steps.server.outcome == 'success'
+        run: node scripts/verify.mjs
+
+      - name: Motion and phone behavior
+        if: (success() || failure()) && steps.server.outcome == 'success'
+        run: node scripts/check-motion.mjs
+
+      - name: Phone menu rail
+        if: (success() || failure()) && steps.server.outcome == 'success'
+        run: node scripts/check-rail.mjs
+
+      - name: Contrast and text size
+        if: (success() || failure()) && steps.server.outcome == 'success'
+        run: node scripts/check-contrast.mjs
+
+      - name: Keep the reports and screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: verification-report
-          path: site/reports/verification.json
+          name: check-reports
+          path: |
+            site/reports/verification.json
+            site/reports/shots/
+            ${{ runner.temp }}/server.log
           if-no-files-found: ignore

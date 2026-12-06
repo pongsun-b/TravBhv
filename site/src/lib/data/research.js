@@ -1,6 +1,5 @@
 export const researchIntro = {
-  kicker: 'How movement becomes evidence',
-  lede: 'The lab sits in the Transportation Engineering division of the Department of Civil Engineering at Chulalongkorn University. Work runs from travel decisions outward: surveys and models of how people move, then engineering and planning that can act on that evidence.'
+  lede: 'The group is part of the Transportation Engineering division of the Department of Civil Engineering at Chulalongkorn University. We survey and model how people travel, and engineers and planners use the results.'
 };
 
 export const facultyInterests = [
@@ -11,41 +10,31 @@ export const facultyInterests = [
   'Spatial computable general equilibrium modelling'
 ];
 
-export const walkAccessFeature = {
-  title: 'First-mile walk access',
-  summary:
-    'Network isochrones from station exits on the OpenStreetMap walk graph: 5, 10 and 15 minutes at a typical 4.0 km/h, with river and canal boat piers as an extra layer.',
-  image: 'media/walk-access-16x9.jpg',
-  imageAlt:
-    'Map of Bangkok walk access to urban rail at a typical 4.0 km/h: white under 5 minutes, gold 5 to 10, orange 10 to 15, red beyond 15.',
-  caption: 'Walk access to urban rail: 5, 10 and 15 minutes from a station exit at a typical 4.0 km/h.'
-};
-
 export const ptaNote =
-  'A related lab project, the Public Transport Accessibility Index (PTAI), measures demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts. The walk-access map is the walk to rail, not that index.';
+  'A related project of the group, the Public Transport Accessibility Index (PTAI), measures demand-weighted generalized travel cost across 88 inner-Bangkok subdistricts. The walk-access map covers only the walk to rail and is calculated separately.';
 
 // How the walk-access layers are constructed. Kept as structured data so the
 // same explanation can render on the Research page and the Data page.
 export const walkAccessMethod = [
   {
-    term: 'Origins',
+    term: 'Starting points',
     detail:
-      'Station exits (OSM subway entrances), not the station centroid. If no exit is mapped, the station node is used.'
+      'Walks start at station exits (subway entrances in OpenStreetMap). Where no exit is mapped, the walk starts at the station point.'
   },
   {
-    term: 'Network',
+    term: 'Walking network',
     detail:
-      'OpenStreetMap walk graph. Default speed 4.0 km/h (67 m/min), a typical walk in Bangkok heat rather than the 5 km/h realtor figure. Slow 3.6 km/h and brisk 4.5 km/h are precomputed. At 4.0 km/h, 5 minutes is 333 m on the network, 10 minutes is 667 m, 15 minutes is 1 km.'
+      'Walks follow the OpenStreetMap walking network. The default speed is 4.0 km/h (67 m/min), a typical walk in Bangkok heat; property listings usually assume 5 km/h. A slow 3.6 km/h and a brisk 4.5 km/h are calculated in advance. At 4.0 km/h, 5 minutes is 333 m along the network, 10 minutes is 667 m and 15 minutes is 1 km.'
   },
   {
-    term: 'Unions',
+    term: 'Combining the areas',
     detail:
-      'Isochrone per exit, unioned by station, then across all stations. White is under 5 minutes, gold is 5 to 10, orange is 10 to 15, red is the study area beyond 15.'
+      'Each exit gets its own walking area (isochrone). The areas are merged for each station, then across all stations. White is under 5 minutes, gold is 5 to 10, orange is 10 to 15, and red is the study area beyond 15.'
   },
   {
     term: 'Primal and dual',
     detail:
-      'Cui and Levinson (2020): primal counts opportunities inside a cost threshold, dual is the cost to reach a given number of them. The default map is dual access to one station, the minutes to the nearest. Stations in 15 min counts how many urban-rail stations sit inside a 15-minute walk at 4.0 km/h. Stations are the opportunities, not jobs. Speed does not apply to that layer.'
+      'These terms come from Cui and Levinson (2020). Primal access counts the opportunities within a cost limit. Dual access is the cost of reaching a given number of opportunities. The default map shows dual access to one station: the minutes to the nearest one. "Number of stations in 15 minutes" shows primal access: how many urban-rail stations are within a 15-minute walk at 4.0 km/h. Here the opportunities are rail stations. The speed setting does not change that layer.'
   },
   {
     term: 'Study area',
@@ -55,11 +44,11 @@ export const walkAccessMethod = [
   {
     term: 'Lines',
     detail:
-      'Default is urban rail: BTS Sukhumvit, Silom, and Gold; MRT Blue, Purple, Yellow, and Pink; Airport Rail Link; SRT Dark Red and Light Red. An optional toggle adds Chao Phraya and canal boat piers. Not conventional SRT and not the unopened Orange line.'
+      'The default is urban rail: BTS Sukhumvit, Silom, and Gold; MRT Blue, Purple, Yellow, and Pink; Airport Rail Link; SRT Dark Red and Light Red. A switch adds Chao Phraya and canal boat piers. Conventional SRT trains and the unopened Orange line are left out.'
   },
   {
     term: 'Limits',
     detail:
-      'Parks, rivers, and expressway boxes stay red when they have no walkable OSM edges. Missing exits in OSM make some stations look worse than they are. Speed options are precomputed layers, not a live router.'
+      'Parks, rivers, and expressway boxes stay red where OpenStreetMap has no walkable paths. Exits missing from OpenStreetMap make some stations look worse than they are. The speed options are layers calculated in advance; the map does not compute routes live.'
   }
 ];

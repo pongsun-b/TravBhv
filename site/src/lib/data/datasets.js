@@ -1,12 +1,12 @@
 export const dataset = {
   title: 'Walk access to urban rail',
   summary:
-    'Isochrones, station exits, khet boundaries, and a 16:9 poster for the walk-access map. Built from OpenStreetMap (ODbL). Default walk 4.0 km/h, plus 3.6 and 4.5. Optional Chao Phraya and canal boat piers.',
+    'Walking areas (isochrones), station exits, district (khet) boundaries and a 16:9 poster for the walk-access map. Built from OpenStreetMap data (ODbL license). The default walking speed is 4.0 km/h, with 3.6 and 4.5 km/h as options. Chao Phraya and canal boat piers are optional.',
   poster: /** @type {import('$app/types').AssetPath} */ ('media/walk-access-16x9.jpg'),
   files: [
     {
       name: 'classes.geojson',
-      detail: 'Default rail at 4.0 km/h, classified under 5 / 5-10 / 10-15 / over 15 minutes'
+      detail: 'Default rail layer at 4.0 km/h, in four classes: under 5, 5 to 10, 10 to 15 and over 15 minutes'
     },
     { name: 'classes_36.geojson', detail: 'Same classes at 3.6 km/h' },
     { name: 'classes_45.geojson', detail: 'Same classes at 4.5 km/h' },
@@ -18,7 +18,7 @@ export const dataset = {
     { name: 'station_iso.geojson', detail: 'Per-station 10 and 15 minute polygons' },
     {
       name: 'primal_15.geojson',
-      detail: 'Count of stations inside a 15-minute walk at 4.0 km/h (Cui-Levinson primal)'
+      detail: 'Count of stations within a 15-minute walk at 4.0 km/h (primal access, Cui and Levinson)'
     },
     { name: 'meta.json', detail: 'Speed, date, and station count' },
     { name: 'access-16x9.png', detail: '16:9 poster' }
@@ -38,8 +38,9 @@ export const accessMeta = {
   edgeBufferM: 40,
   osmPulled: '2 September 2026',
   crs: 'EPSG:4326',
+  districts: 50,
   study:
-    'BMA 50 districts plus adjacent station districts in Nonthaburi, Samut Prakan and Pathum Thani',
+    'the 50 districts of Bangkok (BMA), plus adjacent districts with a station in Nonthaburi, Samut Prakan and Pathum Thani',
   lines:
     'BTS Sukhumvit, Silom and Gold; MRT Blue, Purple, Yellow and Pink; Airport Rail Link; SRT Dark Red and Light Red'
 };
@@ -47,9 +48,9 @@ export const accessMeta = {
 export const dataPolicy = [
   {
     term: 'Privacy',
-    detail: 'Personal and sensitive fields are removed or anonymized before any share.'
+    detail: 'We remove or anonymize personal and sensitive fields before sharing any data.'
   },
   { term: 'Documentation', detail: 'Shared files come with enough context to reuse them.' },
   { term: 'Formats', detail: 'Machine-readable where possible.' },
-  { term: 'Citation', detail: 'Use the paper or the dataset citation sent with the files.' }
+  { term: 'Citation', detail: 'Cite the paper or the dataset citation sent with the files.' }
 ];

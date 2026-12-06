@@ -10,10 +10,11 @@
     <link rel="manifest" href="%sveltekit.assets%/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#2E6B57" />
+    <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="TBRG, the Travel Behavior Research Group, studies how people move through Bangkok and what those choices mean for transport systems, planning, and policy."
+      content="TBRG studies how people in Bangkok choose to travel and what those choices mean for transport systems, planning and policy."
     />
 
     <meta property="og:type" content="website" />
@@ -21,7 +22,7 @@
     <meta property="og:title" content="TBRG · Travel Behavior Research Group" />
     <meta
       property="og:description"
-      content="How a city moves, one decision at a time. Research on travel behavior, walk access to urban rail, and transport planning in Bangkok."
+      content="Research on travel behavior, walk access to urban rail and transport planning in Bangkok."
     />
     <meta property="og:image" content="%sveltekit.assets%/media/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -32,6 +33,8 @@
     <script>
       // Resolve the theme before first paint so there is no flash of the wrong mode.
       (function () {
+        // Marks the page as scripted: the header's Menu button, theme switch and rail need it.
+        document.documentElement.classList.add('js');
         try {
           var stored = localStorage.getItem('tbrg-theme');
           var mode =

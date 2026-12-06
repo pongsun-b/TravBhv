@@ -126,7 +126,7 @@ Two checks you can run at any time:
 - `npm run verify:repo` fails if an AI agent or identity file is ever tracked, or if a file the site
   needs has been left uncommitted. No dependencies, safe to run in CI.
 - `node scripts/verify.mjs` is the full suite: accessibility, links, responsive overflow and form
-  interaction across all 17 pages. It needs `npm run serve` running, and Google Chrome or, after
+  interaction across all 18 pages. It needs `npm run serve` running, and Google Chrome or, after
   `npx playwright install chromium`, Playwright's own Chromium.
 
 Node 22.17 or newer; the deploy builds with Node 26. See [`site/README.md`](site/README.md) for

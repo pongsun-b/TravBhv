@@ -5,38 +5,19 @@
  *
  *   node scripts/verify.mjs [baseUrl]
  *
- * Runs in Google Chrome when it is installed, as it is on GitHub's Ubuntu runners. Without Chrome it
- * falls back to Playwright's own Chromium; download that once with: npx playwright install chromium
+ * The routes and the base URL come from lib/routes.mjs, the browser from lib/browser.mjs (Google
+ * Chrome when it is installed, as it is on GitHub's Ubuntu runners, then Playwright's own Chromium;
+ * download that once with: npx playwright install chromium).
  */
-import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { launchBrowser } from './lib/browser.mjs';
+import { BASE, ROUTES } from './lib/routes.mjs';
 
-const BASE = process.argv[2] || 'http://localhost:4180';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 mkdirSync(join(root, 'reports'), { recursive: true });
-
-const ROUTES = [
-  '/',
-  '/about/',
-  '/research/',
-  '/projects/',
-  '/publications/',
-  '/people/',
-  '/data/',
-  '/access/',
-  '/simulator/',
-  '/news/',
-  '/notes/',
-  '/notes/access-compared-with-ptai/',
-  '/notes/primal-and-dual-walk-access/',
-  '/notes/walk-access-to-urban-rail/',
-  '/notes/the-group-is-underway/',
-  '/notes/highway-safety-collaboration/',
-  '/contact/'
-];
 
 const WIDTHS = [
   { name: 'mobile', width: 390, height: 844 },
@@ -58,7 +39,7 @@ const report = {
 
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
-const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
+const browser = await launchBrowser();
 
 /* ---------------------------------------------- console + a11y + perf ---- */
 
@@ -75,8 +56,8 @@ for (const route of ROUTES) {
   const loadMs = Date.now() - t0;
   await page.waitForTimeout(500);
 
-  // Sweep the page so every scroll-reveal element is in its final state before
-  // it is measured; otherwise axe reads still-hidden elements.
+  // Sweep the page so lazy images have loaded and every element is in its final
+  // state before it is measured.
   await page.evaluate(async () => {
     const html = document.documentElement;
     const prev = html.style.scrollBehavior;
@@ -91,6 +72,12 @@ for (const route of ROUTES) {
   });
   await page.waitForTimeout(700);
 
+  /*
+   * Leaflet draws tiles with mix-blend-mode: plus-lighter, which makes axe's
+   * colour-contrast rule throw and skip the page. Plain blending is used for the
+   * check only; the site keeps Leaflet's style.
+   */
+  await page.addStyleTag({ content: '.leaflet-tile { mix-blend-mode: normal !important; }' });
   await page.addScriptTag({ content: axeSource });
   const axe = await page.evaluate(async () => {
     const r = await window.axe.run(document, {
@@ -104,7 +91,9 @@ for (const route of ROUTES) {
         help: v.help
       })),
       passes: r.passes.length,
-      incomplete: r.incomplete.length
+      incomplete: r.incomplete.length,
+      // A rule that throws lands in incomplete with an error and checks nothing.
+      ruleErrors: r.incomplete.filter((i) => i.error).map((i) => i.id)
     };
   });
 
@@ -126,7 +115,8 @@ for (const route of ROUTES) {
     violations: axe.violations,
     violationCount: axe.violations.reduce((n, v) => n + v.nodes, 0),
     passes: axe.passes,
-    incomplete: axe.incomplete
+    incomplete: axe.incomplete,
+    ruleErrors: axe.ruleErrors
   });
   report.console.push({ route, errors });
   report.performance.push({ route, ...perf, measuredLoadMs: loadMs });
@@ -150,7 +140,8 @@ for (const w of WIDTHS) {
         const r = el.getBoundingClientRect();
         if (r.width > widest && r.width > de.clientWidth + 1) {
           widest = Math.round(r.width);
-          culprit = el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : '');
+          const cls = el.getAttribute('class');
+          culprit = el.tagName.toLowerCase() + (cls ? '.' + cls.split(' ')[0] : '');
         }
       }
       return { overflow, widest, culprit };
@@ -194,14 +185,17 @@ for (const w of WIDTHS) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
   const failures = [];
 
-  /* Access map: canvas actually paints, and station search works. */
+  /* Walk-access map: the layers draw with every rail line in its own colour, the rail and view
+     switches work, and Find moves to a station. */
   await page.goto(BASE + '/access/', { waitUntil: 'load' });
-  await page.waitForSelector('canvas', { timeout: 20000 });
-  await page.waitForTimeout(3500);
+  const mapReady = await page
+    .waitForSelector('[data-map][data-state="ready"]', { timeout: 20000 })
+    .then(() => true, () => false);
+  if (!mapReady) failures.push('access map never reached the ready state');
+  await page.waitForTimeout(700);
   const painted = await page.evaluate(() => {
-    const c = document.querySelector('canvas');
-    const ctx = c.getContext('2d');
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const c = document.querySelector('.map__canvas canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     const set = new Set();
     for (let i = 0; i < d.length; i += 4 * 97) {
       set.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
@@ -211,26 +205,72 @@ for (const w of WIDTHS) {
   });
   if (painted.distinctColours < 6) failures.push('access map canvas looks blank');
 
-  await page.fill('#station-find', 'Ari');
-  await page.click('form.finder button[type="submit"]');
-  await page.waitForTimeout(400);
-  const findMsg = await page.textContent('.finder__msg').catch(() => '');
-  if (!findMsg || /no station/i.test(findMsg)) failures.push('station search did not resolve Ari');
+  // How many canvas pixels carry exactly this colour.
+  const countColour = (hex) =>
+    page.evaluate((h) => {
+      const c = document.querySelector('.map__canvas canvas');
+      const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      const want = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i] === want[0] && px[i + 1] === want[1] && px[i + 2] === want[2]) n++;
+      }
+      return n;
+    }, hex);
+  const lineColours = {
+    'BTS Sukhumvit': '#76b729',
+    'BTS Silom': '#02817d',
+    Gold: '#d4af37',
+    'MRT Blue': '#1964b7',
+    'MRT Purple': '#660066',
+    'MRT Yellow': '#f4da01',
+    'MRT Pink': '#ce5981'
+  };
+  const missingLines = [];
+  for (const [line, hex] of Object.entries(lineColours)) {
+    if (!(await countColour(hex))) missingLines.push(line);
+  }
+  if (missingLines.length) failures.push('access map draws no pixels for ' + missingLines.join(', '));
+  const lineKeys = await page.locator('[data-lines] .keys li').count();
+  if (lineKeys !== 8) failures.push(`rail legend lists ${lineKeys} keys, not the seven lines and other track`);
 
-  /* Layered views: switch to the station-count view. */
-  await page.click('button:has-text("Stations in 15 min")');
+  await page.uncheck('[data-toggle="rail"]');
+  const railLegendHidden = await page.locator('[data-lines]').isHidden();
+  const blueAfterRailOff = await countColour(lineColours['MRT Blue']);
+  if (!railLegendHidden) failures.push('rail legend stayed when rail lines were switched off');
+  if (blueAfterRailOff) failures.push('rail lines still drawn after switching them off');
+  await page.check('[data-toggle="rail"]');
+
+  await page.click('[data-view="stations15"]');
   await page.waitForTimeout(1200);
-  const legendSwitch = await page.textContent('.legend').catch(() => '');
-  if (!/4 or more/.test(legendSwitch)) failures.push('station-count view legend did not switch');
+  const stationsLegend = await page.locator('[data-legend="stations15"]').isVisible();
+  const stationsLegendText = (await page.textContent('[data-legend="stations15"]').catch(() => '')) ?? '';
+  const speedDisabled = await page.locator('[data-speed="4"]').isDisabled();
+  if (!stationsLegend || !/4 or more/.test(stationsLegendText)) failures.push('station-count view legend did not switch');
+  if (!speedDisabled) failures.push('walking speed stayed enabled in the station-count view');
 
-  report.interactions.accessMap = { painted, stationSearch: findMsg.trim(), viewSwitch: /4 or more/.test(legendSwitch) };
+  await page.fill('#station-find', 'Asok');
+  await page.click('[data-find] button[type="submit"]');
+  await page.waitForTimeout(700);
+  const findMsg = ((await page.textContent('[data-find-msg]').catch(() => '')) ?? '').trim();
+  if (!/asok/i.test(findMsg)) failures.push('station search did not find Asok');
+
+  report.interactions.accessMap = {
+    ready: mapReady,
+    painted,
+    missingLines,
+    lineKeys,
+    railOff: { legendHidden: railLegendHidden, blueLinePixels: blueAfterRailOff },
+    stations15: { legendShown: stationsLegend, speedDisabled },
+    stationSearch: findMsg
+  };
 
   /* Publications filter. */
   await page.goto(BASE + '/publications/', { waitUntil: 'load' });
   const allCount = await page.textContent('#pub-count');
   await page.fill('#pub-search', 'zzzz-no-such-term');
   await page.waitForTimeout(250);
-  const emptyVisible = await page.isVisible('.empty');
+  const emptyVisible = await page.isVisible('[data-empty]');
   await page.fill('#pub-search', 'ridership');
   await page.waitForTimeout(250);
   const ridershipCount = await page.textContent('#pub-count');
@@ -244,49 +284,105 @@ for (const w of WIDTHS) {
     ridership: ridershipCount.trim()
   };
 
-  /* Simulator reacts to a control change. */
+  /* Simulator: a weather change, a preset that animates the bar, the table, and Reset. */
   await page.goto(BASE + '/simulator/', { waitUntil: 'load' });
   const before = await page.textContent('.sim__summary');
-  await page.click('button:has-text("Heavy rain")').catch(async () => {
-    await page.click('label:has-text("Heavy rain")');
-  });
+  await page.click('label:has-text("Heavy rain")');
   await page.waitForTimeout(400);
   const after = await page.textContent('.sim__summary');
   if (before === after) failures.push('simulator did not update on weather change');
-  report.interactions.simulator = { before: before.trim(), after: after.trim() };
 
-  /* Inquiry form: validation, then a real submission. */
+  await page.click('[data-preset="rainy"]');
+  const presetMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (!presetMoving) failures.push('simulator bar did not animate for a preset');
+  const presetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!/At 12\.0 km, with 11 minutes of walking/.test(presetSummary)) {
+    failures.push('simulator preset summary: ' + presetSummary);
+  }
+  const tableRows = await page.locator('[data-rows] tr').count();
+  if (tableRows !== 5) failures.push('simulator table has ' + tableRows + ' rows, expected 5');
+  const segmentsAt12 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt12 !== 4) failures.push('simulator bar has ' + segmentsAt12 + ' segments at 12 km, expected 4');
+  await page.waitForTimeout(320);
+  const stillMoving = (await page.locator('[data-bar].is-moving').count()) > 0;
+  if (stillMoving) failures.push('simulator bar kept its animation class');
+
+  await page.fill('#sim-distance', '2');
+  const segmentsAt2 = await page.locator('[data-bar] span:visible').count();
+  if (segmentsAt2 !== 4) failures.push('simulator bar has ' + segmentsAt2 + ' segments at 2 km, expected 4');
+  await page.click('[data-sim] [data-reset]');
+  const resetSummary = (await page.textContent('[data-summary]')).trim();
+  if (!resetSummary.startsWith('At 10.0 km, with 8 minutes of walking')) {
+    failures.push('simulator reset did not restore the defaults: ' + resetSummary);
+  }
+  report.interactions.simulator = {
+    before: before.trim(),
+    after: after.trim(),
+    presetMoving,
+    presetSummary,
+    tableRows,
+    segmentsAt12,
+    stillMoving,
+    segmentsAt2,
+    resetSummary
+  };
+
+  /* Inquiry form: validation, then a submission. The server mode (npm run serve) asks for consent and
+     records the inquiry; the static mode (VITE_ENQUIRY_MODE=mailto, as on GitHub Pages) shows the
+     finished email to send. */
   await page.goto(BASE + '/contact/', { waitUntil: 'load' });
-  await page.click('button[type="submit"]');
+  const serverMode = (await page.locator('#inq-consent').count()) > 0;
+  await page.click('.form__submit button');
   await page.waitForTimeout(300);
-  const validationShown = await page.isVisible('.field .err');
-  const alertShown = await page.isVisible('.alert[role="alert"]');
+  // An empty form shows an error under topic, name, email and message, plus the consent box in server mode.
+  const shownErrors = await page.locator('.field__error:visible').evaluateAll((els) => els.map((el) => el.id));
+  const validationShown = ['inq-topic-err', 'inq-name-err', 'inq-mail-err', 'inq-message-err'].every((id) =>
+    shownErrors.includes(id)
+  );
+  const firstFocused = await page.evaluate(() => document.activeElement?.id === 'inq-topic');
 
+  await page.check('input[name="topic"][value="collaboration"]');
   await page.fill('#inq-name', 'Verification Run');
   await page.fill('#inq-mail', 'not-an-email');
-  await page.fill('#inq-message', 'Testing the enquiry pipeline end to end.');
-  await page.selectOption('#inq-type', 'data-access');
-  await page.check('#inq-consent');
-  await page.click('button[type="submit"]');
+  await page.fill('#inq-message', 'Testing the inquiry pipeline end to end.');
+  if (serverMode) await page.check('#inq-consent');
+  await page.click('.form__submit button');
   await page.waitForTimeout(300);
   const badEmailBlocked = await page.isVisible('#inq-mail-err');
 
   await page.fill('#inq-mail', 'verify@tbrg.test');
-  await page.click('button[type="submit"]');
+  await page.click('.form__submit button');
   await page.waitForTimeout(1200);
-  const successVisible = await page.isVisible('.done[role="status"]');
-  const reference = successVisible ? (await page.textContent('.done code')).trim() : '';
+  let successVisible = false;
+  let reference = '';
+  let subject = '';
+  if (serverMode) {
+    successVisible = await page.isVisible('.form-result[role="status"]');
+    reference = successVisible ? (await page.textContent('.form-result code')).trim() : '';
+  } else {
+    // The review step holds a link that opens the finished email.
+    const link = page.locator('[data-result] a[data-mailto]');
+    const href = (await link.count()) ? ((await link.first().getAttribute('href')) ?? '') : '';
+    successVisible = (await page.isVisible('[data-result]')) && href.startsWith('mailto:');
+    subject = href ? (new URL(href).searchParams.get('subject') ?? '') : '';
+  }
 
   report.interactions.inquiryForm = {
+    mode: serverMode ? 'server' : 'static',
+    shownErrors,
     validationShown,
-    summaryAlertShown: alertShown,
+    firstFocused,
     badEmailBlocked,
     successVisible,
-    reference
+    reference,
+    subject
   };
   if (!validationShown) failures.push('form did not show validation errors on empty submit');
+  if (!firstFocused) failures.push('form did not move focus to the first topic choice');
   if (!badEmailBlocked) failures.push('form accepted an invalid email');
-  if (!successVisible) failures.push('form submission did not reach the success state');
+  if (!successVisible) {
+    failures.push(serverMode ? 'form submission did not reach the success state' : 'form did not show the review step with an email link');
+  }
 
   report.interactions.failures = failures;
   await page.close();
@@ -305,6 +401,7 @@ report.summary = {
   routes: ROUTES.length,
   a11yViolationNodes: worstA11y.reduce((n, a) => n + a.nodes, 0),
   a11yRoutesWithViolations: worstA11y.filter((a) => a.nodes > 0).length,
+  a11yRuleErrors: report.a11y.reduce((n, a) => n + a.ruleErrors.length, 0),
   consoleErrors: consoleErrors.length,
   responsiveOverflow: overflow.length,
   brokenInternalLinks: badLinks.length,
@@ -318,6 +415,8 @@ console.log('\n=== VERIFICATION SUMMARY ===');
 console.log(JSON.stringify(report.summary, null, 2));
 console.log('\nA11y violations by route:');
 for (const a of worstA11y) console.log('  ' + a.route.padEnd(16) + a.nodes + '  ' + a.ids.join(', '));
+console.log('\nA11y rules that crashed and checked nothing:');
+for (const a of report.a11y) if (a.ruleErrors.length) console.log('  ' + a.route.padEnd(16) + a.ruleErrors.join(', '));
 console.log('\nConsole errors:');
 for (const c of consoleErrors) console.log('  ' + c.route + ': ' + c.errors.join(' | '));
 console.log('\nResponsive overflow:');
@@ -331,7 +430,7 @@ for (const p of report.performance) console.log('  ' + p.route.padEnd(16) + p.tr
 
 // Performance is reported for reading, not judged. Everything else must be zero.
 const s = report.summary;
-const failed = s.a11yViolationNodes + s.consoleErrors + s.responsiveOverflow + s.brokenInternalLinks + s.interactionFailures;
+const failed = s.a11yViolationNodes + s.a11yRuleErrors + s.consoleErrors + s.responsiveOverflow + s.brokenInternalLinks + s.interactionFailures;
 if (failed) {
   console.log('\nVerification failed: see the sections above.');
   process.exitCode = 1;

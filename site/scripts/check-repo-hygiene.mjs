@@ -66,11 +66,17 @@ const REQUIRED = [
   'site/server/inquiries.mjs',
   'site/scripts/fix-fallback-paths.mjs',
   'site/scripts/verify.mjs',
+  'site/scripts/lib/browser.mjs',
+  'site/scripts/lib/routes.mjs',
+  'site/scripts/check-motion.mjs',
+  'site/scripts/check-rail.mjs',
+  'site/scripts/check-contrast.mjs',
+  'site/scripts/check-colours.mjs',
+  'site/scripts/check-text.mjs',
   'site/src/app.html',
   'site/src/app.css',
   'site/src/lib/tokens.css',
   'site/src/lib/brand-paths.js',
-  'site/src/lib/actions/reveal.js',
   'site/src/lib/components/Header.svelte',
   'site/src/lib/components/Footer.svelte',
   'site/src/lib/components/Logo.svelte',
@@ -120,6 +126,7 @@ const ALLOWED_IGNORED = new RegExp(
     '^prompts/',
     '^DELIVERY/', //                     local delivery folder
     '^site/(build|node_modules|\\.svelte-kit|data)/', // build output and the enquiry ledger
+    '^site/reports/shots/', //           screenshots written by the check scripts
     // Vite writes a temporary copy of the config while it loads it and normally removes it again.
     // If a build is interrupted it can be left behind, so it is allowed rather than alarming.
     '^site/vite\\.config\\.[jt]s\\.timestamp-',
@@ -151,7 +158,9 @@ const ALLOWED_IGNORED = new RegExp(
  */
 const NEVER_IGNORED = new RegExp(
   [
-    '^site/(src|static|scripts|server|docs|reports|brand)/',
+    '^site/(src|static|scripts|server|docs|brand)/',
+    // reports/ is committed, except the screenshots that the check scripts write.
+    '^site/reports/(?!shots/)',
     '^site/(package\\.json|package-lock\\.json|vite\\.config\\.js|jsconfig\\.json|\\.gitignore|README\\.md|HANDOFF\\.md|design-tokens\\.json)$',
     '^\\.github/\\S+$',
     '^README\\.md$',
@@ -197,8 +206,12 @@ if (ignoredLedger.length) {
 }
 
 // --- the ignore rules must not be too broad --------------------------------------------
+// The list of ignored paths runs past the default 1 MB output limit: @carbon/icons alone puts about
+// 25,000 files in node_modules.
 function git(args) {
-  return execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  return execFileSync('git', ['-C', repoRoot, ...args], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    .split('\n')
+    .filter(Boolean);
 }
 
 // A tracked file that .gitignore would also match means someone force-added it.

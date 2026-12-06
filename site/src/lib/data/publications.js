@@ -22,7 +22,7 @@ export const publications = [
         title:
           'Undertaking Scenario Analysis of the Diffusion of Car Sharing Services: A Case Study in Bangkok, Thailand',
         authors: 'Odagaki R., Kishita Y., Bunditsakulchai P., Boonsiripant S., Umeda Y.',
-        note: 'Book chapter exploring scenario analysis of car-sharing adoption in Bangkok, using interdisciplinary modelling approaches.',
+        note: 'Book chapter exploring scenario analysis of car-sharing adoption in Bangkok, using interdisciplinary modeling approaches.',
         ref: 'DOI: 10.1007/978-981-99-3897-1_27',
         href: 'https://doi.org/10.1007/978-981-99-3897-1_27'
       },
@@ -132,7 +132,7 @@ export const publications = [
       {
         title: 'A nexus of crude oil prices and real effective exchange rate movement in Thailand',
         authors: 'W Pechdin, P Bunditsakulchai, TDN Ho',
-        note: 'Monthly data from 2000-2019, Johansen co-integration test and a Vector Error Correction Model.',
+        note: 'Monthly data from 2000 to 2019, with a Johansen co-integration test and a Vector Error Correction Model.',
         ref: 'DOI: 10.24294/jipd.v8i9.5969',
         href: 'https://doi.org/10.24294/jipd.v8i9.5969'
       },
