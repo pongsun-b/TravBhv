@@ -76,7 +76,6 @@ src/
 ├── lib/
 │   ├── tokens.css              the single source of truth
 │   ├── brand-paths.js          generated logo paths
-│   ├── actions/reveal.js       scroll-entry action, used as use:reveal
 │   ├── components/             Header, Footer, Logo, SectionHead,
 │   │                           ModeChoiceSimulator, AccessMap, InquiryForm
 │   └── data/                   site.js, research.js, people.js, publications.js,

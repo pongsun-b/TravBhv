@@ -76,8 +76,8 @@ for (const route of ROUTES) {
   const loadMs = Date.now() - t0;
   await page.waitForTimeout(500);
 
-  // Sweep the page so every scroll-reveal element is in its final state before
-  // it is measured; otherwise axe reads still-hidden elements.
+  // Sweep the page so lazy images have loaded and every element is in its final
+  // state before it is measured.
   await page.evaluate(async () => {
     const html = document.documentElement;
     const prev = html.style.scrollBehavior;

@@ -81,6 +81,6 @@
   --r-surface: 6px; --r-control: 4px; --r-pill: 4px;
   --shadow-1: none; --shadow-2: none; --shadow-3: none;
   --dur-instant: 90ms; --dur-fast: 150ms; --dur-base: 280ms; --dur-slow: 560ms;
-  --ease: var(--ease-out); --ease-soft: var(--ease-out); --reveal-shift: 0px;
+  --ease: var(--ease-out); --ease-soft: var(--ease-out);
   --focus-ring: 3px solid var(--focus); --focus-offset: 3px;
 }

@@ -33,7 +33,6 @@ site/
 ├── src/
 │   ├── lib/tokens.css            THE source of truth for colour, type, space, radius, motion
 │   ├── lib/brand-paths.js        generated logo paths, used by the site
-│   ├── lib/actions/reveal.js     scroll-entry action
 │   ├── lib/components/           Header, Footer, Logo, SectionHead,
 │   │                             ModeChoiceSimulator, AccessMap, InquiryForm
 │   ├── lib/data/                 all site copy and content, one file per section
