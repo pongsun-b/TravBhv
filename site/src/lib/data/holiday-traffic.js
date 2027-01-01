@@ -274,6 +274,92 @@ export const modelNames = { transformer: 'Transformer', randomForest: 'Random Fo
 /** @type {Record<string, string>} */
 export const festivalNames = { songkran: 'Songkran', newYear: 'New Year' };
 
+/*
+ * Random Forest results for the 2025 test year, over the seven high-risk days of each festival.
+ * The page works out its three headline errors from these, so they cannot drift apart.
+ */
+/** @typedef {{ label: string, actual: number, predicted: number }} NetworkTotal  vehicles on the study highways over seven days */
+
+/** Slide 47. @type {NetworkTotal[]} */
+export const networkTotals = [
+  { label: 'New Year, inbound', actual: 3279977, predicted: 3703362 },
+  { label: 'New Year, outbound', actual: 3517670, predicted: 3585929 },
+  { label: 'Songkran, inbound', actual: 3380229, predicted: 3547786 },
+  { label: 'Songkran, outbound', actual: 3457533, predicted: 3502911 }
+];
+
+/** MAPE of the seven-day total by route number, slide 48. @type {Record<string, number>} */
+export const routeErrors = {
+  '1': 12.19, '4': 10.39, '32': 3.48, '34': 6.96, '35': 22.68,
+  '304': 4.45, '305': 9.53, '340': 34.24, '347': 24.5, M7: 3.68
+};
+
+/** @typedef {{ label: string, routes: Record<string, number[]> }} ErrorPanel  daily error in percent, Day 1 to Day 7, by route */
+
+/** Slide 50. @type {ErrorPanel[]} */
+export const dailyErrors = [
+  {
+    label: 'New Year, inbound',
+    routes: {
+      'M7': [15.5, 22.2, 20.2, 8.4, 15.1, 7.8, 9.9],
+      '4': [1.2, 0.3, 1.5, 13.4, 28.2, 4.6, 15.6],
+      '35': [49.4, 32.9, 43.2, 98.8, 85.9, 58.5, 40.6],
+      '347': [128.6, 63.8, 60.6, 64, 73.3, 1.5, 18.5],
+      '340': [78.6, 52, 33, 57.6, 57.2, 6.7, 22.8],
+      '34': [15.8, 5.4, 11.4, 17.3, 30.8, 22.2, 22.4],
+      '32': [19.1, 3.1, 7.2, 8.1, 9.6, 0.7, 9.5],
+      '305': [44.4, 12.5, 3.1, 19.3, 29.4, 20.4, 2.4],
+      '304': [24, 13.3, 9, 2.8, 12.6, 6.3, 4.9],
+      '1': [58.7, 43.5, 39.4, 47.4, 39.5, 2.6, 14.6]
+    }
+  },
+  {
+    label: 'New Year, outbound',
+    routes: {
+      'M7': [8.6, 7.7, 0.7, 1.3, 5.4, 16.1, 2.8],
+      '4': [19.9, 3.6, 7.6, 0.4, 7.8, 23.8, 25],
+      '35': [10.5, 7.2, 10.3, 9.8, 21.5, 44.7, 51.8],
+      '347': [32.5, 13.5, 3.9, 16.4, 41.1, 94.5, 123.1],
+      '340': [7.8, 1.3, 14.4, 15, 25.6, 85.3, 106.1],
+      '34': [25.6, 4.3, 10.5, 6, 14.5, 25.3, 17.1],
+      '32': [39.4, 15.4, 9.4, 8.9, 2.4, 29.1, 38.2],
+      '305': [16.2, 18.9, 6.7, 6.7, 0.8, 40.1, 43.8],
+      '304': [26.3, 10.9, 1.4, 2.9, 3.7, 12.8, 10.8],
+      '1': [41.4, 23, 18.4, 20.3, 13.5, 69.2, 55.9]
+    }
+  },
+  {
+    label: 'Songkran, inbound',
+    routes: {
+      'M7': [7.6, 17.2, 13.9, 3.3, 7, 14.3, 11.7],
+      '4': [11.2, 7.5, 16.6, 18, 22.8, 12.2, 7.5],
+      '35': [28.9, 25.7, 12.6, 22, 13.5, 5.2, 10.9],
+      '347': [83, 87.4, 47, 28.3, 1.5, 2.7, 19.4],
+      '340': [73.6, 68.7, 32.4, 31, 15.1, 14, 40.1],
+      '34': [13.2, 2, 5, 27, 22.9, 20.2, 4.3],
+      '32': [13.4, 14.6, 8.5, 4.7, 7.2, 11.4, 5.2],
+      '305': [38.4, 39.6, 7.4, 2.7, 2.4, 4.8, 28.8],
+      '304': [20.1, 11.4, 13.3, 9.8, 0.1, 2.8, 1.8],
+      '1': [46.5, 78.5, 68.7, 45.2, 10.5, 19.7, 12.9]
+    }
+  },
+  {
+    label: 'Songkran, outbound',
+    routes: {
+      'M7': [9.9, 4.5, 8.3, 14.1, 6.3, 3.3, 3.2],
+      '4': [17.9, 30.2, 33.9, 14, 5.4, 1, 2.7],
+      '35': [19.1, 1.6, 14.8, 10.5, 10.4, 11.2, 1.1],
+      '347': [5.7, 24.2, 12.8, 25.3, 67.5, 104.4, 78.2],
+      '340': [32.7, 2.9, 1.4, 46.4, 88.8, 108.7, 99.1],
+      '34': [13.6, 4.9, 4.9, 21.8, 26, 15.8, 2.2],
+      '32': [18.3, 22.9, 23.6, 25.1, 40.8, 49.8, 31.6],
+      '305': [14.9, 7.7, 10, 13.7, 34.5, 47, 47.7],
+      '304': [14.9, 13, 14.9, 17.5, 12.3, 10.4, 1.9],
+      '1': [25, 34, 25.2, 61.3, 98, 81, 50.5]
+    }
+  }
+];
+
 /** @typedef {{ term: string, detail: string }} MethodItem  one term and its explanation in howItIsBuilt */
 
 /** @type {MethodItem[]} */

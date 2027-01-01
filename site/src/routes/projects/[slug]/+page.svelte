@@ -4,6 +4,7 @@
   import PageHead from '#lib/components/PageHead.svelte';
   import Toc from '#lib/components/Toc.svelte';
   import SectionHead from '#lib/components/SectionHead.svelte';
+  import ForecastResults from '#lib/components/ForecastResults.svelte';
   import RoadNetworkMap from '#lib/components/RoadNetworkMap.svelte';
   import TrafficDashboard from '#lib/components/TrafficDashboard.svelte';
   import ForecastTabs from '#lib/components/ForecastTabs.svelte';
@@ -20,6 +21,7 @@
   /* One list feeds both the Toc and the section ids, so the two cannot drift apart. */
   const sections = {
     network: { id: 'per-stations-and-road-sections', label: 'PER stations and road sections' },
+    results: { id: 'results', label: 'Results' },
     dashboard: { id: 'traffic-dashboard', label: 'Traffic dashboard' },
     forecast: { id: 'forecast-against-actual', label: 'Forecast against actual' },
     facts: { id: 'key-facts', label: 'Key facts' },
@@ -51,6 +53,13 @@
   <div class="wrap">
     <SectionHead id={sections.network.id} title={sections.network.label} />
     <RoadNetworkMap />
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <SectionHead id={sections.results.id} title={sections.results.label} />
+    <ForecastResults />
   </div>
 </section>
 
